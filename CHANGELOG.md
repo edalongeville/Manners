@@ -20,7 +20,8 @@
 
 ### Thank-yous
 - *Look puzzled at a buff that does nothing for me* (What I say, off): a Scroll of Strength on a mage,
-  or Arcane Intellect on a warrior, gets a /confused instead of your thanks.
+  or Arcane Intellect on a warrior, gets a puzzled look instead of your thanks: /puzzled, /shrug,
+  /doubt, /facepalm and more, one at random.
 
 ### Fixes
 - **Moments with your companion:** a companion you renamed is now found by its species too, so the

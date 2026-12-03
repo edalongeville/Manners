@@ -129,7 +129,7 @@ function Page.BuildSpeechTab()
 			thankOdd = {
 				type = "toggle",
 				name = L["Look puzzled at a buff that does nothing for me"],
-				desc = L["A Scroll of Strength on a mage, priest or warlock, or Arcane Intellect on a warrior or rogue: the thank-you is /confused instead."],
+				desc = L["A Scroll of Strength on a mage, priest or warlock, or Arcane Intellect on a warrior or rogue: instead of your thank-you, a puzzled look at whoever gave it, one of /confused, /puzzled, /shrug, /blink, /doubt, /peer, /eye, /ponder, /think and /facepalm."],
 				order = 11.56,
 				width = "full",
 				disabled = function() return not P().thankEmote end,

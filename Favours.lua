@@ -217,6 +217,11 @@ do
 	local MANA_KEYS = { intellect = true, wisdom = true, spirit = true }
 	local CASTERS = { MAGE = true, PRIEST = true, WARLOCK = true }
 	local NO_MANA = { WARRIOR = true, ROGUE = true, DEATHKNIGHT = true }
+	-- The puzzled looks, one at random: the game's own tokens, in every client's
+	-- emote list (Blizzard_ChatFrameBase ChatEmoteConstants.lua on forever,
+	-- classic_era, classic_anniversary, classic and live). Aimed at the giver,
+	-- none of them rude: no /bored, /sigh or /rude.
+	ns.ODD_EMOTES = { "CONFUSED", "PUZZLE", "SHRUG", "BLINK", "DOUBT", "PEER", "EYE", "PONDER", "THINK", "FACEPALM" }
 	function ns.OddGift(spellId)
 		if type(spellId) ~= "number" then return false end
 		local class = ns.caps and ns.caps.class
@@ -261,7 +266,9 @@ do
 			local prompt = ns.db and ns.db.profile and ns.db.profile.prompt
 			local token = ns.ThankEmoteToken(prompt)
 			-- A buff that does nothing for you: a puzzled look (prompt.thankOdd, off).
-			if prompt and prompt.thankOdd == true and ns.OddGift(seen.key) then token = "CONFUSED" end
+			if prompt and prompt.thankOdd == true and ns.OddGift(seen.key) then
+				token = ns.ODD_EMOTES[math.random(#ns.ODD_EMOTES)]
+			end
 			ok, answer = pcall(EmoteCall(), token, unit)
 		end
 		if not ok and not whispered then
