@@ -7,6 +7,8 @@
   everybody but your target.
 
 ### In a fight
+- *Let my clicks through the combat prompt* (Combat page, off): the combat prompt's place never
+  takes a click, so mobs and menus under it stay clickable; its cards then only show what to press.
 - **Interrupts:** a creature your interrupt did nothing to twice (immune, or a cast that cannot be
   stopped) no longer lights Counterspell, Earth Shock or Kick for the rest of the session.
 
