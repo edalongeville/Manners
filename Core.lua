@@ -1097,6 +1097,9 @@ local defaults = {
 		-- Manners: Combat's one detected-action prompt. Every action is off until
 		-- the player enables its own switch.
 		moments = { health = 20, mana = 20, cardSize = 150, look = "same", alert = "pulse", alertSound = false, neonText = false,
+			-- On: the cards take no click in a fight, so a dark one never stands
+			-- between you and the world (the owner's report); press the spell yourself.
+			clickThrough = false,
 			layout = "row", grow = "right", perLine = 0,
 			-- Move the cards: the grid drawn and the snap, only while the cards are moved.
 			moveGrid = true, moveSnap = true },

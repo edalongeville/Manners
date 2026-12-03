@@ -483,6 +483,19 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		end,
 	}
 
+	args.combatClickThrough = {
+		type = "toggle", name = L["Let my clicks through the combat prompt"], order = 32.5039,
+		desc = L["Off: the combat prompt's place takes your clicks for the whole fight, even while nothing shows there, so a card can be clicked the moment it lights. On: it never takes a click, so mobs and menus under it can always be clicked; a card only shows what to press, and you press that spell yourself. Takes effect at the next fight."],
+		width = "full",
+		hidden = Off,
+		get = function() return ns.db.profile.moments.clickThrough == true end,
+		set = function(_, value)
+			-- Read at the next pull (Moments.lua, SetMouse): the client allows no
+			-- change to a card's mouse in a fight.
+			ns.db.profile.moments.clickThrough = value == true
+		end,
+	}
+
 	local rows = ns.MOMENTS and ns.MOMENTS[ns.caps.class] or {}
 	local grouped = {}
 	for _, row in ipairs(rows) do
@@ -592,7 +605,7 @@ do
 	sections[#sections + 1] = { key = "combat.look", title = L["Look and alerts"], items = {
 		"appearance.combatActionLookSame",
 		{ "appearance.combatActionLook", widget = "themes" }, "appearance.combatActionNeonText", "appearance.combatActionSize",
-		{ "appearance.combatActionAlert", match = "combatPrompt" }, "appearance.combatActionSound",
+		{ "appearance.combatActionAlert", match = "combatPrompt" }, "appearance.combatActionSound", "appearance.combatClickThrough",
 	} }
 	sections[#sections + 1] = { key = "combat.thresholds", title = L["When an action is needed"], items = {
 		"appearance.combatActionHealth", "appearance.combatActionResource",
@@ -658,7 +671,7 @@ do
 	if type(reset) == "table" then
 		local list = {
 			"moments.health", "moments.mana", "moments.cardSize", "moments.look", "moments.neonText",
-			"moments.alert", "moments.alertSound", "moments.layout", "moments.grow", "moments.perLine",
+			"moments.alert", "moments.alertSound", "moments.clickThrough", "moments.layout", "moments.grow", "moments.perLine",
 			"moments.moveGrid", "moments.moveSnap",
 			-- What came here from In a fight: hiding the prompt, the rota and
 			-- the fight's buttons.

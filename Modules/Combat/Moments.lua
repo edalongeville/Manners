@@ -1082,7 +1082,12 @@ end
 -- client refuses EnableMouse on a protected frame under the lockdown.
 local function SetMouse(slot)
 	if InCombatLockdown() then return end
-	local on = slot.keyLabel == nil
+	-- Let clicks through (moments.clickThrough, off): a card is a light to read,
+	-- never a button, so nothing of it catches a click meant for the world. The
+	-- client allows no change to that in a fight: a card cannot take clicks
+	-- while lit and none while dark.
+	local m = Profile() and Profile().moments
+	local on = slot.keyLabel == nil and not (type(m) == "table" and m.clickThrough == true)
 	slot.button:EnableMouse(on)
 	slot.mouseOn = on
 end
