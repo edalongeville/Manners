@@ -6,6 +6,10 @@
 - *Myself first* (Who to buff, Who comes first, off): a buff you are missing comes before
   everybody but your target.
 
+### In a fight
+- **Interrupts:** a creature your interrupt did nothing to twice (immune, or a cast that cannot be
+  stopped) no longer lights Counterspell, Earth Shock or Kick for the rest of the session.
+
 ### Battle Shout in a fight
 - *Take my shout off the prompt when a fight starts* (Who to buff, off): the prompt lets go of
   your shout as the fight begins, so it no longer sits there greyed once it is up.
