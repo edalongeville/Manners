@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### New
+- **Food and elixirs after my other buffs** (My own buffs, under Well Fed; off): food, flasks, elixirs
+  and scrolls wait until your own spells and tracking are up, so they never keep those waiting (issue 101).
+
 ## 1.15.14
 
 *2 December 2026*

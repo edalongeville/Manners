@@ -11,7 +11,7 @@ stands now. Keep it short: what ships goes to the history file or away.
 *2 December 2026. Last release: 1.15.14. Installed in the game (`_forever_`; the
 game's modules are `AddOns/Manners_<Module>`).*
 
-- **In flight:** nothing. `fixes-data1202` and `feedback-pets98` are merged and their worktrees removed.
+- **In flight:** `feedback-20261202` (nightly): *Food and elixirs after my other buffs* (`ownBuffs.foodLast`, off; issue 101). `fixes-data1202` and `feedback-pets98` are merged and their worktrees removed.
 - **1.15.14 holds:** issue 98 (*Passers-by's pets too*, `sources.strangerPets`; *Not to hunters and warlocks
   with their pet out* under Offer Thorns to), issue 99 (Well Fed counts foods whose buff has its own name,
   Foods.lua's fourth field; *Make a mana gem*; *Make a Soulstone*; *Fear Ward* as an `optIn` buff; the

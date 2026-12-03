@@ -644,6 +644,9 @@ local defaults = {
 			-- On: a shaman's weapon imbues come ahead of his shield on the prompt
 			-- (KnownOwnFamilies), for one who is short of mana for the shield.
 			imbueFirst = false,
+			-- On: food, flasks, elixirs and scrolls come after every other buff of
+			-- your own, tracking too (KnownOwnFamilies). Asked for on GitHub (issue 101).
+			foodLast = false,
 			-- On: the sleeping bag comes up again in Well-Rested's last five
 			-- minutes, not only once it has gone (OwnVerdict).
 			restedEarly = false,
@@ -3375,6 +3378,18 @@ do
 				into[#into + 1] = family
 			end
 			for _, family in ipairs(rest) do first[#first + 1] = family end
+			out = first
+		end
+		-- "Food and elixirs after my other buffs" (ownBuffs.foodLast, GitHub issue
+		-- 101): Well Fed, flasks, elixirs and scrolls move behind the rest, tracking
+		-- included, so none of them keeps your own spells waiting.
+		if db and db.profile and db.profile.ownBuffs and db.profile.ownBuffs.foodLast == true then
+			local first, last = {}, {}
+			for _, family in ipairs(out) do
+				local into = (family.food or family.consumable) and last or first
+				into[#into + 1] = family
+			end
+			for _, family in ipairs(last) do first[#first + 1] = family end
 			out = first
 		end
 		return out

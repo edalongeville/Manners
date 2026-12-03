@@ -124,6 +124,8 @@ local layout = {
 					-- Which food, asked for on CurseForge: the best, the weakest, or one by name.
 					{ "who.ownFoodChoice", indent = true },
 					{ "who.own_leave_food", indent = true },
+					-- Food and elixirs after the rest, asked for on GitHub (issue 101).
+					{ "who.ownFoodLast", indent = true },
 					-- The sleeping bag's Well-Rested, off until it is turned on;
 					-- shown while the bag is in the bags (Classic Era, Forever).
 					"who.own_rested",
