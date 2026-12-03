@@ -5162,6 +5162,8 @@ L["Everyone near you sees it; never in combat or inside a dungeon or a raid, in 
 L["Emote to use"] = "使用的表情"
 L["Or one of these, at random"] = "或随机使用其中之一"
 L["Each thank-you uses the emote above or one of the ones ticked here, picked at random, so it is not the same every time."] = "每次致谢使用上面的表情或此处勾选的表情之一，随机选择，这样就不会每次都一样。"
+L["Look puzzled at a buff that does nothing for me"] = "对毫无用处的增益露出困惑表情"
+L["A Scroll of Strength on a mage, priest or warlock, or Arcane Intellect on a warrior or rogue: the thank-you is /confused instead."] = "法师、牧师或术士得到力量卷轴，或战士、潜行者得到奥术智慧时，致谢改为 /confused。"
 L["Wait a moment before thanking"] = "道谢前稍等片刻"
 L["The /thank and the whispered thank-you go out a second or three after the buff lands, so they seem less automatic. If they have gone out of sight by then, or a fight has started, nothing is sent."] = "/thank 和密语道谢会在增益落下后一到三秒再发出，显得不那么自动。如果到那时对方已离开视野，或战斗已经开始，就什么都不发送。"
 L["Ask me before thanking"] = "道谢前先询问我"

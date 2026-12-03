@@ -136,7 +136,7 @@ Page.RESET = {
 	-- THANKS_ONLY): the line said with a cast is one it never says, and on a
 	-- shared profile it is an alt's.
 	click = {
-		"prompt.thankEmote", "prompt.thankEmoteToken", "prompt.thankEmoteMore", "speech.enabled", "speech.channel",
+		"prompt.thankEmote", "prompt.thankEmoteToken", "prompt.thankEmoteMore", "prompt.thankOdd", "speech.enabled", "speech.channel",
 		"speech.onlyWhenReturning",
 		-- First name only, and how often your own lines are said; the lines
 		-- left out are kept, as your lines are.

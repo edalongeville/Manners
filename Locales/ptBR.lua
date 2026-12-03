@@ -5162,6 +5162,8 @@ L["Everyone near you sees it; never in combat or inside a dungeon or a raid, in 
 L["Emote to use"] = "Emote a usar"
 L["Or one of these, at random"] = "Ou um destes, ao acaso"
 L["Each thank-you uses the emote above or one of the ones ticked here, picked at random, so it is not the same every time."] = "Cada agradecimento usa o emote acima ou um dos marcados aqui, escolhido ao acaso, para não ser sempre o mesmo."
+L["Look puzzled at a buff that does nothing for me"] = "Fazer cara de confuso para um bônus que não me serve"
+L["A Scroll of Strength on a mage, priest or warlock, or Arcane Intellect on a warrior or rogue: the thank-you is /confused instead."] = "Um Pergaminho de Força em um mago, sacerdote ou bruxo, ou Intelecto Arcano em um guerreiro ou ladino: o agradecimento vira /confused."
 L["Wait a moment before thanking"] = "Esperar um momento antes de agradecer"
 L["The /thank and the whispered thank-you go out a second or three after the buff lands, so they seem less automatic. If they have gone out of sight by then, or a fight has started, nothing is sent."] = "O /thank e o obrigado sussurrado saem de um a três segundos depois que o bônus chega, para parecerem menos automáticos. Se a pessoa já tiver sumido de vista ou um combate tiver começado, nada é enviado."
 L["Ask me before thanking"] = "Perguntar antes de agradecer"

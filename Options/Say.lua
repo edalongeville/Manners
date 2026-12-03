@@ -12,6 +12,7 @@ local spSet, HasClassBuffs, TAB = Page.spSet, Page.HasClassBuffs, Page.TAB
 -- other control on the tab is about the line said with a cast.
 local THANKS_ONLY = { speechHeader = true, thankEmote = true, thankEmoteToken = true, thankWhisper = true }
 THANKS_ONLY.thankEmoteMore = true
+THANKS_ONLY.thankOdd = true
 -- And the pause before either.
 THANKS_ONLY.thankDelay = true
 -- And thanking somebody nobody could name.
@@ -123,6 +124,17 @@ function Page.BuildSpeechTab()
 				disabled = function() return not P().thankEmote end,
 				get = function(_, token) return P().thankEmoteMore[token] == true end,
 				set = function(_, token, on) P().thankEmoteMore[token] = on and true or nil end,
+			},
+			-- Asked for on Discord: a Scroll of Strength handed to a mage.
+			thankOdd = {
+				type = "toggle",
+				name = L["Look puzzled at a buff that does nothing for me"],
+				desc = L["A Scroll of Strength on a mage, priest or warlock, or Arcane Intellect on a warrior or rogue: the thank-you is /confused instead."],
+				order = 11.56,
+				width = "full",
+				disabled = function() return not P().thankEmote end,
+				get = function() return P().thankOdd == true end,
+				set = function(_, v) P().thankOdd = v == true end,
 			},
 			-- Asked for on CurseForge: a thank at the very moment a buff lands
 			-- reads as an addon's. Off, since somebody buffing in passing on a

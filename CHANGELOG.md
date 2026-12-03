@@ -18,6 +18,10 @@
 - *Take my shout off the prompt when a fight starts* (Who to buff, off): the prompt lets go of
   your shout as the fight begins, so it no longer sits there greyed once it is up.
 
+### Thank-yous
+- *Look puzzled at a buff that does nothing for me* (What I say, off): a Scroll of Strength on a mage,
+  or Arcane Intellect on a warrior, gets a /confused instead of your thanks.
+
 ### Fixes
 - **Moments with your companion:** a companion you renamed is now found by its species too, so the
   emote lands on it rather than on nothing (issue 103).

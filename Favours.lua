@@ -204,6 +204,29 @@ do
 		return nil, unit
 	end
 
+	-- A buff that does nothing for your class, by spell id (Forever 1.60.1,
+	-- SpellName): the four Scrolls of Strength (8118, 8119, 8120, 12179), of
+	-- Intellect (8096, 8097, 8098, 12176) and of Spirit (8112, 8113, 8114,
+	-- 12177), and by Buffs.lua's key the mana buffs and the attack power ones.
+	-- Strength and attack power do nothing for a mage, a priest or a warlock;
+	-- Intellect, Spirit and mana do nothing for a warrior or a rogue.
+	local PHYSICAL_IDS = { [8118] = true, [8119] = true, [8120] = true, [12179] = true }
+	local MANA_IDS = { [8096] = true, [8097] = true, [8098] = true, [12176] = true,
+		[8112] = true, [8113] = true, [8114] = true, [12177] = true }
+	local PHYSICAL_KEYS = { might = true, battleshout = true }
+	local MANA_KEYS = { intellect = true, wisdom = true, spirit = true }
+	local CASTERS = { MAGE = true, PRIEST = true, WARLOCK = true }
+	local NO_MANA = { WARRIOR = true, ROGUE = true, DEATHKNIGHT = true }
+	function ns.OddGift(spellId)
+		if type(spellId) ~= "number" then return false end
+		local class = ns.caps and ns.caps.class
+		local buff = ns.BUFF_BY_ID and ns.BUFF_BY_ID[spellId]
+		local key = buff and buff.key
+		if CASTERS[class] then return PHYSICAL_IDS[spellId] == true or PHYSICAL_KEYS[key] == true end
+		if NO_MANA[class] then return MANA_IDS[spellId] == true or MANA_KEYS[key] == true end
+		return false
+	end
+
 	-- The emote a thank-you makes: the one picked, or, with others ticked to
 	-- pick from, one of them all at random.
 	local pool = {}
@@ -237,6 +260,8 @@ do
 			-- The emote the player chose, or the thanks it always was.
 			local prompt = ns.db and ns.db.profile and ns.db.profile.prompt
 			local token = ns.ThankEmoteToken(prompt)
+			-- A buff that does nothing for you: a puzzled look (prompt.thankOdd, off).
+			if prompt and prompt.thankOdd == true and ns.OddGift(seen.key) then token = "CONFUSED" end
 			ok, answer = pcall(EmoteCall(), token, unit)
 		end
 		if not ok and not whispered then

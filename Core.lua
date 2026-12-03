@@ -952,6 +952,10 @@ local defaults = {
 			-- sparse set of tokens of ns.THANK_EMOTES, ticked true. Empty, the
 			-- emote above is the only one.
 			thankEmoteMore = {},
+			-- A buff that does nothing for your class (a Scroll of Strength on a
+			-- mage, Arcane Intellect on a warrior) is answered with /confused instead
+			-- (Favours.lua, ns.OddGift; asked for on Discord). Off.
+			thankOdd = false,
 			-- A thank-you whispered to somebody who buffs you and is owed nothing
 			-- back (Speech.lua, ns.ThankWhisper). Off: it goes to a stranger.
 			thankWhisper = false,

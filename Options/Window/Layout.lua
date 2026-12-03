@@ -649,6 +649,7 @@ ns.WindowLayout = {
 					{ "click.thankEmoteToken", indent = true },
 					-- Others to pick from, under the one picked.
 					{ "click.thankEmoteMore", indent = 2, columns = 4 },
+					{ "click.thankOdd", indent = true },
 					"click.thankWhisper",
 					-- The pause, the press and the nobody-could-name rule hold for
 					-- the /thank and the whisper alike: live while either is on, so
