@@ -171,6 +171,11 @@ Prompt.ROTA_MAX = ROTA_MAX
 -- whole fight, and make the rota of people who have left. Somebody who asked
 -- stays (the request is the reason), and so does a favour owed, which is no
 -- memory of where anybody stood. The same table when nothing is left out.
+function ns.ShoutOffFight()
+	local b = ns.db and ns.db.profile and ns.db.profile.buff
+	return b ~= nil and b.shoutOffFight == true and b.shoutCombatInstances ~= true
+end
+
 local function ForFight(queue)
 	local kept
 	for i, entry in ipairs(queue) do
@@ -180,6 +185,11 @@ local function ForFight(queue)
 		-- cast where it stands and reaches the group in the fight, as a
 		-- warrior's shout does (GitHub issue 13).
 			or (entry.reason == "self" and not (entry.buff and entry.buff.selfCast))
+			-- Unless the player would rather the prompt let go of the shout too
+			-- (buff.shoutOffFight, off): its card in a fight is what lights when
+			-- it drops. Not with reminders kept for fights in a dungeon or a raid,
+			-- which want it there.
+			or (entry.buff and entry.buff.selfCast and ns.ShoutOffFight())
 		if outOnly or (entry.remembered and entry.reason == "nearby") then
 			if not kept then
 				kept = {}

@@ -16,7 +16,7 @@ local UP = "already up -- a press still casts it"
 
 -- A warrior with the shout offered and then held by a fight. body(ns, ctx):
 -- ctx.worn[id] = aura table (or Mock.SECRET) on the player.
-local function held(scenario, body)
+local function held(scenario, body, edit)
 	Mock.reset()
 	Mock.class = "WARRIOR"
 	local saved = {}
@@ -42,12 +42,27 @@ local function held(scenario, body)
 		ns.db.profile.ownBuffs.shoutAlone = true
 		H.primeAuras(ns)
 		Mock.advance(5)
+		-- A setting of the scenario's own, written before the pull.
+		if edit then
+			ns.Prompt:Refresh()
+			local before = ns.Prompt:Showing()
+			if not (before and before.buff and before.buff.key == "battleshout") then
+				fail(scenario, "SKIPPED -- the shout was not on the prompt before the fight")
+				return
+			end
+			edit(ns)
+		end
 		-- The pull, then the lockdown.
 		Mock.inCombat = false
 		ns.Prompt.armedForFight = true
 		rawset(_G, "UnitAffectingCombat", function(unit) return unit == "player" end)
 		ns.Prompt:Refresh()
 		local showing = ns.Prompt:Showing()
+		ctx.atPull = showing
+		if edit then
+			body(ns, ctx)
+			return
+		end
 		if not (showing and showing.buff and showing.buff.key == "battleshout") then
 			fail(scenario, "SKIPPED -- the shout was not on the prompt at the pull")
 			return
@@ -170,5 +185,58 @@ do
 		ctx.worn[6673] = Mock.SECRET
 		verdict = ns.Sense.owngone(slot, GetTime())
 		if verdict == "yes" then fail(scenario, "a secret read lit the shout card") end
+	end)
+end
+
+-- ------------------------------------------------------------------ off the prompt
+-- Take my shout off the prompt when a fight starts (buff.shoutOffFight, off;
+-- asked for on Discord): the pull lets go of the shout, so nothing of it is
+-- held for the fight. Off by default, and not with reminders kept for fights
+-- in a dungeon or a raid.
+
+do
+	local scenario = "battleshout-fight: off the prompt: the pull lets go of the shout"
+	held(scenario, function(ns, ctx)
+		local showing = ctx.atPull
+		if showing and showing.buff and showing.buff.key == "battleshout" then
+			fail(scenario, "with the switch on the shout was held for the fight")
+		end
+		if ns.Prompt.regions.button:GetAttribute("macrotext1") then
+			fail(scenario, "the button kept a macro for the fight: " .. tostring(ns.Prompt.regions.button:GetAttribute("macrotext1")))
+		end
+	end, function(ns) ns.db.profile.buff.shoutOffFight = true end)
+end
+
+do
+	local scenario = "battleshout-fight: off the prompt: off by default, the shout is held"
+	held(scenario, function(ns, ctx)
+		if ns.defaults.profile.buff.shoutOffFight ~= false then fail(scenario, "the switch is not off in a new profile") end
+		local showing = ctx.atPull
+		if not (showing and showing.buff and showing.buff.key == "battleshout") then
+			fail(scenario, "with the switch off the shout was not held for the fight")
+		end
+	end, function() end)
+end
+
+do
+	local scenario = "battleshout-fight: off the prompt: not with reminders kept for dungeon fights"
+	held(scenario, function(ns)
+		if ns.ShoutOffFight() ~= false then fail(scenario, "the switch counts with the dungeon-fight reminders on") end
+		ns.db.profile.buff.shoutCombatInstances = false
+		if ns.ShoutOffFight() ~= true then fail(scenario, "the switch does not count on its own") end
+		local control = H.findOption(ns.optionsTable, "shoutOffFight")
+		local page = H.placedOn(ns, "who.shoutOffFight")
+		if not control or page ~= "who" then
+			fail(scenario, "the switch is not on Who to buff")
+			return
+		end
+		if control.hidden() ~= false then fail(scenario, "a warrior is not shown the switch") end
+		control.set({ "who", "shoutOffFight" }, false)
+		if ns.db.profile.buff.shoutOffFight ~= false or control.get() ~= false then
+			fail(scenario, "switching it off does not write buff.shoutOffFight")
+		end
+	end, function(ns)
+		ns.db.profile.buff.shoutOffFight = true
+		ns.db.profile.buff.shoutCombatInstances = true
 	end)
 end

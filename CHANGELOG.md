@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Battle Shout in a fight
+- *Take my shout off the prompt when a fight starts* (Who to buff, off): the prompt lets go of
+  your shout as the fight begins, so it no longer sits there greyed once it is up.
+
 ## 1.15.14
 
 *2 December 2026*

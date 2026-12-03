@@ -31,3 +31,29 @@ mutate("Modules/Combat/OwnBuffs.lua",
        "\t\t\t\t\tns.MOMENT_DEFAULTS[row.key] = true\n\t\t\t\t\tns.MOMENT_KEYS[#ns.MOMENT_KEYS + 1] = row.key\n\t\t\t\tend\n\t\t\tend\n\t\tend\n\tend\nend\n\nAddShouts()",
        "battleshout-fight: the shout card on by default",
        expect="battleshout-fight: the shout card is offered, off by default", script=S)
+
+# --- Take my shout off the prompt when a fight starts (buff.shoutOffFight) ---
+
+mutate("Prompt/Fight.lua",
+       "\t\t\tor (entry.buff and entry.buff.selfCast and ns.ShoutOffFight())\n",
+       "",
+       "battleshout-fight: off the prompt: the shout is held anyway",
+       expect="battleshout-fight: off the prompt: the pull lets go of the shout", script=S)
+
+mutate("Core.lua",
+       "\t\t\tshoutOffFight = false,\n",
+       "\t\t\tshoutOffFight = true,\n",
+       "battleshout-fight: off the prompt: on by default",
+       expect="battleshout-fight: off the prompt: off by default, the shout is held", script=S)
+
+mutate("Prompt/Fight.lua",
+       "\treturn b ~= nil and b.shoutOffFight == true and b.shoutCombatInstances ~= true\n",
+       "\treturn b ~= nil and b.shoutOffFight == true\n",
+       "battleshout-fight: off the prompt: counts with the dungeon-fight reminders on",
+       expect="battleshout-fight: off the prompt: not with reminders kept for dungeon fights", script=S)
+
+mutate("Options/Window/Layout.lua",
+       "\titems[#items + 1] = \"who.shoutOffFight\"\n",
+       "",
+       "battleshout-fight: off the prompt: the switch not placed",
+       expect="battleshout-fight: off the prompt: not with reminders kept for dungeon fights", script=S)

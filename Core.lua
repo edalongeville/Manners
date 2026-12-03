@@ -481,6 +481,10 @@ local defaults = {
 			-- Off: Battle Shout follows the usual timing. On: unasked reminders
 			-- wait until the player is in combat in a dungeon or raid.
 			shoutCombatInstances = false,
+			-- Off: a shout on the prompt as a fight begins is held on it until the
+			-- fight ends. On: the pull lets go of it (Prompt/Fight.lua, ForFight),
+			-- so nothing of it stays on screen once it is up (asked for on Discord).
+			shoutOffFight = false,
 			-- WoW Forever: somebody wearing a Fish Bowl's Boosted Stats (8% to all
 			-- stats, which Kings replaces) is offered the paladin's other blessings
 			-- first, and Kings only when nothing else of his is missing for them

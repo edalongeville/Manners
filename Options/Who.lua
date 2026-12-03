@@ -1081,6 +1081,23 @@ function Page.BuildWhoTab()
 				get = function() return B().shoutCombatInstances == true end,
 				set = bSet,
 			},
+			-- Asked for on Discord: the prompt gone in a fight once the shout is up.
+			shoutOffFight = {
+				type = "toggle",
+				name = L["Take my shout off the prompt when a fight starts"],
+				desc = L["Off: a shout the prompt shows as a fight begins stays on it until the fight ends, greyed while the shout is on you. On: the prompt lets go of your shout as the fight begins, so nothing of it stays on screen. To be reminded when the shout drops during a fight, turn on its card under In a fight, My own buffs."],
+				order = 4.863,
+				width = "full",
+				hidden = function()
+					for _, buff in ipairs(ns.GetClassBuffs(ns.caps.class) or {}) do
+						if buff.selfCast then return false end
+					end
+					return true
+				end,
+				disabled = function() return B().shoutCombatInstances == true end,
+				get = function() return B().shoutOffFight == true end,
+				set = bSet,
+			},
 			-- Asked for on GitHub (issue 12): WoW Forever's Fish Bowl, which Kings
 			-- replaces. Only where the camp's Fish Bowl exists, and for a class
 			-- whose strongest blessing is the one at stake.

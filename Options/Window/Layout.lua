@@ -205,6 +205,7 @@ local function CastItems()
 	-- from classes without Battle Shout.
 	items[#items + 1] = "who.shoutMelee"
 	items[#items + 1] = "who.shoutCombatInstances"
+	items[#items + 1] = "who.shoutOffFight"
 	if not placed["who.skipCasters"] then items[#items + 1] = "who.skipCasters" end
 	if not placed["who.relevantOnly"] then items[#items + 1] = "who.relevantOnly" end
 	items[#items + 1] = { "who.autoNote", standIn = true }
