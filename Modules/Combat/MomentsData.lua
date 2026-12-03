@@ -208,6 +208,28 @@ for set, cooldown in pairs({ [OLD] = 20, [TBC] = 25, [MISTS] = 25, [MAINLINE] = 
 	table.insert(set.PALADIN, 1, Freedom(cooldown))
 end
 
+-- A paladin's Blessing of Sacrifice and Divine Intervention on a friendly
+-- target low on health (CurseForge request), each off until ticked, at the
+-- health line the Combat page sets. Forever 1.60.1 and Classic Era 1.15.9
+-- (SpellName, SkillLineAbility 267, class mask 2): Sacrifice 6940 and 20729,
+-- no cooldown (SpellCooldowns RecoveryTime 0); Intervention 19752, an hour
+-- (RecoveryTime 3600000), which takes the paladin's life to save the target.
+-- Burning Crusade adds Sacrifice's ranks 27147 and 27148.
+local FRIEND_LOW = { "fight", "ready", "usable", "friendly", "friendlowhealth", "inrange" }
+local function Sacrifice(ranks)
+	return Row { key = "sacrifice", slot = 12, category = "target_heal", ranks = ranks, stop = true,
+		fast = true, guard = "twice", cooldown = 0, needs = FRIEND_LOW }
+end
+local function Intervention()
+	return Row { key = "intervention", slot = 13, category = "target_heal", ranks = { 19752 }, stop = true,
+		fast = true, guard = "twice", cooldown = 3600, needs = FRIEND_LOW }
+end
+for set, ranks in pairs({ [OLD] = { 20729, 6940 }, [TBC] = { 27148, 27147, 20729, 6940 } }) do
+	set.PALADIN = set.PALADIN or {}
+	table.insert(set.PALADIN, 2, Sacrifice(ranks))
+	table.insert(set.PALADIN, 3, Intervention())
+end
+
 local SETS = { camelot = OLD, vanilla = OLD, tbc = TBC, mists = MISTS, mainline = MAINLINE }
 
 -- The profile's defaults for every key any set may name (Core.lua repeats
@@ -215,11 +237,12 @@ local SETS = { camelot = OLD, vanilla = OLD, tbc = TBC, mists = MISTS, mainline 
 ns.MOMENT_DEFAULTS = { counterspell = false, spellsteal = false, blink = false, iceblock = false, coldsnap = false,
 	evocation = false, managem = false, slowfall = false, fireward = false, frostward = false,
 	-- A warrior presses Shield Slam anyway: its button waits to be asked for.
-	purge = false, dispel = false, tranq = false, shieldslam = false, freedom = false }
+	purge = false, dispel = false, tranq = false, shieldslam = false, freedom = false,
+	sacrifice = false, intervention = false }
 -- The keys of every row, in the order the options page lists them, for the
 -- scenarios and the reset list.
 ns.MOMENT_KEYS = { "counterspell", "spellsteal", "purge", "dispel", "tranq", "shieldslam", "blink", "iceblock",
-	"coldsnap", "evocation", "managem", "slowfall", "fireward", "frostward", "freedom" }
+	"coldsnap", "evocation", "managem", "slowfall", "fireward", "frostward", "freedom", "sacrifice", "intervention" }
 for key in pairs(ns.MOMENT_DEFAULTS) do
 	local found = false
 	for _, known in ipairs(ns.MOMENT_KEYS) do if known == key then found = true break end end

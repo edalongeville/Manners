@@ -7,6 +7,8 @@
   everybody but your target.
 
 ### In a fight
+- **Paladin:** *Blessing of Sacrifice* and *Divine Intervention* cards (Combat page, Healing, off) light when
+  your friendly target is low on health, at the line the Combat page sets.
 - *Let my clicks through the combat prompt* (Combat page, off): the combat prompt's place never
   takes a click, so mobs and menus under it stay clickable; its cards then only show what to press.
 - **Interrupts:** a creature your interrupt did nothing to twice (immune, or a cast that cannot be
