@@ -382,7 +382,60 @@ function Sense.casting(slot)
 	return "yes"
 end
 
+-- Targets your interrupts did nothing to: a creature immune to them, or one
+-- whose cast the game will not let be interrupted, which Forever does not say
+-- (the flag above is secret there). Kept by the creature's name for the
+-- session; two interrupts that went off while it kept casting, and its card
+-- stays dark for it. A cast you do interrupt clears the count. Players never.
+Sense.immune = {}
+Sense.IMMUNE_AFTER = 2
+
+function Sense.TargetKey()
+	if plain(UnitIsPlayer("target")) ~= false then return nil end
+	local name = plain(UnitName("target"))
+	if type(name) ~= "string" or name == "" then return nil end
+	return name
+end
+
+-- UNIT_SPELLCAST_SUCCEEDED of one of your interrupts, in a fight, at a target
+-- that was casting: looked at again in a moment.
+function Sense.InterruptTried(now)
+	local key = Sense.TargetKey()
+	if not key then return end
+	local try = { key = key, at = now }
+	Sense.try = try
+	local timer = _G.C_Timer
+	if type(timer) ~= "table" or type(timer.After) ~= "function" then return end
+	timer.After(0.8, function() ns.Guard("moments immune", Sense.InterruptJudged, try) end)
+end
+
+-- The target's cast was interrupted: whatever you tried worked.
+function Sense.InterruptLanded(now)
+	local try = Sense.try
+	if try and now - try.at < 1.5 then
+		try.landed = true
+		Sense.immune[try.key] = nil
+	end
+end
+
+function Sense.InterruptJudged(try)
+	if Sense.try ~= try then return end
+	Sense.try = nil
+	if try.landed or Sense.TargetKey() ~= try.key then return end
+	local casting = UnitCastingInfo("target")
+	if type(casting) == "nil" then casting = UnitChannelInfo("target") end
+	if type(casting) == "nil" then return end
+	Sense.immune[try.key] = (Sense.immune[try.key] or 0) + 1
+	if Sense.immune[try.key] == Sense.IMMUNE_AFTER and type(ns.Trail) == "function" then
+		ns.Trail("moments", "interrupts do nothing to " .. try.key .. ": its interrupt card stays dark")
+	end
+end
+
 function Sense.interruptible(slot)
+	local key = Sense.TargetKey()
+	if key and (Sense.immune[key] or 0) >= Sense.IMMUNE_AFTER then
+		return "no", "your interrupts did nothing to it"
+	end
 	if slot.flip == true then return "yes" end
 	if slot.flip == false then return "no", "it cannot be interrupted" end
 	local info = slot.castInfo

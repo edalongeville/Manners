@@ -2459,7 +2459,15 @@ function Moments.OnEvent(event, unit, a, b, c, d)
 		if not InCombatLockdown() then dirtyRefresh = true end
 		return
 	end
-	if event == "UNIT_SPELLCAST_SUCCEEDED" then return OwnCast(b) end
+	if event == "UNIT_SPELLCAST_SUCCEEDED" then
+		-- One of your interrupts went off: did the target stop? (Sense.immune)
+		local id = plain(b)
+		local tried = type(id) == "number" and byId[id]
+		if tried and plain(unit) == "player" and Sense.fighting and tried.needs.interruptible then
+			Sense.InterruptTried(GetTime())
+		end
+		return OwnCast(b)
+	end
 	if event == "PLAYER_STARTED_MOVING" then
 		Sense.moving = true
 		-- Moving stands you up: a drink's own clock ends.
@@ -2600,6 +2608,7 @@ function Moments.OnEvent(event, unit, a, b, c, d)
 		JudgeAll("casting")
 		return Schedule()
 	elseif CAST_STOP[event] then
+		if event == "UNIT_SPELLCAST_INTERRUPTED" then Sense.InterruptLanded(GetTime()) end
 		for n = 1, MAX do
 			local slot = slots[n]
 			if slot and slot.armed and slot.needs.casting then slot.castOn, slot.flip, slot.reread = false, nil, true end
