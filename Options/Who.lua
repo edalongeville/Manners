@@ -1741,6 +1741,16 @@ function Page.BuildWhoTab()
 				get = prGet,
 				set = prSet,
 			},
+			-- Asked for on CurseForge: your own buff before anybody else's.
+			selfFirst = {
+				type = "toggle",
+				name = L["Myself first"],
+				desc = L["Off: a buff you are missing waits behind your target, the people who buffed you and the people who asked. On: only your target comes ahead of it."],
+				order = 35,
+				width = "full",
+				get = function() return ns.db.profile.priority.self == true end,
+				set = function(_, value) ns.db.profile.priority.self = value == true end,
+			},
 
 			-------------------------------------------------- who to skip
 			skipHeader = { type = "header", name = L["Who to skip"], order = 40 },

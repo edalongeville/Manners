@@ -701,6 +701,9 @@ local defaults = {
 			-- does somebody just back from the dead. On, for the same reason as friends.
 			readyCheck = true,
 			revived = true,
+			-- Off: your own missing buff waits behind your target, favours and
+			-- asks. On: only your target comes ahead of it (CurseForge request).
+			self = false,
 		},
 
 		-- One cast for a whole party (GroupBuffs.lua). On: only somebody who has

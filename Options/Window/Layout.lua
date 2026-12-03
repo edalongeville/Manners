@@ -482,6 +482,7 @@ ns.WindowLayout = {
 					"who.friends",
 					"who.readyCheck",
 					"who.revived",
+					"who.selfFirst",
 				} },
 			},
 			subpages = {

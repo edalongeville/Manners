@@ -110,7 +110,9 @@ The optional modules come in the same zip and are enabled on *Choose modules*.
 ## How it works
 
 **Who comes first.** Your target, somebody who buffed you, somebody who asked
-in chat, your group, then passers-by, each in its own colour. Click a name in
+in chat, your group, then passers-by, each in its own colour; a buff you are
+missing yourself comes after those who buffed you or asked, or right after your
+target with *Myself first* (Who to buff, off). Click a name in
 the prompt's list to buff that person, right-click to skip them,
 shift-right-click to never offer them again.
 

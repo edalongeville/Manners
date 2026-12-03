@@ -320,6 +320,7 @@ local FIELDS = {
 	["who.friends"] = { { "priority", "friends" } },
 	["who.readyCheck"] = { { "priority", "readyCheck" } },
 	["who.revived"] = { { "priority", "revived" } },
+	["who.selfFirst"] = { { "priority", "self" } },
 	-- Other people's buffs (Who to buff).
 	["who.leaveBlessed"] = { { "buff", "leaveBlessed" } },
 	["who.ownHoldMoving"] = { { "ownBuffs", "holdMoving" } },

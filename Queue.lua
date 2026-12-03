@@ -1607,6 +1607,9 @@ PRIORITY.self = 1.75
 -- else* (ownBuffs.itemsLast): behind passers-by, so a busy place offers other
 -- people first and your own food and stones wait for a quiet moment.
 PRIORITY.selfLast = 3.5
+-- Your own buff, missing, with *Myself first* (priority.self, off; asked for
+-- on CurseForge): ahead of everybody but your deliberate target.
+PRIORITY.selfFirst = 0.25
 -- For Share.lua, which keeps a group member for the fold as the walk does.
 ns.PRIORITY = PRIORITY
 
@@ -3209,6 +3212,12 @@ local function SelfEntry(db, candidates, now, verdict, ownOnly, onlyKind)
 	-- ahead of the team, the people a graveyard raised beside you included,
 	-- and the long extras after it (Battle.lua).
 	if battle then ns.Battle.Rank(entry) end
+	-- *Myself first* (Who comes first, off): what you are missing goes ahead of
+	-- favours, asks and the group; a top-up and the bag items kept last do not.
+	if db.priority.self == true and has ~= true and entry.priority ~= PRIORITY.selfLast
+		and entry.priority > PRIORITY.selfFirst then
+		entry.priority = PRIORITY.selfFirst
+	end
 	local decision = ns.ContextDecision("own", "self-buff", full, entry.priority, "self", true, nil)
 	entry.priority, entry.reason = decision.priority, decision.reason
 	return entry

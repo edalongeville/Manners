@@ -84,7 +84,7 @@ Page.RESET = {
 		"buff.skipCasters",
 		"buff.spareFishBowl", "buff.neverFishBowl", "buff.spareCamp", "buff.tanksMe", "buff.notMeInside", "buff.notPetOut", "buff.toTarget",
 		"buff.optIn",
-		"priority.target", "priority.friends", "priority.readyCheck", "priority.revived",
+		"priority.target", "priority.friends", "priority.readyCheck", "priority.revived", "priority.self",
 		keep = ModuleKeeps,
 		after = function()
 			restyleAndMacro()

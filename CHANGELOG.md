@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Who comes first
+- *Myself first* (Who to buff, Who comes first, off): a buff you are missing comes before
+  everybody but your target.
+
 ### Battle Shout in a fight
 - *Take my shout off the prompt when a fight starts* (Who to buff, off): the prompt lets go of
   your shout as the fight begins, so it no longer sits there greyed once it is up.
