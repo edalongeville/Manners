@@ -3215,7 +3215,7 @@ local function SelfEntry(db, candidates, now, verdict, ownOnly, onlyKind)
 	-- *Myself first* (Who comes first, off): what you are missing goes ahead of
 	-- favours, asks and the group; a top-up and the bag items kept last do not.
 	if db.priority.self == true and has ~= true and entry.priority ~= PRIORITY.selfLast
-		and entry.priority > PRIORITY.selfFirst then
+		and entry.priority ~= ns.Battle.EXTRAS and entry.priority > PRIORITY.selfFirst then
 		entry.priority = PRIORITY.selfFirst
 	end
 	local decision = ns.ContextDecision("own", "self-buff", full, entry.priority, "self", true, nil)

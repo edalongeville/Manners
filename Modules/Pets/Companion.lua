@@ -467,18 +467,10 @@ Companion.Words = Words
 
 -- The macro: the companion targeted by its exact name, the emote at it, the
 -- gesture and its answer, the line when it may go and fits, your target back.
--- A companion you named is looked for by its species first and then by your
--- name for it (GitHub issue 103: the emote went off at nothing): a /targetexact
--- that finds nobody leaves the target as it was, so the name you gave it wins
--- where the world shows it, and the species where it does not.
 local function Macro(made)
 	local m, name = made.moment, made.petName
 	if not (m and type(name) == "string") then return nil end
 	local lines = { "/targetexact " .. name, EmoteCommand(m.kind) }
-	local species = made.petSpecies
-	if type(species) == "string" and species ~= name then
-		lines = { "/targetexact " .. species, "/targetexact " .. name, EmoteCommand(m.kind) }
-	end
 	local emote = "/" .. ns.CHANNEL_COMMANDS.EMOTE .. " "
 	m.gesture = m.gesture or Pick(GESTURE[m.kind] or GESTURE.road)
 	m.answer = m.answer or Pick(ANSWER)

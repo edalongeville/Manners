@@ -1080,14 +1080,14 @@ end
 -- A button takes a click only when no key is bound (then a click is the only way
 -- to cast it): with a key, clicks reach the world and no cover is used. The
 -- client refuses EnableMouse on a protected frame under the lockdown.
-local function SetMouse(slot)
+local function SetMouse(slot, fight)
 	if InCombatLockdown() then return end
 	-- Let clicks through (moments.clickThrough, off): a card is a light to read,
 	-- never a button, so nothing of it catches a click meant for the world. The
 	-- client allows no change to that in a fight: a card cannot take clicks
 	-- while lit and none while dark.
 	local m = Profile() and Profile().moments
-	local on = slot.keyLabel == nil and not (type(m) == "table" and m.clickThrough == true)
+	local on = slot.keyLabel == nil and not (fight and type(m) == "table" and m.clickThrough == true)
 	slot.button:EnableMouse(on)
 	slot.mouseOn = on
 end
@@ -2253,7 +2253,7 @@ function Moments:Take()
 		local slot = slots[n]
 		if slot and slot.armed then
 			ReadKey(slot)
-			SetMouse(slot)
+			SetMouse(slot, true)
 			if slot.row.items then
 				Sense.CountItems(slot)
 				Arm(slot)
@@ -2278,7 +2278,7 @@ local function Pull()
 		if slot and slot.armed then
 			any = true
 			ReadKey(slot)
-			SetMouse(slot)
+			SetMouse(slot, true)
 			slot.tally = NewTally()
 			slot.trailAt, slot.trailCount, slot.heldCount = nil, 0, 0
 			slot.onGCD, slot.flip, slot.castOn, slot.castInfo = nil, nil, nil, nil
@@ -2471,7 +2471,7 @@ function Moments.OnEvent(event, unit, a, b, c, d)
 		-- One of your interrupts went off: did the target stop? (Sense.immune)
 		local id = plain(b)
 		local tried = type(id) == "number" and byId[id]
-		if tried and tried.needs and plain(unit) == "player" and Sense.fighting and tried.needs.interruptible then
+		if tried and tried.needs and (plain(unit) == "player" or plain(unit) == "pet") and Sense.fighting and tried.needs.interruptible then
 			Sense.InterruptTried(GetTime())
 		end
 		return OwnCast(b)

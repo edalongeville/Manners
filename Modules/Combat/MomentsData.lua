@@ -222,7 +222,8 @@ local function Sacrifice(ranks)
 end
 local function Intervention()
 	return Row { key = "intervention", slot = 13, category = "target_heal", ranks = { 19752 }, stop = true,
-		fast = true, guard = "twice", cooldown = 3600, needs = FRIEND_LOW }
+		fast = true, guard = "twice", cooldown = 3600,
+		needs = { "fight", "ready", "usable", "friendly", "notself", "ingroup", "friendlowhealth", "inrange" } }
 end
 for set, ranks in pairs({ [OLD] = { 20729, 6940 }, [TBC] = { 27148, 27147, 20729, 6940 } }) do
 	set.PALADIN = set.PALADIN or {}

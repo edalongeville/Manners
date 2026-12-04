@@ -465,7 +465,13 @@ function TP.Summary(entry)
 	local p = db.prompt
 	local emote, whisper = ItemChannels(item, p)
 	local who = entry.short or entry.name or "?"
-	if emote then
+	-- A buff that does nothing for you (prompt.thankOdd, Favours.lua): a puzzled
+	-- look, and no whisper with it.
+	local odd = emote and not item.unseen and p.thankOdd == true and ns.OddGift and ns.OddGift(item.seen.key)
+	if odd then
+		out[#out + 1] = L["Emote: a puzzled look at |cffffffff%s|r"]:format(who)
+		whisper = false
+	elseif emote then
 		local first = ns.THANK_EMOTE_SET[p.thankEmoteToken] and p.thankEmoteToken or "THANK"
 		local more = false
 		if type(p.thankEmoteMore) == "table" then

@@ -365,6 +365,12 @@ function Sense.notself()
 	return "yes"
 end
 
+-- Your target is in your party or raid: Divine Intervention takes no other.
+function Sense.ingroup()
+	if plain(UnitInParty("target")) == true or plain(UnitInRaid("target")) ~= nil then return "yes" end
+	return "no", "your target is not in your group"
+end
+
 function Sense.friendly()
 	if plain(UnitExists("target")) ~= true then return "no", "no target" end
 	if type(UnitCanAssist) ~= "function" or plain(UnitCanAssist("player", "target")) ~= true then
@@ -1688,7 +1694,7 @@ Sense.WORDS = {
 	friendly = "a friendly target",
 	casting = "your target is casting", interruptible = "it can be interrupted", inrange = "in range",
 	lowhealth = "your health is low", lowmana = "your mana is low", stuck = "you are stunned or rooted",
-	lowpower = "your resource is low", friendlowhealth = "your friendly target is low on health", notself = "your target is somebody else",
+	lowpower = "your resource is low", friendlowhealth = "your friendly target is low on health", notself = "your target is somebody else", ingroup = "your target is in your group",
 	partylowhealth = "someone in your group is low on health", missingown = "the protection is not on you",
 	nolockout = "no Hypothermia", itemready = "a gem in your bags, ready", falling = "you have been falling for a second",
 	partnercooling = "the spell it brings back is cooling down", stealable = "a buff you can steal",

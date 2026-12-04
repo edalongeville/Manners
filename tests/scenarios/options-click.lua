@@ -142,6 +142,8 @@ do
 					or key == "thankWhisper" or key == "thankDelay" or key == "thankUnseen"
 					-- Ask me before thanking (ThankPress.lua).
 					or key == "thankAsk"
+					-- A puzzled look at a buff that does nothing for you: a /thank's too.
+					or key == "thankOdd"
 					-- Don't thank anybody while I'm in a party or a raid.
 					or key == "thankNotInGroup"
 					-- First name only, which the whispered thank-you says too.

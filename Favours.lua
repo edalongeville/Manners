@@ -207,13 +207,14 @@ do
 	-- A buff that does nothing for your class, by spell id (Forever 1.60.1,
 	-- SpellName): the four Scrolls of Strength (8118, 8119, 8120, 12179), of
 	-- Intellect (8096, 8097, 8098, 12176) and of Spirit (8112, 8113, 8114,
-	-- 12177), and by Buffs.lua's key the mana buffs and the attack power ones.
+	-- 12177), and by Buffs.lua's key the mana buffs and Blessing of Might (a shout
+	-- is never a favour: Favours.lua, Shout).
 	-- Strength and attack power do nothing for a mage, a priest or a warlock;
 	-- Intellect, Spirit and mana do nothing for a warrior or a rogue.
 	local PHYSICAL_IDS = { [8118] = true, [8119] = true, [8120] = true, [12179] = true }
 	local MANA_IDS = { [8096] = true, [8097] = true, [8098] = true, [12176] = true,
 		[8112] = true, [8113] = true, [8114] = true, [12177] = true }
-	local PHYSICAL_KEYS = { might = true, battleshout = true }
+	local PHYSICAL_KEYS = { might = true }
 	local MANA_KEYS = { intellect = true, wisdom = true, spirit = true }
 	local CASTERS = { MAGE = true, PRIEST = true, WARLOCK = true }
 	local NO_MANA = { WARRIOR = true, ROGUE = true, DEATHKNIGHT = true }

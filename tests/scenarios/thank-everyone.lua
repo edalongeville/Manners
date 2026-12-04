@@ -640,6 +640,7 @@ for _, case in ipairs({
 				or path == "click.thankWhisper"
 				or path == "click.thankDelay"
 				or path == "click.thankUnseen"
+				or path == "click.thankOdd"
 				-- Ask me before thanking (ThankPress.lua).
 				or path == "click.thankAsk"
 				-- Don't thank anybody while I'm in a party or a raid (Favours.lua, Held).

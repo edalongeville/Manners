@@ -1748,6 +1748,8 @@ function Page.BuildWhoTab()
 				desc = L["Off: a buff you are missing waits behind your target, the people who buffed you and the people who asked. On: only your target comes ahead of it."],
 				order = 35,
 				width = "full",
+				-- Your own buffs are My Buffs': nothing to put first without it.
+				hidden = function() return not (ns.ModuleActive and ns.ModuleActive("mybuffs")) end,
 				get = function() return ns.db.profile.priority.self == true end,
 				set = function(_, value) ns.db.profile.priority.self = value == true end,
 			},
