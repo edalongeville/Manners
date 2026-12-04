@@ -129,3 +129,40 @@ do
 	end
 	Mock.reset()
 end
+
+-- Battle Shout (asked for on CurseForge, 3 December 2026: "a don't prompt list
+-- for specific spells", a warrior prompted for his shout). It is the warrior's
+-- only buff for others on Forever, Classic Era and retail, so it is flagged
+-- switchable and gets the same switch: unticked, it is no longer castable.
+do
+	local scenario = "loneswitch: a warrior's lone Battle Shout has a switch, and unticked it is not offered"
+	for _, client in ipairs({ "camelot", "vanilla", "mainline" }) do
+		Mock.reset()
+		Mock.setFlavour(client)
+		with(scenario, "WARRIOR", { 6673 }, function(ns)
+			local buffs = ns.GetClassBuffs("WARRIOR") or {}
+			if #buffs ~= 1 or buffs[1].key ~= "battleshout" then
+				fail(scenario, "SKIPPED -- " .. client .. "'s warrior no longer has Battle Shout as his only buff")
+				return
+			end
+			local control = H.findOption(ns.optionsTable, "offer_battleshout")
+			if not control then
+				fail(scenario, client .. ": Who to buff has no switch for Battle Shout")
+				return
+			end
+			local info = { "who", "offer_battleshout" }
+			if control.type ~= "toggle" or not control.get(info) then
+				fail(scenario, client .. ": the switch is not an on toggle")
+			end
+			if #ns.CastableBuffs() ~= 1 then
+				fail(scenario, "SKIPPED -- " .. client .. ": a warrior who knows Battle Shout cannot cast it")
+				return
+			end
+			control.set(info, false)
+			if ns.db.profile.buff.skip.battleshout ~= true then fail(scenario, client .. ": unticked, the switch kept nothing") end
+			if #ns.CastableBuffs() ~= 0 then fail(scenario, client .. ": Battle Shout is still castable with its switch unticked") end
+			control.set(info, true)
+			if #ns.CastableBuffs() ~= 1 then fail(scenario, client .. ": ticked again, Battle Shout is not castable") end
+		end)
+	end
+end

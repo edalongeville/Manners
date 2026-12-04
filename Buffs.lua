@@ -340,7 +340,9 @@ local VANILLA = {
 	},
 
 	-- Battle Shout is cast on yourself and reaches the party, so it has no
-	-- target. Still the courteous thing a warrior can offer back.
+	-- target. Still the courteous thing a warrior can offer back. A warrior's
+	-- only buff for others, so it has its switch on Who to buff (switchable):
+	-- a player asked for a way not to be prompted for it at all.
 	WARRIOR = {
 		{
 			key = "battleshout",
@@ -348,6 +350,7 @@ local VANILLA = {
 			selfCast = true,
 			partyOnly = true,
 			recipientMelee = true,
+			switchable = true,
 		},
 	},
 }
@@ -1338,7 +1341,8 @@ end
 --             OwnVerdict, "grouped"): Dampen Magic (`dampenAlone`, which cuts
 --             the healing you get too) and Amplify Magic (`amplifyAlone`).
 --   switchable  a class's only buff for others, which has its switch on Who to
---             buff all the same (Unending Breath: most warlocks want it off).
+--             buff all the same (Unending Breath: most warlocks want it off; a
+--             warrior's Battle Shout).
 --   tankChoice  a buff for others that the player may hold to the tanks of
 --             their group (Who to buff, Offer to: Tanks only; Thorns).
 --   shared    a party aura somebody else of your class can put on you too
@@ -3263,7 +3267,9 @@ local MAINLINE = {
 	},
 
 	WARRIOR = {
-		{ key = "battleshout", ranks = { 6673 }, selfCast = true, partyOnly = true, recipientMelee = true },
+		-- A warrior's only buff for others: its switch on Who to buff.
+		{ key = "battleshout", ranks = { 6673 }, selfCast = true, partyOnly = true, recipientMelee = true,
+			switchable = true },
 	},
 }
 

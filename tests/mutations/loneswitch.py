@@ -21,3 +21,9 @@ mutate("Options/Who.lua",
        "",
        "loneswitch: every lone buff has a switch",
        expect="loneswitch: a mage's lone Arcane Intellect has no switch", script=S)
+
+mutate("Buffs.lua",
+       "\t\t\trecipientMelee = true,\n\t\t\tswitchable = true,\n\t\t},\n\t},",
+       "\t\t\trecipientMelee = true,\n\t\t},\n\t},",
+       "loneswitch: a warrior's Battle Shout has no switch on Classic Era and Forever",
+       expect="loneswitch: a warrior's lone Battle Shout has a switch, and unticked it is not offered", script=S)
