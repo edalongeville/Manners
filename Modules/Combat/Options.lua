@@ -327,7 +327,7 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		end,
 	}
 	local function SameLook() return ns.db.profile.moments.look == "same" end
-	local function NeonLook() return ns.db.profile.moments.look == "neon" end
+	local function SquareLook() return ns.MomentCard.IsSquare(ns.db.profile.moments.look) end
 	args.combatActionLookSame = {
 		type = "toggle", name = L["Wear the Manners prompt's look"], order = 32.5034,
 		desc = L["The combat prompt looks like your normal Manners prompt. Turn this off to pick a look of its own below."],
@@ -355,7 +355,7 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		get = function()
 			local look = ns.db.profile.moments.look
 			if look == "same" then return ns.db.profile.prompt.style end
-			if look == "neon" then return look end
+			if ns.MomentCard.IsSquare(look) then return look end
 			return type(look) == "string" and ns.Looks.Allowed()[look] and look or ns.db.profile.prompt.style
 		end,
 		set = function(_, value)
@@ -365,12 +365,12 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 			Restyle()
 		end,
 	}
-	-- Neon is a look of the gallery now (the Alarm shelf, Looks.COMBAT_ONLY): its words
-	-- are a choice only while it is the look worn.
+	-- Neon and Halo are looks of the gallery (the Alarm shelf, Looks.COMBAT_ONLY): their
+	-- words are a choice only while one of them is the look worn.
 	args.combatActionNeonText = {
 		type = "toggle", name = L["Show the name beside the icon"], order = 32.50346,
-		desc = L["Write the action's name and why it is lit to the right of the neon square. Off, the card is the square alone."],
-		width = "full", hidden = function() return Off() or not NeonLook() end,
+		desc = L["Write the action's name and why it is lit to the right of the square. Off, the card is the square alone."],
+		width = "full", hidden = function() return Off() or not SquareLook() end,
 		get = function() return ns.db.profile.moments.neonText == true end,
 		set = function(_, value)
 			ns.db.profile.moments.neonText = value == true

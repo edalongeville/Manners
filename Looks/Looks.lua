@@ -292,14 +292,16 @@ local SHELVES = {
 	themed = { "ribbon", "letter", "warchief", "gearworks" },
 	class = { "frost", "archmage", "firemage", "fel", "wild", "lightbringer", "stormcaller", "ebon", "leather",
 		"forge", "priest", "rogue", "monk", "demonhunter", "evoker" },
-	alarm = { "neon" },
+	alarm = { "neon", "halo" },
 }
--- A look of the combat card alone, not a buff prompt's: Neon, a square in a glowing red
--- frame (Modules/Combat/MomentsCard.lua). It is no entry of Looks.list, so the Manners
+-- Looks of the combat card alone, not a buff prompt's: Neon, a square in a glowing red
+-- frame, and Halo, a square in a thin gold one (Modules/Combat/MomentsCard.lua, SQUARE). It is no entry of Looks.list, so the Manners
 -- prompt can never wear it; the combat prompt's gallery lists it (Looks.Choices(true)).
 Looks.COMBAT_ONLY = {
 	neon = { name = L["Neon -- a square in a glowing red frame, like an alarm light"], title = L["Neon"],
 		description = L["a square in a glowing red frame, like an alarm light"] },
+	halo = { name = L["Halo -- a square in a thin gold frame that breathes softly"], title = L["Halo"],
+		description = L["a square in a thin gold frame that breathes softly"] },
 }
 -- THE CLASS a class look was made for, as UnitClass names it: the picker's "For
 -- my class" tab holds the player's class's, and opens first where there are any.

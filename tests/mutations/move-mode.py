@@ -173,7 +173,7 @@ mutate(P,
        "move-mode: a fight button's face outlives the move",
        expect=FACE, script=S)
 mutate("Modules/Combat/MomentsCard.lua",
-       "\t\tshot:SetTexture(NEON_FILE)\n",
+       "\t\tshot:SetTexture(sq.file)\n",
        "",
        "move-mode: the fight face ignores Neon",
        expect=FACE, script=S)

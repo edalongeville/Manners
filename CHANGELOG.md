@@ -12,6 +12,7 @@
 - **Look puzzled at a buff that does nothing for me** (What I say, off): a buff for fighters on a mage,
   priest or warlock, or a buff for mana on a class without mana, gets a puzzled look instead of your
   thanks: /puzzled, /shrug, /doubt, /facepalm and more, one at random.
+- **Halo** (Combat page, Look and alerts, Alarm shelf): a thin gold frame that breathes softly while a card is lit, scaled to any card size.
 
 ### Battle Shout
 - **Its own switch** (Who to buff, What to cast): a warrior can untick it and is never prompted

@@ -20,7 +20,7 @@ WHAT IT DOES.
   4. Scales to SIZE x SIZE (a power of two) and writes the 32-bit TGA.
   5. Prints the inner square's left, top, right and bottom as fractions of the
      texture, and the outer square's: the Lua (Modules/Combat/MomentsCard.lua,
-     NEON_INNER) holds the inner four, the spell's icon fills that square.
+     Card.SQUARE.neon.inner) holds the inner four, the spell's icon fills that square.
 
 --check rebuilds the texture in memory and compares it with the file on disk and
 the numbers with the ones the Lua holds. Deterministic on one machine (Pillow's
@@ -130,9 +130,9 @@ def main():
             bad.append("Textures/Cards/Card_neon.tga is not what the painting makes")
         with open(LUA, encoding="utf-8") as f:
             text = f.read()
-        found = re.search(r"NEON_INNER = (\{[^}]*\})", text)
+        found = re.search(r"neon = \{.*?inner = (\{[^}]*\})", text, re.S)
         if not found or found.group(1) != fmt(nums["inner"]):
-            bad.append("MomentsCard.lua's NEON_INNER is not " + fmt(nums["inner"]))
+            bad.append("MomentsCard.lua's neon inner is not " + fmt(nums["inner"]))
         for line in bad:
             print("stale: " + line)
         if bad:

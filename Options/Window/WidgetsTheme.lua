@@ -114,7 +114,11 @@ local MIN_WIDTH, MAX_COLUMNS = 200, 3
 -- two tabs, and under the row of them and under the line that follows.
 local TAB_H, TAB_PAD, TAB_GAP, TABS_GAP, HINT_GAP = 22, 9, 6, 7, 10
 -- In their order: For my class first, then All, then a shelf each.
-local NEON_PICTURE = "Interface\\AddOns\\Manners\\Textures\\Cards\\Card_neon"
+-- The paintings of the combat card's own looks (Looks.COMBAT_ONLY), square, ADD blended.
+local COMBAT_PICTURE = {
+	neon = "Interface\\AddOns\\Manners\\Textures\\Cards\\Card_neon",
+	halo = "Interface\\AddOns\\Manners\\Textures\\Cards\\Card_halo",
+}
 local TABS = { "mine", "all", "minimal", "classic", "themed", "class", "alarm" }
 -- The small New on a card: its height and the room either side of the word.
 local TAG_H, TAG_PAD = 14, 5
@@ -986,7 +990,7 @@ KIND.themes = {
 			-- while Earlier art is on.
 			local file = ns.Looks.PreviewFile(key)
 			-- A look of the combat card alone shows the card's own painting.
-			if not file and ns.Looks.COMBAT_ONLY[key] then file = NEON_PICTURE end
+			if not file and ns.Looks.COMBAT_ONLY[key] then file = COMBAT_PICTURE[key] end
 			card.shot:SetBlendMode(ns.Looks.COMBAT_ONLY[key] and "ADD" or "BLEND")
 			-- Kept for the tests: the client has no call that reads a texture's
 			-- file back.
@@ -1067,7 +1071,7 @@ KIND.themes = {
 				card.ground:SetSize(s.inner, s.shotH)
 				card.shot:ClearAllPoints()
 				card.shot:SetAllPoints(card.ground)
-				-- The neon card's painting is square: its own size, in the middle.
+				-- A combat look's painting is square: its own size, in the middle.
 				if ns.Looks.COMBAT_ONLY[card.key] then
 					card.shot:ClearAllPoints()
 					card.shot:SetPoint("CENTER", card.ground, "CENTER", 0, 0)

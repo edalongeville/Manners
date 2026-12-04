@@ -1289,9 +1289,20 @@ look to it.
 The Neon combat card's texture: `art/looks/neon-card/final.jpg` (not shipped) cut
 square round the frame's two red lines with the bloom kept, black kept black (the
 game draws it ADD blended), 256 x 256 into `Textures/Cards/Card_neon.tga`. It
-prints the inner square's fractions of the texture, which `NEON_INNER` in
+prints the inner square's fractions of the texture, which the `neon` entry of `Card.SQUARE` in
 `Modules/Combat/MomentsCard.lua` holds. `--check` says whether the file and the
 constant are current. Needs Pillow and numpy.
+
+## make_halo_card.py
+
+The Halo combat card's texture: `art/looks/halo-card/final.jpg` (not shipped; painted
+through Gemini, `prompt.py` beside it) holds ONE thin gold rounded-square line. The
+tool finds it by luminance along the middle row and column, crops round it with the
+glow kept, black kept black (drawn ADD blended), 256 x 256 into
+`Textures/Cards/Card_halo.tga`, and prints the inner square's fractions, which the
+`halo` entry of `Card.SQUARE` in `Modules/Combat/MomentsCard.lua` holds. `--check`
+says whether the file and the numbers are current (run it, and
+`make_neon_card.py --check`, after touching either painting). Needs Pillow and numpy.
 
 ## make_minimal_textures.py
 

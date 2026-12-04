@@ -1144,11 +1144,11 @@ function Moments.CardSize(p)
 	local scale = tonumber(p.scale) or 1
 	local w = math.max(120, math.floor((tonumber(p.width) or 220) * percent / 100 * scale + 0.5))
 	local h = math.max(24, math.floor((tonumber(p.height) or 44) * percent / 100 * scale + 0.5))
-	-- Neon is a square of that height (the words beside it widen the card, never the square).
-	-- A look tried in the gallery counts: Neon under the pointer is shown square.
+	-- A square look (Neon, Halo) is a square of that height (the words beside it widen the card,
+	-- never the square). A look tried in the gallery counts: one under the pointer is shown square.
 	local tried = Moments.tried
 	local wears = tried or (type(db) == "table" and type(db.moments) == "table" and db.moments.look or nil)
-	if wears == Card.NEON then
+	if Card.IsSquare(wears) then
 		return Card.NeonWidth(h), h, scale
 	end
 	return w, h, scale
@@ -1277,10 +1277,10 @@ local function CombatStyle(p)
 	local db = Profile()
 	-- A look under the pointer in the options' gallery, for as long as it is there.
 	local tried = Moments.tried
-	if tried == Card.NEON then return tried end
+	if Card.IsSquare(tried) then return tried end
 	if tried and ns.Looks and ns.Looks.Allowed()[tried] then return tried end
 	local look = db and db.moments and db.moments.look
-	if look == Card.NEON then return look end
+	if Card.IsSquare(look) then return look end
 	if look ~= nil and look ~= "same" and ns.Looks and ns.Looks.Allowed()[look] then return look end
 	return p.style or "glass"
 end

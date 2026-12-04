@@ -22,7 +22,7 @@ mutate(CARD,
        expect="combat-neon: the painted frame is the neon texture", script=S)
 
 mutate(CARD,
-       "\t\tOver(card.shot, card.anchor, NEON_INNER, side)\n",
+       "\t\tOver(card.shot, card.anchor, inner, side)\n",
        "\t\tcard.shot:SetAllPoints(card.anchor)\n",
        "combat-neon: the frame stops at the square, its bloom cut",
        expect="combat-neon: the painted frame is the neon texture", script=S)
@@ -40,7 +40,7 @@ mutate(CARD,
        expect="combat-neon: the name and reason sit beside the square only with the toggle", script=S)
 
 mutate(CARD,
-       "\tif Card.NeonText() then return math.floor(h * NEON_TEXT_WIDE + 0.5) end\n\treturn h\n",
+       "\tif Card.NeonText() then return math.floor(h * TEXT_WIDE + 0.5) end\n\treturn h\n",
        "\treturn h\n",
        "combat-neon: the card is not wider with the words",
        expect="combat-neon: the name and reason sit beside the square only with the toggle", script=S)
@@ -64,8 +64,8 @@ mutate(CARD,
        expect="combat-neon: the glow pulses only while the card is lit", script=S)
 
 mutate(CARD,
-       "\t\t\t\tfade:SetToAlpha(NEON_LOW)\n\t\t\t\tfade:SetDuration(NEON_HALF)\n\t\t\tend\n\t\t\tslot.neonLevel = level",
-       "\t\t\t\tfade:SetToAlpha(0.1)\n\t\t\t\tfade:SetDuration(NEON_HALF)\n\t\t\tend\n\t\t\tslot.neonLevel = level",
+       "\t\t\t\tfade:SetToAlpha(sq.low)\n\t\t\t\tfade:SetDuration(sq.half)\n\t\t\tend\n\t\t\tslot.neonLevel = level",
+       "\t\t\t\tfade:SetToAlpha(0.1)\n\t\t\t\tfade:SetDuration(sq.half)\n\t\t\tend\n\t\t\tslot.neonLevel = level",
        "combat-neon: the pulse dips to near nothing",
        expect="combat-neon: the glow pulses only while the card is lit", script=S)
 
@@ -76,7 +76,7 @@ mutate(CARD,
        expect="combat-neon: the glow pulses only while the card is lit", script=S)
 
 mutate(CARD,
-       "\tif key == \"same\" or key == Card.NEON then return true end\n",
+       "\tif key == \"same\" or Card.IsSquare(key) then return true end\n",
        "\tif key == \"same\" then return true end\n",
        "combat-neon: Neon is reset to the Manners look",
        expect="combat-neon: an unknown look still falls back", script=S)
@@ -94,7 +94,7 @@ mutate("Core.lua",
        expect="combat-neon: an unknown look still falls back", script=S)
 
 mutate(OPT,
-       "width = \"full\", hidden = function() return Off() or not NeonLook() end,\n",
+       "width = \"full\", hidden = function() return Off() or not SquareLook() end,\n",
        "width = \"full\", hidden = Off,\n",
        "combat-neon: the name toggle shows with every look",
        expect="combat-neon: the controls", script=S)
@@ -135,7 +135,7 @@ mutate(CARD,
        "combat-neon: the PREVIEW tag stays on the square with another look",
        expect="the tag did not go back to the card's right", script=S)
 mutate(LOOKS,
-       "\talarm = { \"neon\" },\n",
+       "\talarm = { \"neon\", \"halo\" },\n",
        "\talarm = {},\n",
        "combat-neon: Neon is on no shelf of its own",
        expect="Neon is not on the Alarm shelf", script=S)
