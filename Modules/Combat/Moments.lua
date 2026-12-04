@@ -746,6 +746,10 @@ local function JudgeAll(only)
 	Route()
 end
 
+-- For MomentsSense.lua: a verdict it learned outside an event (the interrupt
+-- memory) painted at once.
+Sense.Rejudge = JudgeAll
+
 -- Dark at once, with no read: the cast ended.
 local function Darken(only, why)
 	for n = 1, MAX do
@@ -1118,6 +1122,9 @@ end
 
 Priority = function(slot)
 	local row, needs = slot.row, slot.needs or {}
+	-- A row that names its own place among the others (MomentsData.lua: Blessing
+	-- of Sacrifice after the heals, Divine Intervention last of them).
+	if row and type(row.order) == "number" then return row.order end
 	local category = row and row.category
 	if category == "self_warning" then return 0 end
 	if category == "interrupt" or needs.casting or needs.interruptible then return 1 end

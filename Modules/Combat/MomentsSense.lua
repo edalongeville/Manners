@@ -426,7 +426,9 @@ function Sense.InterruptTried(now)
 	local casting = UnitCastingInfo("target")
 	if type(casting) == "nil" then casting = UnitChannelInfo("target") end
 	if type(casting) == "nil" then return end
-	local try = { key = key, at = now }
+	-- The GUID too, where it is plain: two of a pack share a name, and a miss on
+	-- one must not be charged to another tabbed to meanwhile.
+	local try = { key = key, at = now, guid = plain(UnitGUID("target")) }
 	Sense.try = try
 	local timer = _G.C_Timer
 	if type(timer) ~= "table" or type(timer.After) ~= "function" then return end
@@ -446,12 +448,16 @@ function Sense.InterruptJudged(try)
 	if Sense.try ~= try then return end
 	Sense.try = nil
 	if try.landed or Sense.TargetKey() ~= try.key then return end
+	local guid = plain(UnitGUID("target"))
+	if type(try.guid) == "string" and type(guid) == "string" and guid ~= try.guid then return end
 	local casting = UnitCastingInfo("target")
 	if type(casting) == "nil" then casting = UnitChannelInfo("target") end
 	if type(casting) == "nil" then return end
 	Sense.immune[try.key] = (Sense.immune[try.key] or 0) + 1
 	if Sense.immune[try.key] == Sense.IMMUNE_AFTER and type(ns.Trail) == "function" then
 		ns.Trail("moments", "interrupts do nothing to " .. try.key .. ": its interrupt card stays dark")
+		-- Dark now, not at the next cast event.
+		if type(Sense.Rejudge) == "function" then Sense.Rejudge("interruptible") end
 	end
 end
 

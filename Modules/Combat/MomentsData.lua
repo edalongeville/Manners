@@ -217,11 +217,13 @@ end
 -- Burning Crusade adds Sacrifice's ranks 27147 and 27148.
 local FRIEND_LOW = { "fight", "ready", "usable", "friendly", "notself", "friendlowhealth", "inrange" }
 local function Sacrifice(ranks)
-	return Row { key = "sacrifice", slot = 12, category = "target_heal", ranks = ranks, stop = true,
+	-- After the heals (Moments.lua, Priority: 3): it shares the damage, it heals nothing.
+	return Row { key = "sacrifice", slot = 12, category = "target_heal", order = 3.4, ranks = ranks, stop = true,
 		fast = true, guard = "twice", cooldown = 0, needs = FRIEND_LOW }
 end
 local function Intervention()
-	return Row { key = "intervention", slot = 13, category = "target_heal", ranks = { 19752 }, stop = true,
+	-- Last of all the heals and Sacrifice: it costs the paladin's life.
+	return Row { key = "intervention", slot = 13, category = "target_heal", order = 3.6, ranks = { 19752 }, stop = true,
 		fast = true, guard = "twice", cooldown = 3600,
 		needs = { "fight", "ready", "usable", "friendly", "notself", "ingroup", "friendlowhealth", "inrange" } }
 end
