@@ -215,7 +215,7 @@ end
 -- no cooldown (SpellCooldowns RecoveryTime 0); Intervention 19752, an hour
 -- (RecoveryTime 3600000), which takes the paladin's life to save the target.
 -- Burning Crusade adds Sacrifice's ranks 27147 and 27148.
-local FRIEND_LOW = { "fight", "ready", "usable", "friendly", "friendlowhealth", "inrange" }
+local FRIEND_LOW = { "fight", "ready", "usable", "friendly", "notself", "friendlowhealth", "inrange" }
 local function Sacrifice(ranks)
 	return Row { key = "sacrifice", slot = 12, category = "target_heal", ranks = ranks, stop = true,
 		fast = true, guard = "twice", cooldown = 0, needs = FRIEND_LOW }

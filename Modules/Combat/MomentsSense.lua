@@ -357,6 +357,14 @@ function Sense.enemy()
 	return "yes"
 end
 
+-- Your target is somebody else: a spell that cannot be cast on yourself.
+function Sense.notself()
+	if type(UnitIsUnit) == "function" and plain(UnitIsUnit("target", "player")) == true then
+		return "no", "your target is you"
+	end
+	return "yes"
+end
+
 function Sense.friendly()
 	if plain(UnitExists("target")) ~= true then return "no", "no target" end
 	if type(UnitCanAssist) ~= "function" or plain(UnitCanAssist("player", "target")) ~= true then
@@ -385,8 +393,10 @@ end
 -- Targets your interrupts did nothing to: a creature immune to them, or one
 -- whose cast the game will not let be interrupted, which Forever does not say
 -- (the flag above is secret there). Kept by the creature's name for the
--- session; two interrupts that went off while it kept casting, and its card
--- stays dark for it. A cast you do interrupt clears the count. Players never.
+-- fight (Moments.lua, Release, wipes it): two interrupts that went off at a
+-- cast under way while it kept casting, and its card stays dark for it until
+-- the fight ends. A dodge, a parry or a resist counts as one, which is why it
+-- takes two. A cast you do interrupt clears the count. Players never.
 Sense.immune = {}
 Sense.IMMUNE_AFTER = 2
 
@@ -402,6 +412,10 @@ end
 function Sense.InterruptTried(now)
 	local key = Sense.TargetKey()
 	if not key then return end
+	-- Only at a cast under way: one begun after the press is no answer.
+	local casting = UnitCastingInfo("target")
+	if type(casting) == "nil" then casting = UnitChannelInfo("target") end
+	if type(casting) == "nil" then return end
 	local try = { key = key, at = now }
 	Sense.try = try
 	local timer = _G.C_Timer
@@ -1674,7 +1688,7 @@ Sense.WORDS = {
 	friendly = "a friendly target",
 	casting = "your target is casting", interruptible = "it can be interrupted", inrange = "in range",
 	lowhealth = "your health is low", lowmana = "your mana is low", stuck = "you are stunned or rooted",
-	lowpower = "your resource is low", friendlowhealth = "your friendly target is low on health",
+	lowpower = "your resource is low", friendlowhealth = "your friendly target is low on health", notself = "your target is somebody else",
 	partylowhealth = "someone in your group is low on health", missingown = "the protection is not on you",
 	nolockout = "no Hypothermia", itemready = "a gem in your bags, ready", falling = "you have been falling for a second",
 	partnercooling = "the spell it brings back is cooling down", stealable = "a buff you can steal",

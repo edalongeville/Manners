@@ -161,6 +161,13 @@ local ROTA_POST = [=[
 local ROTA_MAX = 12
 Prompt.ROTA_MAX = ROTA_MAX
 
+-- Take my shout off the prompt when a fight starts (buff.shoutOffFight, off),
+-- not with reminders kept for fights in a dungeon or a raid.
+function ns.ShoutOffFight()
+	local b = ns.db and ns.db.profile and ns.db.profile.buff
+	return b ~= nil and b.shoutOffFight == true and b.shoutCombatInstances ~= true
+end
+
 -- The queue the pull's own repaint arms the fight from (Refresh.lua, the pass
 -- PLAYER_REGEN_DISABLED makes before the lockdown), less anything marked out
 -- of combat and every passer-by it holds from memory alone (Queue.lua,
@@ -171,11 +178,6 @@ Prompt.ROTA_MAX = ROTA_MAX
 -- whole fight, and make the rota of people who have left. Somebody who asked
 -- stays (the request is the reason), and so does a favour owed, which is no
 -- memory of where anybody stood. The same table when nothing is left out.
-function ns.ShoutOffFight()
-	local b = ns.db and ns.db.profile and ns.db.profile.buff
-	return b ~= nil and b.shoutOffFight == true and b.shoutCombatInstances ~= true
-end
-
 local function ForFight(queue)
 	local kept
 	for i, entry in ipairs(queue) do

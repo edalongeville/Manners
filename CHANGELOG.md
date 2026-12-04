@@ -11,15 +11,15 @@
   your friendly target is low on health, at the line the Combat page sets.
 - *Let my clicks through the combat prompt* (Combat page, off): the combat prompt's place never
   takes a click, so mobs and menus under it stay clickable; its cards then only show what to press.
-- **Interrupts:** a creature your interrupt did nothing to twice (immune, or a cast that cannot be
-  stopped) no longer lights Counterspell, Earth Shock or Kick for the rest of the session.
+- **Interrupts:** a creature your interrupt did nothing to twice in a fight (immune, or a cast that
+  cannot be stopped) no longer lights Counterspell, Earth Shock or Kick until the fight ends.
 
 ### Battle Shout in a fight
 - *Take my shout off the prompt when a fight starts* (Who to buff, off): the prompt lets go of
   your shout as the fight begins, so it no longer sits there greyed once it is up.
 
 ### Thank-yous
-- *Look puzzled at a buff that does nothing for me* (What I say, off): a Scroll of Strength on a mage,
+- *Look puzzled at a buff that does nothing for me* (What I say, off): Blessing of Might on a mage,
   or Arcane Intellect on a warrior, gets a puzzled look instead of your thanks: /puzzled, /shrug,
   /doubt, /facepalm and more, one at random.
 

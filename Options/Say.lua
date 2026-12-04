@@ -129,7 +129,7 @@ function Page.BuildSpeechTab()
 			thankOdd = {
 				type = "toggle",
 				name = L["Look puzzled at a buff that does nothing for me"],
-				desc = L["A Scroll of Strength on a mage, priest or warlock, or Arcane Intellect on a warrior or rogue: instead of your thank-you, a puzzled look at whoever gave it, one of /confused, /puzzled, /shrug, /blink, /doubt, /peer, /eye, /ponder, /think and /facepalm."],
+				desc = L["Blessing of Might on a mage, priest or warlock, or Arcane Intellect on a warrior or rogue: instead of your thank-you, a puzzled look at whoever gave it, one of /confused, /puzzled, /shrug, /blink, /doubt, /peer, /eye, /ponder, /think and /facepalm. A Scroll of Strength or Intellect counts too while Only class buffs count as favours (Advanced) is off."],
 				order = 11.56,
 				width = "full",
 				disabled = function() return not P().thankEmote end,

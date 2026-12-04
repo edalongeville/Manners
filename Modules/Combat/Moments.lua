@@ -2313,6 +2313,9 @@ end
 -- cover down, and the buttons armed again.
 function Moments:Release()
 	if next(slots) == nil then return end
+	-- Interrupts that did nothing count for one fight only (Sense.immune).
+	wipe(Sense.immune)
+	Sense.try = nil
 	Sense.fighting = false
 	Sense.locAt = nil
 	local keepLit = false
@@ -2468,7 +2471,7 @@ function Moments.OnEvent(event, unit, a, b, c, d)
 		-- One of your interrupts went off: did the target stop? (Sense.immune)
 		local id = plain(b)
 		local tried = type(id) == "number" and byId[id]
-		if tried and plain(unit) == "player" and Sense.fighting and tried.needs.interruptible then
+		if tried and tried.needs and plain(unit) == "player" and Sense.fighting and tried.needs.interruptible then
 			Sense.InterruptTried(GetTime())
 		end
 		return OwnCast(b)

@@ -81,7 +81,7 @@ Page.RESET = {
 		"filters.proximity", "filters.restingOnly", "groupBuffs.use", "groupBuffs.atLeast", "groupBuffs.lowStock", "groupBuffs.restNote", "filters.skipRaidGroups",
 		"buff.leaveBlessed",
 		"buff.detectPassers",
-		"buff.skipCasters",
+		"buff.skipCasters", "buff.shoutOffFight",
 		"buff.spareFishBowl", "buff.neverFishBowl", "buff.spareCamp", "buff.tanksMe", "buff.notMeInside", "buff.notPetOut", "buff.toTarget",
 		"buff.optIn",
 		"priority.target", "priority.friends", "priority.readyCheck", "priority.revived", "priority.self",
@@ -153,7 +153,7 @@ Page.RESET = {
 			if path == "sources.ask" or path:find("^ask%.") then return false end
 			return path ~= "prompt.thankEmote" and path ~= "prompt.thankEmoteToken" and not HasClassBuffs()
 			and path ~= "prompt.thankWhisper" and path ~= "prompt.thankDelay" and path ~= "prompt.thankEmoteMore"
-			and path ~= "prompt.thankUnseen" and path ~= "prompt.thankAsk"
+			and path ~= "prompt.thankUnseen" and path ~= "prompt.thankAsk" and path ~= "prompt.thankOdd"
 		end,
 		after = function()
 			ns.Prompt:InvalidateMacro()

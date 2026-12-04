@@ -252,6 +252,11 @@ do
 	-- went (written down by Skip as well), or nil: a press says it (ThankNow).
 	local function Send(seen, emote, whisper, unit, now)
 		local name = seen.name
+		-- A buff that does nothing for you (prompt.thankOdd): a puzzled look, and
+		-- no whispered thanks with it.
+		local prompt0 = ns.db and ns.db.profile and ns.db.profile.prompt
+		local odd = emote and prompt0 and prompt0.thankOdd == true and ns.OddGift(seen.key)
+		if odd then whisper = false end
 		-- The whisper first (Speech.lua, ns.ThankWhisper): a line to them alone,
 		-- which needs no key press where /say would.
 		local whispered = whisper and ns.ThankWhisper and ns.ThankWhisper(seen, unit) == true
@@ -266,7 +271,7 @@ do
 			local prompt = ns.db and ns.db.profile and ns.db.profile.prompt
 			local token = ns.ThankEmoteToken(prompt)
 			-- A buff that does nothing for you: a puzzled look (prompt.thankOdd, off).
-			if prompt and prompt.thankOdd == true and ns.OddGift(seen.key) then
+			if odd then
 				token = ns.ODD_EMOTES[math.random(#ns.ODD_EMOTES)]
 			end
 			ok, answer = pcall(EmoteCall(), token, unit)
