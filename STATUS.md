@@ -8,30 +8,21 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*2 December 2026. Last release: 1.15.14. Installed in the game (`_forever_`; the
-game's modules are `AddOns/Manners_<Module>`).*
+*4 December 2026. Last release: 1.15.15. Installed in the game (`_forever_`).*
 
-- **Held for a later release (owner, 3 December: don't deploy or test yet):** branch `feedback-shoutoff`, worktree `D:/Projects/WOW_Addons/Manners-wt-shoutoff`, master merged in. It holds *Take my shout off the prompt* (`buff.shoutOffFight`), *Myself first* (`priority.self`, issue 102), interrupt cards learning immune creatures per fight (`Sense.immune`), *Let my clicks through the combat prompt* (`moments.clickThrough`), Blessing of Sacrifice and Divine Intervention cards (issue 104), *Look puzzled at a buff that does nothing for me* (`prompt.thankOdd`). Three read-only reviews ran and their findings are fixed; the suite has not run. Owed at the test pass: scenarios and mutations for the interrupt memory, click-through, the paladin cards and the puzzled thanks; `selffirst.lua` and the `battleshout-fight.lua` additions were written but never run. Answer at release: Ransyn (Discord), user_4pkxjvgli68nh2y0 and user_8qf1t3rx4pgp80ez (CurseForge). Issue 103 (companion emote) waits on the player: the two-line targeting was withdrawn.
-- **Halo** (branch `feedback-shoutoff`): a second square combat look beside Neon (`Card.SQUARE` in `Modules/Combat/MomentsCard.lua`, `tools/make_halo_card.py`, `tests/scenarios/combat-halo.lua`); Neon runs through the same table, unchanged.
-- **In flight:** `feedback-20261202` (nightly, on master): *Food and elixirs after my other buffs* (`ownBuffs.foodLast`, off; issue 101). `feedback-20261203` (nightly): Battle Shout `switchable` on Forever, Classic Era and retail, so a warrior gets its tick box under What to cast (revnis on CurseForge). `fixes-data1202` and `feedback-pets98` are merged and their worktrees removed.
-- **1.15.14 holds:** issue 98 (*Passers-by's pets too*, `sources.strangerPets`; *Not to hunters and warlocks
-  with their pet out* under Offer Thorns to), issue 99 (Well Fed counts foods whose buff has its own name,
-  Foods.lua's fourth field; *Make a mana gem*; *Make a Soulstone*; *Fear Ward* as an `optIn` buff; the
-  reagents number `groupBuffs.lowStock` and `groupBuffs.restNote`), and Well-Rested reading Forever's
-  Resting (1331671). Every new switch is off.
-- **Waiting on the owner (issue 99, labelled waiting):** Skyborne is not built: Read Leyline 1259705 gives
-  Energized 1270842 and Skysight 1259686 gives Elemental Blessing 1259688; nothing applies Attuned or
-  Charged in SpellEffect, and the casts may need a leyline spot (SpellMisc, SpellCastingRequirements and
-  SkillLineAbility would settle it). The four other campsite buffs (1230653, 1230164, 1230587, 1230098)
-  are not blockers yet: refuse or replace is not in the client data. Larger ideas not approved: a warlock's
-  no-demon reminder, a Soulstone offered unasked, one spoken line per person per session, event-driven refresh.
-- **Waiting on players:** 94 (Demon Skin never prompted), 93 (Combat module on 1.12.4), 82, 75, 79.
-- **Next:** new comments (`/answer-comments`); the items above when the owner says yes.
-- **Watch out:** `mage-scrolls.lua` counts bag reads: a `ns.ForgetScrolls` at every capability rebuild
-  tripled them for every class (now only when a mage's best gem rank changes, `ns.bestTop`). The wide
-  options picture's second column is headed by What to cast or Buff order, whichever the heights give
-  (`tools/make-screenshots.py`); a line the scroll's edge cuts is not judged for contrast
-  (`tools/render_options.py`). The 1.15.13 CI flake (`profiles-qol`, arriving in a raid) has no known cause.
+- **In flight:** nothing. `feedback-shoutoff` is merged, released and its worktree removed.
+- **1.15.15 holds:** *Take my shout off the prompt* (`buff.shoutOffFight`), *Myself first* (`priority.self`,
+  issue 102), interrupt cards learning a creature their interrupts did nothing to, per fight (`Sense.immune`,
+  by GUID where plain), *Let my clicks through the combat prompt* (`moments.clickThrough`, in a fight only),
+  Blessing of Sacrifice and Divine Intervention cards (issue 104, after the heals), *Look puzzled at a buff
+  that does nothing for me* (`prompt.thankOdd`), the **Halo** combat look (`Card.SQUARE.halo`,
+  Textures/Cards/Card_halo.tga from art/looks/halo-card, tools/make_halo_card.py), and from master
+  *Food and elixirs after my other buffs* (issue 101) and Battle Shout's own switch. Every new switch is off.
+- **Waiting on players:** 103 (companion emote: which name shows above a renamed pet; the two-line
+  targeting was withdrawn because it could hand back the wrong target), 105, 100, 94, 82.
+- **Waiting on the owner:** issue 99's Skyborne and four campsite buffs need game data.
+- **Watch out:** a release regenerates WhatsNew.lua, which keeps only the latest sections: a mutation aimed at
+  an old section's title goes ANCHOR GONE on CI (whatsnew.py, re-aimed at "Battle Shout" for 1.15.15).
 
 ## State
 
