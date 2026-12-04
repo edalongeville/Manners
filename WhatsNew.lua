@@ -5,6 +5,23 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.15", date = "4 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Myself first|r (Who to buff, Who comes first, off; needs Manners: My Buffs): a buff you are missing comes before everybody but your target.",
+			"|cffffd100Food and elixirs after my other buffs|r (My own buffs, under Well Fed; off): food, flasks, elixirs and scrolls wait until your own spells and tracking are up (issue 101).",
+			"|cffffd100Look puzzled at a buff that does nothing for me|r (What I say, off): a buff for fighters on a mage, priest or warlock, or a buff for mana on a class without mana, gets a puzzled look instead of your thanks: /puzzled, /shrug, /doubt, /facepalm and more, one at random.",
+			"|cffffd100Halo|r (Combat page, Look and alerts, Alarm shelf): a thin gold frame that breathes softly while a card is lit, scaled to any card size.",
+		} },
+		{ title = "Battle Shout", accent = "7cc4ff", entries = {
+			"|cff7cc4ffIts own switch|r (Who to buff, What to cast): a warrior can untick it and is never prompted for the shout, as a warlock can with Unending Breath.",
+			"|cffffffffTake my shout off the prompt when a fight starts|r (Who to buff, off): the prompt lets go of your shout as the fight begins, so it no longer sits there greyed once it is up.",
+		} },
+		{ title = "In a fight", accent = "7cc4ff", entries = {
+			"|cff7cc4ffPaladin:|r |cffffffffBlessing of Sacrifice|r and |cffffffffDivine Intervention|r cards (Combat page, Healing, off) light when your friendly target is low on health; Intervention only for someone in your group.",
+			"|cffffffffLet my clicks through the combat prompt|r (Combat page, off): in a fight the combat prompt's place takes no click, so mobs and menus under it stay clickable; its cards then only show what to press.",
+			"|cff7cc4ffInterrupts:|r a creature your interrupt did nothing to twice in a fight (immune, or a cast that cannot be stopped) no longer lights Counterspell, Earth Shock, Kick or Spell Lock until the fight ends.",
+		} },
+	} },
 	{ version = "1.15.14", date = "2 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Passers-by's pets:|r |cffffffffPassers-by's pets too|r (Who to buff, off) offers your buffs to a hunter's beast or a warlock's demon outside your group, when you target or focus it or its nameplate shows (issue 98).",
@@ -41,22 +58,6 @@ ns.WhatsNew = {
 		} },
 		{ title = "WoW Forever", accent = "7cc4ff", entries = {
 			"|cff7cc4ffMagical Awareness:|r with an Elemental Attractor or an Arcane Censer in your bags, Manners reminds you when the buff is off you; on, its switch is with the flasks (issue 92).",
-		} },
-	} },
-	{ version = "1.15.11", date = "1 December 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Pack off, in a fight:|r |cffffffffWarn me in a fight while my Aspect of the Pack is on|r (Combat page, Actions to offer) flashes a card while your own Pack is up; one click switches to your fighting aspect.",
-		} },
-		{ title = "Asking for buffs", accent = "7cc4ff", entries = {
-			"|cff7cc4ffAsk for my missing buffs now|r (Who to buff, and the minimap menu): for a minute the prompt puts an ask first, in a city too, one person a press (issue 89).",
-		} },
-		{ title = "Myself", accent = "7cc4ff", entries = {
-			"|cff7cc4ffIce Barrier|r for a mage who has learned it (Who to buff, Myself): off until you turn it on, reminded outside a fight like Mana Shield.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"In the move mode, break free and the cure button no longer vanish when clicked or dragged, and they show their spell's icon in your combat card look, with the name under it.",
-			"A passer-by the game refuses for line of sight stays off the prompt for half a minute, then two and five minutes; your group and anyone you owe come back quickly as before (issue 90).",
-			"The full check-up says why the bar macro dropped back to its first line.",
 		} },
 	} },
 }
