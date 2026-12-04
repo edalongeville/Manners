@@ -1,6 +1,6 @@
 -- Let my clicks through the combat prompt (moments.clickThrough, off;
 -- Moments.lua SetMouse, Pull, Refresh; Modules/Combat/Options.lua
--- combatClickThrough): off, an armed card takes the mouse in a fight; on, it
+-- combatActionClickThrough): off, an armed card takes the mouse in a fight; on, it
 -- takes none from the pull on and its cover stays down; out of a fight it takes
 -- the mouse whatever the switch says.
 --
@@ -112,13 +112,13 @@ end
 do
 	local scenario = "combat-clickthrough: the option is on the Combat page and in the reset list"
 	run(scenario, function(ns, slot)
-		local option = H.findOption(ns.optionsTable, "combatClickThrough")
-		if not option then fail(scenario, "no combatClickThrough option") return end
-		if ns.WindowUI.PageOf("appearance.combatClickThrough") ~= "combat" then
-			fail(scenario, "the switch is not on the Combat page: " .. tostring(ns.WindowUI.PageOf("appearance.combatClickThrough")))
+		local option = H.findOption(ns.optionsTable, "combatActionClickThrough")
+		if not option then fail(scenario, "no combatActionClickThrough option") return end
+		if ns.WindowUI.PageOf("appearance.combatActionClickThrough") ~= "combat" then
+			fail(scenario, "the switch is not on the Combat page: " .. tostring(ns.WindowUI.PageOf("appearance.combatActionClickThrough")))
 		end
 		if option.get() ~= false then fail(scenario, "the option reads on in a new profile") end
-		option.set({ "appearance", "combatClickThrough" }, true)
+		option.set({ "appearance", "combatActionClickThrough" }, true)
 		if ns.db.profile.moments.clickThrough ~= true or option.get() ~= true then
 			fail(scenario, "the option does not write moments.clickThrough")
 		end
@@ -129,7 +129,7 @@ do
 		local found = false
 		for _, section in ipairs(pages.combat and pages.combat.sections or {}) do
 			for _, item in ipairs(section.items or {}) do
-				if item == "appearance.combatClickThrough" then found = true end
+				if item == "appearance.combatActionClickThrough" then found = true end
 			end
 		end
 		if not found then fail(scenario, "the Combat page layout does not list the switch") end

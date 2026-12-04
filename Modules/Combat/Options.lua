@@ -483,7 +483,7 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		end,
 	}
 
-	args.combatClickThrough = {
+	args.combatActionClickThrough = {
 		type = "toggle", name = L["Let my clicks through the combat prompt"], order = 32.5039,
 		desc = L["Off: the combat prompt's place takes your clicks for the whole fight, even while nothing shows there, so a card can be clicked the moment it lights. On: in a fight it takes no click, so mobs and menus under it can always be clicked; a card only shows what to press, and you press that spell yourself. Takes effect at the next fight."],
 		width = "full",
@@ -605,7 +605,7 @@ do
 	sections[#sections + 1] = { key = "combat.look", title = L["Look and alerts"], items = {
 		"appearance.combatActionLookSame",
 		{ "appearance.combatActionLook", widget = "themes" }, "appearance.combatActionNeonText", "appearance.combatActionSize",
-		{ "appearance.combatActionAlert", match = "combatPrompt" }, "appearance.combatActionSound", "appearance.combatClickThrough",
+		{ "appearance.combatActionAlert", match = "combatPrompt" }, "appearance.combatActionSound", "appearance.combatActionClickThrough",
 	} }
 	sections[#sections + 1] = { key = "combat.thresholds", title = L["When an action is needed"], items = {
 		"appearance.combatActionHealth", "appearance.combatActionResource",

@@ -640,7 +640,6 @@ for _, case in ipairs({
 				or path == "click.thankWhisper"
 				or path == "click.thankDelay"
 				or path == "click.thankUnseen"
-				or path == "click.thankOdd"
 				-- Ask me before thanking (ThankPress.lua).
 				or path == "click.thankAsk"
 				-- Don't thank anybody while I'm in a party or a raid (Favours.lua, Held).
@@ -648,6 +647,12 @@ for _, case in ipairs({
 				-- First name only, which the whispered thank-you says too.
 				or path == "click.firstNameOnly" then
 				if not shown then fail(scenario, "the /thank is not on " .. case.label .. "'s What I say") end
+			-- The puzzled look: shown only to a class something can be given that
+			-- does nothing for it (Favours.lua, ns.OddGiftClass).
+			elseif path == "click.thankOdd" then
+				if shown ~= (ns.OddGiftClass() == true) then
+					fail(scenario, "the puzzled look is " .. (shown and "shown" or "hidden") .. " on " .. case.label .. "'s What I say")
+				end
 			elseif path:find("^who%.ask") then
 				-- Asking for a buff (every class asks) is on What I say too; a
 				-- class with nothing to give is shown it once Start here's switch is on.
