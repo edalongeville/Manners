@@ -212,14 +212,15 @@ end
 -- target low on health (CurseForge request), each off until ticked, at the
 -- health line the Combat page sets. Forever 1.60.1 and Classic Era 1.15.9
 -- (SpellName, SkillLineAbility 267, class mask 2): Sacrifice 6940 and 20729,
--- no cooldown (SpellCooldowns RecoveryTime 0); Intervention 19752, an hour
+-- no cooldown (SpellCooldowns RecoveryTime 0; Burning Crusade 2.5.6.70577: 30 s,
+-- CategoryRecoveryTime 30000); Intervention 19752, an hour
 -- (RecoveryTime 3600000), which takes the paladin's life to save the target.
 -- Burning Crusade adds Sacrifice's ranks 27147 and 27148.
 local FRIEND_LOW = { "fight", "ready", "usable", "friendly", "notself", "friendlowhealth", "inrange" }
-local function Sacrifice(ranks)
+local function Sacrifice(ranks, cooldown)
 	-- After the heals (Moments.lua, Priority: 3): it shares the damage, it heals nothing.
 	return Row { key = "sacrifice", slot = 12, category = "target_heal", order = 3.4, ranks = ranks, stop = true,
-		fast = true, guard = "twice", cooldown = 0, needs = FRIEND_LOW }
+		fast = true, guard = "twice", cooldown = cooldown, needs = FRIEND_LOW }
 end
 local function Intervention()
 	-- Last of all the heals and Sacrifice: it costs the paladin's life.
@@ -227,9 +228,9 @@ local function Intervention()
 		fast = true, guard = "twice", cooldown = 3600,
 		needs = { "fight", "ready", "usable", "friendly", "notself", "ingroup", "friendlowhealth", "inrange" } }
 end
-for set, ranks in pairs({ [OLD] = { 20729, 6940 }, [TBC] = { 27148, 27147, 20729, 6940 } }) do
+for set, spec in pairs({ [OLD] = { { 20729, 6940 }, 0 }, [TBC] = { { 27148, 27147, 20729, 6940 }, 30 } }) do
 	set.PALADIN = set.PALADIN or {}
-	table.insert(set.PALADIN, 2, Sacrifice(ranks))
+	table.insert(set.PALADIN, 2, Sacrifice(spec[1], spec[2]))
 	table.insert(set.PALADIN, 3, Intervention())
 end
 

@@ -1094,10 +1094,15 @@ function Page.BuildWhoTab()
 					end
 					return true
 				end,
+				-- Live while one shout it can let go of is known and not unticked.
 				disabled = function()
-					local buff = ns.FindBuff(ns.caps.class, "battleshout")
-					return B().shoutCombatInstances == true or B().skip.battleshout == true
-						or (buff ~= nil and not ns.IsBuffKnown(buff))
+					for _, buff in ipairs(ns.GetClassBuffs(ns.caps.class) or {}) do
+						if buff.selfCast and ns.IsBuffKnown(buff) and B().skip[buff.key] ~= true
+							and not (B().shoutCombatInstances == true and buff.recipientMelee) then
+							return false
+						end
+					end
+					return true
 				end,
 				get = function() return B().shoutOffFight == true end,
 				set = bSet,

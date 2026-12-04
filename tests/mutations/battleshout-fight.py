@@ -35,7 +35,7 @@ mutate("Modules/Combat/OwnBuffs.lua",
 # --- Take my shout off the prompt when a fight starts (buff.shoutOffFight) ---
 
 mutate("Prompt/Fight.lua",
-       "\t\t\tor (entry.buff and entry.buff.selfCast and ns.ShoutOffFight())\n",
+       "\t\t\tor (entry.buff and entry.buff.selfCast and ns.ShoutOffFight(entry.buff))\n",
        "",
        "battleshout-fight: off the prompt: the shout is held anyway",
        expect="battleshout-fight: off the prompt: the pull lets go of the shout", script=S)
@@ -47,8 +47,8 @@ mutate("Core.lua",
        expect="battleshout-fight: off the prompt: off by default, the shout is held", script=S)
 
 mutate("Prompt/Fight.lua",
-       "\treturn b ~= nil and b.shoutOffFight == true and b.shoutCombatInstances ~= true\n",
-       "\treturn b ~= nil and b.shoutOffFight == true\n",
+       "\treturn b.shoutCombatInstances ~= true or (buff ~= nil and not buff.recipientMelee)\n",
+       "\treturn true\n",
        "battleshout-fight: off the prompt: counts with the dungeon-fight reminders on",
        expect="battleshout-fight: off the prompt: not with reminders kept for dungeon fights", script=S)
 

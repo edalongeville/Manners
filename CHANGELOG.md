@@ -9,9 +9,9 @@
   missing comes before everybody but your target.
 - **Food and elixirs after my other buffs** (My own buffs, under Well Fed; off): food, flasks, elixirs
   and scrolls wait until your own spells and tracking are up (issue 101).
-- **Look puzzled at a buff that does nothing for me** (What I say, off): Blessing of Might on a mage,
-  priest or warlock, or Arcane Intellect or Wisdom on a warrior or rogue, gets a puzzled look instead
-  of your thanks: /puzzled, /shrug, /doubt, /facepalm and more, one at random.
+- **Look puzzled at a buff that does nothing for me** (What I say, off): a buff for fighters on a mage,
+  priest or warlock, or a buff for mana on a class without mana, gets a puzzled look instead of your
+  thanks: /puzzled, /shrug, /doubt, /facepalm and more, one at random.
 
 ### Battle Shout
 - **Its own switch** (Who to buff, What to cast): a warrior can untick it and is never prompted

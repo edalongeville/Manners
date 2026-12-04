@@ -207,17 +207,24 @@ do
 	-- A buff that does nothing for your class, by spell id (Forever 1.60.1,
 	-- SpellName): the four Scrolls of Strength (8118, 8119, 8120, 12179), of
 	-- Intellect (8096, 8097, 8098, 12176) and of Spirit (8112, 8113, 8114,
-	-- 12177), and by Buffs.lua's key the mana buffs and Blessing of Might (a shout
-	-- is never a favour: Favours.lua, Shout).
-	-- Strength and attack power do nothing for a mage, a priest or a warlock;
-	-- Intellect, Spirit and mana do nothing for a warrior or a rogue.
+	-- 12177), and the class buffs by Buffs.lua's own flags, per client: `meleeOnly`
+	-- (Blessing of Might on Classic Era, Forever and Burning Crusade; on Mists it
+	-- is mastery, and helps everybody) does nothing for a mage, a priest or a
+	-- warlock (ns.CASTER_CLASSES); `manaOnly` (Arcane Intellect, Wisdom, Divine
+	-- Spirit where they are mana alone) nothing for a class without mana
+	-- (ns.MANA_CLASSES: a warrior, a rogue, a death knight, a demon hunter, and a
+	-- hunter on Mists and retail).
 	local PHYSICAL_IDS = { [8118] = true, [8119] = true, [8120] = true, [12179] = true }
 	local MANA_IDS = { [8096] = true, [8097] = true, [8098] = true, [12176] = true,
 		[8112] = true, [8113] = true, [8114] = true, [12177] = true }
-	local PHYSICAL_KEYS = { might = true }
-	local MANA_KEYS = { intellect = true, wisdom = true, spirit = true }
-	local CASTERS = { MAGE = true, PRIEST = true, WARLOCK = true }
-	local NO_MANA = { WARRIOR = true, ROGUE = true, DEATHKNIGHT = true }
+	-- Whether this class can be given anything that does nothing for it: the
+	-- switch is shown only then (Options/Say.lua).
+	function ns.OddGiftClass()
+		local class = ns.caps and ns.caps.class
+		if type(class) ~= "string" then return false end
+		return (ns.CASTER_CLASSES and ns.CASTER_CLASSES[class]) == true
+			or (type(ns.MANA_CLASSES) == "table" and not ns.MANA_CLASSES[class])
+	end
 	-- The puzzled looks, one at random: the game's own tokens, in every client's
 	-- emote list (Blizzard_ChatFrameBase ChatEmoteConstants.lua on forever,
 	-- classic_era, classic_anniversary, classic and live). Aimed at the giver,
@@ -226,10 +233,14 @@ do
 	function ns.OddGift(spellId)
 		if type(spellId) ~= "number" then return false end
 		local class = ns.caps and ns.caps.class
+		if type(class) ~= "string" then return false end
 		local buff = ns.BUFF_BY_ID and ns.BUFF_BY_ID[spellId]
-		local key = buff and buff.key
-		if CASTERS[class] then return PHYSICAL_IDS[spellId] == true or PHYSICAL_KEYS[key] == true end
-		if NO_MANA[class] then return MANA_IDS[spellId] == true or MANA_KEYS[key] == true end
+		if ns.CASTER_CLASSES and ns.CASTER_CLASSES[class] then
+			return PHYSICAL_IDS[spellId] == true or (buff ~= nil and buff.meleeOnly == true)
+		end
+		if type(ns.MANA_CLASSES) == "table" and not ns.MANA_CLASSES[class] then
+			return MANA_IDS[spellId] == true or (buff ~= nil and buff.manaOnly == true)
+		end
 		return false
 	end
 

@@ -129,9 +129,11 @@ function Page.BuildSpeechTab()
 			thankOdd = {
 				type = "toggle",
 				name = L["Look puzzled at a buff that does nothing for me"],
-				desc = L["Blessing of Might on a mage, priest or warlock, or Arcane Intellect on a warrior or rogue: instead of your thank-you, a puzzled look at whoever gave it, one of /confused, /puzzled, /shrug, /blink, /doubt, /peer, /eye, /ponder, /think and /facepalm. A Scroll of Strength or Intellect counts too while Only class buffs count as favours (Advanced) is off."],
+				desc = L["A buff for fighters on a mage, priest or warlock, or a buff for mana on a class without mana (Blessing of Might on a mage, Arcane Intellect on a warrior): instead of your thank-you, a puzzled look at whoever gave it, one of /confused, /puzzled, /shrug, /blink, /doubt, /peer, /eye, /ponder, /think and /facepalm. A Scroll of Strength, Intellect or Spirit counts too while Only class buffs count as favours (Advanced) is off."],
 				order = 11.56,
 				width = "full",
+				-- Only for a class something can be given that does nothing for it.
+				hidden = function() return not (ns.OddGiftClass and ns.OddGiftClass()) end,
 				disabled = function() return not P().thankEmote end,
 				get = function() return P().thankOdd == true end,
 				set = function(_, v) P().thankOdd = v == true end,

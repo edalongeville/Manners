@@ -402,16 +402,20 @@ end
 
 -- Targets your interrupts did nothing to: a creature immune to them, or one
 -- whose cast the game will not let be interrupted, which Forever does not say
--- (the flag above is secret there). Kept by the creature's name for the
--- fight (Moments.lua, Release, wipes it): two interrupts that went off at a
+-- (the flag above is secret there). Kept by the creature (its GUID, or its
+-- name where the GUID is withheld) for the fight (Moments.lua, Release, wipes it): two interrupts that went off at a
 -- cast under way while it kept casting, and its card stays dark for it until
 -- the fight ends. A dodge, a parry or a resist counts as one, which is why it
 -- takes two. A cast you do interrupt clears the count. Players never.
 Sense.immune = {}
 Sense.IMMUNE_AFTER = 2
 
+-- The creature's GUID where the client gives it plainly: one mob of a pack,
+-- never the others of its name. Its name only where the GUID is withheld.
 function Sense.TargetKey()
 	if plain(UnitIsPlayer("target")) ~= false then return nil end
+	local guid = plain(UnitGUID("target"))
+	if type(guid) == "string" and guid ~= "" then return guid end
 	local name = plain(UnitName("target"))
 	if type(name) ~= "string" or name == "" then return nil end
 	return name

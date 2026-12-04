@@ -163,9 +163,12 @@ Prompt.ROTA_MAX = ROTA_MAX
 
 -- Take my shout off the prompt when a fight starts (buff.shoutOffFight, off),
 -- not with reminders kept for fights in a dungeon or a raid.
-function ns.ShoutOffFight()
+-- `buff`: the shout at stake; the dungeon-fight reminders govern only one kept
+-- for melee (Battle Shout's recipientMelee), never a Commanding Shout or a horn.
+function ns.ShoutOffFight(buff)
 	local b = ns.db and ns.db.profile and ns.db.profile.buff
-	return b ~= nil and b.shoutOffFight == true and b.shoutCombatInstances ~= true
+	if not (b ~= nil and b.shoutOffFight == true) then return false end
+	return b.shoutCombatInstances ~= true or (buff ~= nil and not buff.recipientMelee)
 end
 
 -- The queue the pull's own repaint arms the fight from (Refresh.lua, the pass
@@ -191,7 +194,7 @@ local function ForFight(queue)
 			-- (buff.shoutOffFight, off): its card in a fight is what lights when
 			-- it drops. Not with reminders kept for fights in a dungeon or a raid,
 			-- which want it there.
-			or (entry.buff and entry.buff.selfCast and ns.ShoutOffFight())
+			or (entry.buff and entry.buff.selfCast and ns.ShoutOffFight(entry.buff))
 		if outOnly or (entry.remembered and entry.reason == "nearby") then
 			if not kept then
 				kept = {}
