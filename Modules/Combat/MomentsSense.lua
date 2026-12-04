@@ -359,9 +359,13 @@ end
 
 -- Your target is somebody else: a spell that cannot be cast on yourself.
 function Sense.notself()
-	if type(UnitIsUnit) == "function" and plain(UnitIsUnit("target", "player")) == true then
-		return "no", "your target is you"
+	if type(UnitIsUnit) == "function" then
+		if plain(UnitIsUnit("target", "player")) == true then return "no", "your target is you" end
+		return "yes"
 	end
+	local mine, theirs = plain(UnitGUID("player")), plain(UnitGUID("target"))
+	if type(mine) ~= "string" or type(theirs) ~= "string" then return "blind", "whether your target is you" end
+	if mine == theirs then return "no", "your target is you" end
 	return "yes"
 end
 

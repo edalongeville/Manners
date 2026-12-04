@@ -2,30 +2,30 @@
 
 ## Unreleased
 
-### New
+*4 December 2026*
+
+### Highlights
+- **Myself first** (Who to buff, Who comes first, off; needs Manners: My Buffs): a buff you are
+  missing comes before everybody but your target.
 - **Food and elixirs after my other buffs** (My own buffs, under Well Fed; off): food, flasks, elixirs
-  and scrolls wait until your own spells and tracking are up, so they never keep those waiting (issue 101).
-- **Battle Shout has its own switch** (Who to buff, What to cast): a warrior can untick it and is
-  never prompted for the shout, as a warlock can with Unending Breath.
-- *Myself first* (Who to buff, Who comes first, off): a buff you are missing comes before
-  everybody but your target.
+  and scrolls wait until your own spells and tracking are up (issue 101).
+- **Look puzzled at a buff that does nothing for me** (What I say, off): Blessing of Might on a mage,
+  priest or warlock, or Arcane Intellect or Wisdom on a warrior or rogue, gets a puzzled look instead
+  of your thanks: /puzzled, /shrug, /doubt, /facepalm and more, one at random.
+
+### Battle Shout
+- **Its own switch** (Who to buff, What to cast): a warrior can untick it and is never prompted
+  for the shout, as a warlock can with Unending Breath.
+- *Take my shout off the prompt when a fight starts* (Who to buff, off): the prompt lets go of your
+  shout as the fight begins, so it no longer sits there greyed once it is up.
 
 ### In a fight
-- **Paladin:** *Blessing of Sacrifice* and *Divine Intervention* cards (Combat page, Healing, off) light when
-  your friendly target is low on health, at the line the Combat page sets.
+- **Paladin:** *Blessing of Sacrifice* and *Divine Intervention* cards (Combat page, Healing, off) light
+  when your friendly target is low on health; Intervention only for someone in your group.
 - *Let my clicks through the combat prompt* (Combat page, off): in a fight the combat prompt's place
   takes no click, so mobs and menus under it stay clickable; its cards then only show what to press.
 - **Interrupts:** a creature your interrupt did nothing to twice in a fight (immune, or a cast that
-  cannot be stopped) no longer lights Counterspell, Earth Shock or Kick until the fight ends.
-
-### Battle Shout in a fight
-- *Take my shout off the prompt when a fight starts* (Who to buff, off): the prompt lets go of
-  your shout as the fight begins, so it no longer sits there greyed once it is up.
-
-### Thank-yous
-- *Look puzzled at a buff that does nothing for me* (What I say, off): Blessing of Might on a mage,
-  or Arcane Intellect on a warrior, gets a puzzled look instead of your thanks: /puzzled, /shrug,
-  /doubt, /facepalm and more, one at random.
+  cannot be stopped) no longer lights Counterspell, Earth Shock, Kick or Spell Lock until the fight ends.
 
 ## 1.15.14
 

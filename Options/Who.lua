@@ -1085,7 +1085,7 @@ function Page.BuildWhoTab()
 			shoutOffFight = {
 				type = "toggle",
 				name = L["Take my shout off the prompt when a fight starts"],
-				desc = L["Off: a shout the prompt shows as a fight begins stays on it until the fight ends, greyed while the shout is on you. On: the prompt lets go of your shout as the fight begins, so nothing of it stays on screen. To be reminded when the shout drops during a fight, turn on its card under In a fight, My own buffs."],
+				desc = L["Off: a shout the prompt shows as a fight begins stays on it until the fight ends, greyed while the shout is on you. On: the prompt lets go of your shout as the fight begins, so nothing of it stays on screen. To be reminded when the shout drops during a fight, turn on its card on the Combat page (Manners: Combat), Actions to offer, My own buffs."],
 				order = 4.863,
 				width = "full",
 				hidden = function()
@@ -1094,7 +1094,11 @@ function Page.BuildWhoTab()
 					end
 					return true
 				end,
-				disabled = function() return B().shoutCombatInstances == true end,
+				disabled = function()
+					local buff = ns.FindBuff(ns.caps.class, "battleshout")
+					return B().shoutCombatInstances == true or B().skip.battleshout == true
+						or (buff ~= nil and not ns.IsBuffKnown(buff))
+				end,
 				get = function() return B().shoutOffFight == true end,
 				set = bSet,
 			},

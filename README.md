@@ -57,7 +57,8 @@ own buffs, food, flasks, scrolls and items), **Services**, **Achievements** and
 ## New in 1.13
 
 - **Combat prompt**: interrupts, defensives, dispels, heals and Blessing of
-  Freedom on a slowed friend, each lit only when needed; one click casts. Cards
+  Freedom on a slowed friend, Blessing of Sacrifice and Divine Intervention on a friend low on
+  health, each lit only when needed; one click casts. Cards
   sit in a row (right, left, up or down; a card you drag keeps its own place, the rest stay in the row) or on one spot (one action only: Blizzard blocks a card on top in a fight, so two or more sit in a row from it); *Cards per line* makes a grid, and a row too long for the screen wraps.
   *Neon* is a look of its own in the combat prompt's gallery (Combat, Look and alerts, on the *Alarm* shelf): each card a square, the spell's icon in a glowing red neon frame that pulses while it is lit, with *Show the name beside the icon* to add the words while Neon is the look.
   The Combat page is a few short tabs (the prompt and *Move*, the actions to offer, Look and alerts, *In a fight*, *Fight buttons*), with no all-in-one page.
@@ -221,7 +222,8 @@ it never holds anything back in a fight.
 ### What I say
 A quick choice that sets the rest, thanks, the line said when you buff, In
 character, whispers, and asking for a buff (with the order of the blessings
-to ask a paladin for).
+to ask a paladin for). *Look puzzled at a buff that does nothing for me* (off) answers Blessing of
+Might on a caster, or Arcane Intellect on a warrior or rogue, with a puzzled emote instead of thanks.
 
 ### In a fight
 What the prompt does when a fight starts. *Hide the prompt in a fight* (off)
@@ -229,7 +231,11 @@ takes it and its list off the screen until the fight ends; nothing casts from
 it meanwhile. In the Combat module, *My own buffs* on the Combat page (in *Actions
 to offer*) has one switch for each of Inner Fire, Lightning or Water Shield, your
 armor, Demon Skin or Armor and Shadowguard: switched on, its card lights in a fight
-only once that buff is found gone, and one click casts it again. Off until you turn it on.
+only once that buff is found gone, and one click casts it again; a warrior's Battle Shout has one too.
+Off until you turn it on. *Let my clicks through the combat prompt* (Combat page, off) makes the
+cards take no click in a fight, so whatever is under them stays clickable; a card then only shows
+what to press. An interrupt card stays dark for a creature your interrupt did nothing to twice in
+that fight.
 For a hunter, *Warn me in a fight while my Aspect of the Pack is on* (Combat page, Actions to offer, Warnings) flashes a card whenever your own Pack is up in a fight; one click switches you to Aspect of the Hawk, or the aspect you picked in My own buffs. Off until you turn it on.
 
 ### Look

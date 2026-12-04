@@ -169,12 +169,12 @@ end
 
 -- Its name and icon, read once a pet (a guid), pcall'd: a call the client may
 -- have changed.
-local named = { guid = nil, name = nil, icon = nil, species = nil }
+local named = { guid = nil, name = nil, icon = nil }
 local function Out()
 	local guid = OutGuid()
 	if not guid then return nil end
 	if named.guid ~= guid then
-		named.guid, named.name, named.icon, named.species = guid, nil, nil, nil
+		named.guid, named.name, named.icon = guid, nil, nil
 		local journal = _G.C_PetJournal
 		if type(journal.GetPetInfoByPetID) == "function" then
 			local ok, species, custom, _, _, _, _, _, name, icon = pcall(journal.GetPetInfoByPetID, guid)
@@ -183,9 +183,6 @@ local function Out()
 				named.name = (type(custom) == "string" and custom ~= "" and custom)
 					or (type(name) == "string" and name ~= "" and name) or nil
 				named.icon = icon
-				-- The species' own name too: a name you gave it may not be the one
-				-- the critter answers to in the world (GitHub issue 103).
-				if type(name) == "string" and name ~= "" and name ~= named.name then named.species = name end
 				if not named.icon and type(journal.GetPetInfoBySpeciesID) == "function" and plain(species) then
 					local ok2, _, speciesIcon = pcall(journal.GetPetInfoBySpeciesID, plain(species))
 					if ok2 then named.icon = plain(speciesIcon) end
@@ -193,7 +190,7 @@ local function Out()
 			end
 		end
 	end
-	return named.name, named.icon, named.species
+	return named.name, named.icon
 end
 Companion.Out = Out
 
@@ -217,9 +214,9 @@ end
 local function Trigger(kind, now)
 	if not Wanted() or not MomentOn(kind) or GapLeft() > 0 then return end
 	if moment and C.RANK[moment.kind] >= C.RANK[kind] then return end
-	local name, _, species = Out()
+	local name = Out()
 	if not name then return end
-	moment = { kind = kind, at = now, name = name, species = species }
+	moment = { kind = kind, at = now, name = name }
 	ns.Trail("pet", "a moment with the companion: " .. kind, name)
 	After(0, RepaintNow)
 	After((C.EXPIRE[kind] or 60) + 0.05, RepaintNow)
@@ -294,7 +291,7 @@ local function Entry()
 	if entry and entry.moment == moment then return entry end
 	local _, icon = Out()
 	entry = {
-		name = C.NAME, short = moment.name, display = moment.name, petName = moment.name, petSpecies = moment.species,
+		name = C.NAME, short = moment.name, display = moment.name, petName = moment.name,
 		bond = moment.kind, moment = moment, companion = true,
 		buff = { key = "companion:bond", bond = true, beastInfo = { key = "companion:bond",
 			name = L["A moment with your companion"], icon = icon or 136460 } },
