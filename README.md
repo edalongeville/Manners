@@ -74,7 +74,7 @@ own buffs, food, flasks, scrolls and items), **Services**, **Achievements** and
   whose use gives a buff, and Manners reminds you of it.
 - **Achievements** that say what to do, with a goal count.
 - **Companion moments**, longer right-click skips (15 to 60 minutes), a bigger
-  consumables button (its name under it, or the icon alone), the Well-Rested bag before food, and Battle Shout kept to
+  consumables button (its name under it, or the icon alone), the Well-Rested bag before food, food and elixirs after your other buffs, and Battle Shout kept to
   melee and tanks if you like.
 
 ## Installing
@@ -191,9 +191,10 @@ Turn the optional modules on and off.
 
 ### Who to buff
 What to cast, on whom: favours, your group, passers-by, yourself, a blessing
-for each class, Battle Shout for melee and tanks only. *Take my shout off the prompt when
-a fight starts* (off) leaves nothing of your shout on screen in a fight; its card under
-*In a fight* lights if it drops. *My group's pets too* (off)
+for each class, Battle Shout for melee and tanks only. Each buff has its own tick box under
+*What to cast* (a warrior's Battle Shout and a warlock's Unending Breath too): untick one and it is
+never offered. *Take my shout off the prompt when a fight starts* (off) leaves nothing of your shout
+on screen in a fight; its card under *In a fight* lights if it drops. *My group's pets too* (off)
 adds the pets of your party and raid; *Passers-by's pets too* (off, under
 *Passers-by*) adds a hunter's beast or a warlock's demon outside your group, when you
 target or focus it or its nameplate shows. A pet is reached by its name, so one that

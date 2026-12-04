@@ -842,6 +842,29 @@ local function AddSelfControls(args)
 				end,
 			},
 
+			-- Food, flasks, elixirs and scrolls after the rest of your own buffs
+			-- (Core.lua, KnownOwnFamilies), asked for on GitHub (issue 101). Shown
+			-- while one of them is known.
+			ownFoodLast = {
+				type = "toggle",
+				name = L["Food and elixirs after my other buffs"],
+				desc = L["On: food, flasks, elixirs and scrolls come up only after your own spells and tracking, so they never keep those waiting. Off: they come up before tracking."],
+				order = 15.9675,
+				width = "full",
+				hidden = function()
+					for _, family in ipairs(ns.KnownOwnFamilies()) do
+						if family.food or family.consumable then return false end
+					end
+					return true
+				end,
+				disabled = function() return not S().self end,
+				get = function() return ns.db.profile.ownBuffs.foodLast == true end,
+				set = function(_, value)
+					ns.db.profile.ownBuffs.foodLast = value == true
+					ns.Guard("own buff repaint", ns.Prompt.Refresh, ns.Prompt)
+				end,
+			},
+
 			-- The sleeping bag before Well-Rested has gone (Core.lua, OwnVerdict),
 			-- asked for on CurseForge. Shown under Well-Rested while it is on.
 			ownRestedEarly = {

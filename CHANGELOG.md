@@ -2,7 +2,11 @@
 
 ## Unreleased
 
-### Who comes first
+### New
+- **Food and elixirs after my other buffs** (My own buffs, under Well Fed; off): food, flasks, elixirs
+  and scrolls wait until your own spells and tracking are up, so they never keep those waiting (issue 101).
+- **Battle Shout has its own switch** (Who to buff, What to cast): a warrior can untick it and is
+  never prompted for the shout, as a warlock can with Unending Breath.
 - *Myself first* (Who to buff, Who comes first, off): a buff you are missing comes before
   everybody but your target.
 
@@ -22,10 +26,6 @@
 - *Look puzzled at a buff that does nothing for me* (What I say, off): Blessing of Might on a mage,
   or Arcane Intellect on a warrior, gets a puzzled look instead of your thanks: /puzzled, /shrug,
   /doubt, /facepalm and more, one at random.
-
-### Fixes
-- **Moments with your companion:** a companion you renamed is now found by its species too, so the
-  emote lands on it rather than on nothing (issue 103).
 
 ## 1.15.14
 
