@@ -108,10 +108,14 @@ and the entry kinds on the prompt. Moved out of `CLAUDE.md`, word for word;
     passive, Kings and Divine Spirit trained; once a session, for whoever buffs the
     author's character through the prompt, a line in gold, across the screen
     and in the raid warning's lettering under a seal (`Textures/AuthorSeal.tga`,
-    `tools/make_author_seal.py`), the level-up sound and a bow, and an addon
-    message (prefix `Manners`) that the author's own Manners prints as "X
-    buffed you with Manners" (`ns.NoteBuffedAuthor`, `ns.HeardAddonMessage`,
-    Clicks.lua; deliberately not in the listings or the changelog).
+    `tools/make_author_seal.py`) that comes down like a stamp over a burst of
+    gold light (the cooldown flash's `star4`), the level-up sound and a bow, and
+    an addon message (prefix `Manners`) that the author's own Manners prints as
+    "X buffed you with Manners" and, once a session for each of them and never
+    in a fight, puts up under the same seal with the fanfare and the count of
+    players who have (`db.global.authorBuffedBy`, by name) (`ns.NoteBuffedAuthor`,
+    `ns.HeardAddonMessage`, Clicks.lua; deliberately not in the listings or the
+    changelog).
   - classic family (vanilla, tbc, mists): the combat log is read in addition
     to the aura scan (`ns.combatLogArmed`); never registered on modern clients
     (registration is refused there).

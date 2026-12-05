@@ -99,3 +99,51 @@ mutate("Clicks.lua",
        "",
        "author-egg: the author is told nothing",
        expect="author-egg: the author is told who it was, and nobody else is", script=S)
+
+mutate("Clicks.lua",
+       "local SEAL_SIZE, SEAL_DROP = 176, 1.6",
+       "local SEAL_SIZE, SEAL_DROP = 176, 1",
+       "author-egg: the seal does not stamp",
+       expect="author-egg: the seal comes down like a stamp over a burst of light", script=S)
+
+mutate("Clicks.lua",
+       "\t\t\tself.burst:SetAlpha(0.9 * (1 - t))\n",
+       "",
+       "author-egg: no burst of light",
+       expect="author-egg: the seal comes down like a stamp over a burst of light", script=S)
+
+mutate("Clicks.lua",
+       "\t\telse\n\t\t\tself.burst:SetAlpha(0)\n",
+       "",
+       "author-egg: the burst never fades",
+       expect="author-egg: the seal comes down like a stamp over a burst of light", script=S)
+
+mutate("Clicks.lua",
+       "\t\tShowSeal(L[\"%s buffed you with Manners.\"]:format(who),",
+       "\t\t(function() end)(L[\"%s buffed you with Manners.\"]:format(who),",
+       "author-egg: the author sees no seal",
+       expect="author-egg: the author sees a seal for each of them, once a session, and counts them", script=S)
+
+mutate("Clicks.lua",
+       "\t\tif heardFrom[who] or InCombatLockdown() then return end\n",
+       "\t\tif InCombatLockdown() then return end\n",
+       "author-egg: the author's seal for every buff",
+       expect="author-egg: the author sees a seal for each of them, once a session, and counts them", script=S)
+
+mutate("Clicks.lua",
+       "\t\tif heardFrom[who] or InCombatLockdown() then return end\n",
+       "\t\tif heardFrom[who] then return end\n",
+       "author-egg: the author's seal in a fight",
+       expect="author-egg: the author sees a seal for each of them, once a session, and counts them", script=S)
+
+mutate("Clicks.lua",
+       "\t\tdb.authorBuffedBy[who] = true\n",
+       "",
+       "author-egg: the players are not counted",
+       expect="author-egg: the author sees a seal for each of them, once a session, and counts them", script=S)
+
+mutate("Clicks.lua",
+       "\t\tif type(fanfare) == \"function\" then pcall(fanfare, 888) end\n",
+       "",
+       "author-egg: no fanfare for the author",
+       expect="author-egg: the author sees a seal for each of them, once a session, and counts them", script=S)

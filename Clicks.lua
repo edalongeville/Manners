@@ -514,7 +514,9 @@ end
 -- character through the prompt: in gold in chat, across the screen, under a
 -- seal drawn for it, with a fanfare and a bow. Never for the author. Their
 -- Manners also tells the author's (an addon message, read only by the
--- author's character). In a block for the main chunk's 200 locals (Lua 5.1).
+-- author's character), which puts up the same seal there, once a session for
+-- each of them, and counts them. In a block for the main chunk's 200 locals
+-- (Lua 5.1).
 do
 	local AUTHOR = "Mort Defrette"
 	-- For the line that says who makes Manners (Options/Diagnostics.lua, aboutNote).
@@ -522,17 +524,35 @@ do
 	-- The addon message's prefix and its one word.
 	local PREFIX, WORD = "Manners", "author"
 	local SEAL = "Interface\\AddOns\\Manners\\Textures\\AuthorSeal"
-	-- Seconds: fading in, held, fading out.
-	local SEAL_IN, SEAL_HOLD, SEAL_OUT = 0.4, 4.5, 1.2
+	-- The burst of light behind it: the cooldown flash's star, which every client has.
+	local BURST = "Interface\\Cooldown\\star4"
+	-- Seconds: fading in, held, fading out; and the burst's flare.
+	local SEAL_IN, SEAL_HOLD, SEAL_OUT, BURST_FOR = 0.4, 4.5, 1.2, 1.1
+	-- The seal comes down this much bigger and settles to its size, as a stamp.
+	local SEAL_SIZE, SEAL_DROP = 176, 1.6
 	local told = false
+	-- On the author's character: who has buffed them this session.
+	local heardFrom = {}
 	local seal
 
 	local function SealUpdate(self, elapsed)
 		self.age = self.age + (tonumber(elapsed) or 0)
 		local age = self.age
+		if age < BURST_FOR then
+			local t = age / BURST_FOR
+			local size = SEAL_SIZE * (0.8 + 1.6 * (1 - (1 - t) ^ 3))
+			self.burst:SetSize(size, size)
+			self.burst:SetAlpha(0.9 * (1 - t))
+		else
+			self.burst:SetAlpha(0)
+		end
 		if age < SEAL_IN then
-			self:SetAlpha(age / SEAL_IN)
+			local t = age / SEAL_IN
+			local size = SEAL_SIZE * (SEAL_DROP - (SEAL_DROP - 1) * (1 - (1 - t) ^ 3))
+			self.art:SetSize(size, size)
+			self:SetAlpha(t)
 		elseif age < SEAL_IN + SEAL_HOLD then
+			self.art:SetSize(SEAL_SIZE, SEAL_SIZE)
 			self:SetAlpha(1)
 		elseif age < SEAL_IN + SEAL_HOLD + SEAL_OUT then
 			self:SetAlpha(1 - (age - SEAL_IN - SEAL_HOLD) / SEAL_OUT)
@@ -542,31 +562,59 @@ do
 	end
 
 	-- The seal (Textures/AuthorSeal.tga, tools/make_author_seal.py) with the
-	-- line under it, high in the middle of the screen; it takes no clicks.
-	local function ShowSeal(line)
+	-- line under it, high in the middle of the screen; it takes no clicks. It
+	-- comes down like a stamp, over a burst of gold light; `note`, a smaller
+	-- line under the first, is for the author's count.
+	local function ShowSeal(line, note)
 		if not seal then
 			seal = CreateFrame("Frame", "MannersAuthorSeal", UIParent)
-			seal:SetSize(440, 240)
+			seal:SetSize(440, 260)
 			seal:SetPoint("CENTER", UIParent, "CENTER", 0, 170)
 			seal:SetFrameStrata("HIGH")
 			seal:EnableMouse(false)
+			-- Centred where it lands, so the stamp grows about its middle and the
+			-- lines under it never move.
+			seal.burst = seal:CreateTexture(nil, "BACKGROUND")
+			seal.burst:SetTexture(BURST)
+			seal.burst:SetBlendMode("ADD")
+			seal.burst:SetVertexColor(1, 0.82, 0.3)
+			seal.burst:SetPoint("CENTER", seal, "TOP", 0, -SEAL_SIZE / 2)
 			seal.art = seal:CreateTexture(nil, "ARTWORK")
 			seal.art:SetTexture(SEAL)
-			seal.art:SetSize(176, 176)
-			seal.art:SetPoint("TOP", seal, "TOP", 0, 0)
+			seal.art:SetSize(SEAL_SIZE, SEAL_SIZE)
+			seal.art:SetPoint("CENTER", seal, "TOP", 0, -SEAL_SIZE / 2)
 			seal.text = seal:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
-			seal.text:SetPoint("TOP", seal.art, "BOTTOM", 0, -4)
+			seal.text:SetPoint("TOP", seal, "TOP", 0, -SEAL_SIZE - 4)
 			seal.text:SetWidth(440)
 			seal.text:SetTextColor(1, 0.82, 0)
+			seal.note = seal:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+			seal.note:SetPoint("TOP", seal.text, "BOTTOM", 0, -4)
+			seal.note:SetWidth(440)
 			seal:SetScript("OnUpdate", SealUpdate)
 		end
 		seal.text:SetText(line)
+		seal.note:SetText(note or "")
 		seal.age = 0
+		seal.art:SetSize(SEAL_SIZE * SEAL_DROP, SEAL_SIZE * SEAL_DROP)
+		seal.burst:SetAlpha(0)
 		seal:SetAlpha(0)
 		seal:Show()
 	end
 
-	-- The author's side: whoever's Manners says it buffed them, in gold.
+	-- How many players have buffed the author with Manners, kept for the
+	-- account (by name, so each is counted once); nil with no saved data.
+	local function CountGiver(who)
+		local db = ns.db and ns.db.global
+		if type(db) ~= "table" then return nil end
+		if type(db.authorBuffedBy) ~= "table" then db.authorBuffedBy = {} end
+		db.authorBuffedBy[who] = true
+		local count = 0
+		for _ in pairs(db.authorBuffedBy) do count = count + 1 end
+		return count
+	end
+
+	-- The author's side: whoever's Manners says it buffed them, in gold, and
+	-- the seal with a fanfare, once a session for each of them, never in a fight.
 	-- Only on the author's character, only on Forever, only this word.
 	function ns.HeardAddonMessage(prefix, text, channel, sender)
 		-- Another Manners user's hello to the group (Share.lua), which is its to read.
@@ -579,6 +627,13 @@ do
 		local who = ns.plain(sender)
 		if type(who) ~= "string" or who == "" then return end
 		addon:Print("|cffffd100" .. L["%s buffed you with Manners."]:format(who) .. "|r")
+		local count = CountGiver(who)
+		if heardFrom[who] or InCombatLockdown() then return end
+		heardFrom[who] = true
+		ShowSeal(L["%s buffed you with Manners."]:format(who),
+			count and L["Players who have buffed you with Manners: %d"]:format(count))
+		local fanfare = _G.PlaySound
+		if type(fanfare) == "function" then pcall(fanfare, 888) end
 	end
 
 	-- Every addon's messages come through here: the prefix first, before a Guard.

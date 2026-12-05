@@ -140,6 +140,62 @@ do
 end
 
 do
+	local scenario = "author-egg: the seal comes down like a stamp over a burst of light"
+	loaded(scenario, nil, { "Anna", "Aim" }, function(ns)
+		ns.addon.Print = function() end
+		ns.NoteBuffedAuthor(AUTHOR)
+		local seal = Mock.namedFrames and Mock.namedFrames.MannersAuthorSeal
+		local update = seal and seal.scripts and seal.scripts.OnUpdate
+		if not (update and seal.art and seal.burst) then fail(scenario, "no seal, fade or burst was made") return end
+		update(seal, 0.05)
+		local early = seal.art:GetWidth()
+		if not (early > 200) then fail(scenario, "coming down, the seal is " .. tostring(early) .. " wide") end
+		if not (seal.burst:GetAlpha() > 0.5) then
+			fail(scenario, "no burst of light as it lands: " .. tostring(seal.burst:GetAlpha()))
+		end
+		update(seal, 0.5)
+		if seal.art:GetWidth() ~= 176 then fail(scenario, "landed, the seal is " .. tostring(seal.art:GetWidth()) .. " wide") end
+		update(seal, 1)
+		if seal.burst:GetAlpha() ~= 0 then fail(scenario, "the burst never fades: " .. tostring(seal.burst:GetAlpha())) end
+	end)
+end
+
+do
+	local scenario = "author-egg: the author sees a seal for each of them, once a session, and counts them"
+	local savedSound = rawget(_G, "PlaySound")
+	local sounds = {}
+	rawset(_G, "PlaySound", function(id) sounds[#sounds + 1] = id end)
+	loaded(scenario, nil, { "Mort", "Defrette" }, function(ns)
+		ns.addon:OnInitialize()
+		ns.addon.Print = function() end
+		-- The seal's two lines when a whisper from `sender` put it up, else nil.
+		local function from(sender)
+			ns.addon:CHAT_MSG_ADDON("CHAT_MSG_ADDON", "Manners", "author", "WHISPER", sender)
+			local seal = Mock.namedFrames and Mock.namedFrames.MannersAuthorSeal
+			if not (seal and seal:IsShown()) then return nil end
+			seal:Hide()
+			return tostring(seal.text:GetText()), tostring(seal.note:GetText())
+		end
+		local line, note = from("Anna Aim")
+		if not (line or ""):find("Anna Aim buffed you with Manners", 1, true) then
+			fail(scenario, "no seal for the first: " .. tostring(line))
+		end
+		if not (note or ""):find(": 1", 1, true) then fail(scenario, "the first count reads " .. tostring(note)) end
+		if #sounds ~= 1 or sounds[1] ~= 888 then fail(scenario, "no fanfare for the author: " .. table.concat(sounds, ",")) end
+		if from("Anna Aim") then fail(scenario, "a second buff from the same player put the seal up again") end
+		local _, second = from("Bert Beside")
+		if not (second or ""):find(": 2", 1, true) then fail(scenario, "the second count reads " .. tostring(second)) end
+		Mock.inCombat = true
+		local fight = from("Cora Cole")
+		Mock.inCombat = false
+		if fight then fail(scenario, "the seal came up in a fight") end
+		local _, third = from("Cora Cole")
+		if not (third or ""):find(": 3", 1, true) then fail(scenario, "after the fight, the count reads " .. tostring(third)) end
+	end)
+	rawset(_G, "PlaySound", savedSound)
+end
+
+do
 	local scenario = "author-egg: the author's Manners is told, once"
 	local saved = rawget(_G, "C_ChatInfo")
 	local sent = {}
