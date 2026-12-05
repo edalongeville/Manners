@@ -3126,6 +3126,13 @@ do
 	-- How a custom item is held, as last read (CustomHeld): a slot number for a
 	-- worn trinket, "toy", "notoy", "unworn", or nil for a bag item.
 	function ns.OwnItemHow(item) ScrollCount(NO_ITEM) return heldHow and heldHow[item] end
+	-- Whether a custom item of this character's own spells is worn in that trinket
+	-- slot right now: what lets the bar macro keep a bare /use 13 as Manners' own.
+	function ns.OwnTrinketWorn(slot)
+		ScrollCount(NO_ITEM)
+		for _, how in pairs(heldHow or {}) do if how == slot then return true end end
+		return false
+	end
 	function ns.OwnItemsHeld()
 		ScrollCount(NO_ITEM)
 		return anyHeld == true

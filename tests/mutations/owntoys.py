@@ -76,3 +76,9 @@ mutate("Clicks.lua",
        "false",
        "owntoys: the bar macro refuses a worn trinket's /use 13",
        expect=BAR, script=S)
+
+mutate("Clicks.lua",
+       " and ns.OwnTrinketWorn and ns.OwnTrinketWorn(tonumber(arg)) then",
+       " then",
+       "owntoys: a bare /use 13 taken for Manners' own with no trinket worn",
+       expect="barpress: only a shape Manners writes is Manners'", script=S)

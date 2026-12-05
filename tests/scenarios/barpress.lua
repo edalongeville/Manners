@@ -142,7 +142,8 @@ end
 
 -- ------------------------------------------------------------------ 1
 -- Only a shape Manners writes is Manners': at most one /target, then one
--- /cast or one /use item: (with one /use 16|17) or one /use 13|14 alone, then after a /target at most
+-- /cast or one /use item: (with one /use 16|17), or one /use 13|14 alone while a
+-- trinket of your own is worn there, then after a /target at most
 -- one hand-back, in that order. A login puts a body of that shape back to the
 -- bar line (nobody is owed); any other body, a trinket's /use 13 added under
 -- the cast included, is the player's: left as written, and said once.
@@ -155,9 +156,10 @@ local SHAPES = {
 	{ BAR_LINE .. "\n/target Bob Bright\n/cast Arcane Intellect\n/targetlasttarget", ours = true },
 	{ "#showtooltip\n" .. BAR_LINE .. "\n/target Bob Bright\n/cast Arcane Intellect\n/cleartarget", ours = true,
 		becomes = "#showtooltip\n" .. BAR_LINE },
-	-- A worn trinket of your own (issue 107): one /use 13 or 14 alone.
-	{ BAR_LINE .. "\n/use 13", ours = true },
-	{ BAR_LINE .. "\n/use 14", ours = true },
+	-- A bare /use 13 or 14 is the player's unless a trinket of their own spells is
+	-- worn in that slot (tests/scenarios/owntoys.lua holds that case).
+	{ BAR_LINE .. "\n/use 13", said = NO_CAST },
+	{ BAR_LINE .. "\n/use 14", said = NO_CAST },
 	{ BAR_LINE .. "\n/target Bob Bright\n/cast Arcane Intellect\n/use 13", said = WARNED },
 	{ BAR_LINE .. "\n/cast Arcane Intellect\n/use 13", said = NO_CAST },
 	{ BAR_LINE .. "\n/cast Thorns\n/cast Mark of the Wild", said = NO_CAST },

@@ -221,28 +221,21 @@ end
 do
 	local BAR_LINE = "/click MannersBar"
 	local scenario = "owntoys: the bar macro keeps a worn trinket's /use 13 as its own"
-	for _, slot in ipairs({ "13", "14" }) do
-		Mock.reset()
-		Mock.setFlavour("camelot")
-		local restore = strangers({})
-		local ns = load(scenario)
-		if ns then
-			local ok, err = pcall(function()
-				local body = BAR_LINE .. "\n/use " .. slot
-				Mock.macroList[1] = { name = "Manners", icon = "INV_MISC_NOTE_03", body = body }
-				ns.addon:OnInitialize()
-				ns.addon:OnEnable()
-				Mock.runTimers(3)
-				local now = Mock.macroList[1] and Mock.macroList[1].body
-				if ns.BarMacroState() ~= "ours" or now ~= BAR_LINE then
-					fail(scenario, ("%s is %s and holds %s, not Manners' own"):format(flat(body),
-						tostring(ns.BarMacroState()), flat(now)))
-				end
-			end)
-			if not ok then fail(scenario, "threw: " .. tostring(err)) end
-		end
-		restore()
-		Mock.reset()
+	for _, slot in ipairs({ 13, 14 }) do
+		with(scenario, function(ns)
+			world.equip[TRINKET], world.worn[slot] = "INVTYPE_TRINKET", TRINKET
+			local line = add(ns, "item:" .. TRINKET)
+			if not has(line, "Added") then fail(scenario, "the trinket was not added: " .. tostring(line)) return end
+			local body = BAR_LINE .. "\n/use " .. slot
+			Mock.macroList[1] = { name = "Manners", icon = "INV_MISC_NOTE_03", body = body }
+			ns.addon:UPDATE_MACROS()
+			Mock.runTimers(3)
+			local now = Mock.macroList[1] and Mock.macroList[1].body
+			if ns.BarMacroState() ~= "ours" then
+				fail(scenario, ("%s is %s and holds %s, not Manners' own"):format(flat(body),
+					tostring(ns.BarMacroState()), flat(now)))
+			end
+		end)
 	end
 end
 

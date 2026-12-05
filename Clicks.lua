@@ -1736,7 +1736,7 @@ do
 			if command == "use" and (arg == "16" or arg == "17") then i = i + 1 end
 		elseif command == "use" and arg:match("^item:%d+$") and OneOfMine(select(2, Command(rest[2]))) then
 			i = i + 1
-		elseif command == "use" and not targeted and (arg == "13" or arg == "14") then
+		elseif command == "use" and not targeted and (arg == "13" or arg == "14") and ns.OwnTrinketWorn and ns.OwnTrinketWorn(tonumber(arg)) then
 			i = i + 1
 		else
 			return false
