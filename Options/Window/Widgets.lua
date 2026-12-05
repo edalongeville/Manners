@@ -93,6 +93,9 @@ local T = {
 	-- A note drawn as a block: a faint well with a grey rule down its left.
 	well = { 1, 1, 1, 0.03 },
 	wellRule = { 0.227, 0.227, 0.251 },
+	-- A note that asks the player to act (the simple view's line): the addon's soft gold on a faint gold well, a gold rule down its left.
+	noticeWell = { 1, 0.82, 0, 0.07 },
+	noticeRule = { 1, 0.82, 0, 0.6 },
 	-- A box's scroll bar, as the content's: a faint track, a dark gold thumb.
 	barTrack = { 1, 1, 1, 0.05 },
 	barThumb = { 0.29, 0.25, 0.188 },
@@ -828,7 +831,7 @@ local function NoteFont(row)
 	local layout = row.item.layout or {}
 	-- `lead`: two points up, or the number of points it gives (a title).
 	local up = layout.lead == true and 2 or tonumber(layout.lead) or 0
-	local key = font .. (up > 0 and ("+" .. up) or "") .. (layout.hint and "~" or "")
+	local key = font .. (up > 0 and ("+" .. up) or "") .. (layout.hint and "~" or "") .. (layout.notice and "!" or "")
 	if row.fontKey == key then return end
 	row.fontKey = key
 	W.SetFont(row.text, font)
@@ -836,20 +839,21 @@ local function NoteFont(row)
 		local path, px, flags = row.text:GetFont()
 		if path then row.text:SetFont(path, (px or 12) + up, flags or "") end
 	end
-	TextColour(row.text, layout.hint and T.hint or T.ink)
+	TextColour(row.text, layout.notice and T.goldSoft or (layout.hint and T.hint or T.ink))
 end
 
 KIND.description = {
 	Build = function(row)
 		local block = (row.item.layout or {}).block
+		local notice = (row.item.layout or {}).notice
 		local fs = W.Wrapping(W.Text(row.frame, T.fonts.small, T.ink))
 		fs:SetPoint("TOPLEFT", row.frame, "TOPLEFT", block and BLOCK_X or 0, block and -BLOCK_Y or 0)
 		if fs.SetSpacing then fs:SetSpacing(2) end
 		row.text = fs
 		if block then
-			row.well = W.Solid(row.frame, "BACKGROUND", -1, T.well)
+			row.well = W.Solid(row.frame, "BACKGROUND", -1, notice and T.noticeWell or T.well)
 			row.well:SetAllPoints(row.frame)
-			row.wellRule = W.Solid(row.frame, "BORDER", 1, T.wellRule)
+			row.wellRule = W.Solid(row.frame, "BORDER", 1, notice and T.noticeRule or T.wellRule)
 			row.wellRule:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, 0)
 			row.wellRule:SetPoint("BOTTOMLEFT", row.frame, "BOTTOMLEFT", 0, 0)
 			row.wellRule:SetWidth(2)

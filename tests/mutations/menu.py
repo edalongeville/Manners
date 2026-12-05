@@ -6,6 +6,7 @@
 S = "runscenarios.py"
 PAGE = "Options/Window/WindowPage.lua"
 WINDOW = "Options/Window/Window.lua"
+WIDGETS = "Options/Window/Widgets.lua"
 
 # ------------------------------------------------ columns when wide
 
@@ -391,3 +392,21 @@ mutate("Commands.lua",
        "",
        "menu: /manners debug silent about the key and its reminder",
        expect="/manners debug does not say why the reminder keeps quiet", script=S)
+
+mutate(WIDGETS,
+       "\tTextColour(row.text, layout.notice and T.goldSoft or (layout.hint and T.hint or T.ink))\n",
+       "\tTextColour(row.text, layout.hint and T.hint or T.ink)\n",
+       "menu: the simple view's line back in grey",
+       expect="menu: the simple view's line over the page is in gold on a gold-tinted well", script=S)
+
+mutate(WIDGETS,
+       "notice and T.noticeWell or T.well",
+       "T.well",
+       "menu: the simple view's line on the plain grey well",
+       expect="menu: the simple view's line over the page is in gold on a gold-tinted well", script=S)
+
+mutate(PAGE,
+       "{ slots.more, notice = true, block = true }",
+       "{ slots.more, hint = true, block = true }",
+       "menu: the simple view's line drawn as a hint",
+       expect="menu: the simple view's line over the page is in gold on a gold-tinted well", script=S)

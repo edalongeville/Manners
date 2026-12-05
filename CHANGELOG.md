@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixes
+- **Simple view note easy to miss:** the line over each page saying more options are in the full view is now in gold on a lightly tinted band, so it no longer blends into the background.
+
 ### Toys and trinkets
 - **Toys and worn trinkets** (Who to buff, Add a spell of my own): a toy counts while it is in your toy box, and a trinket while you wear it, used from its slot (issue 107).
 

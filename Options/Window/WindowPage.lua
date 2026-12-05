@@ -1032,7 +1032,7 @@ local function MenuSections()
 	if menu then return menu end
 	local slots = UI.Layout().menu or {}
 	menu = {
-		more = MenuSection("menu.more", { { slots.more, hint = true, block = true } }),
+		more = MenuSection("menu.more", { { slots.more, notice = true, block = true } }),
 	}
 	return menu
 end

@@ -948,3 +948,26 @@ do
 	end)
 end
 
+
+do
+	local scenario = "menu: the simple view's line over the page is in gold on a gold-tinted well"
+	with(scenario, { page = "who", newProfile = true }, function(ns, UI)
+		local row = UI.MenuRow("more")
+		if not shownRow(row) then fail(scenario, "the simple view's line is not shown") return end
+		local c = row.text and row.text._textColor
+		if not (c and math.abs(c[1] - 0.902) < 0.01 and math.abs(c[2] - 0.769) < 0.01 and math.abs(c[3] - 0.369) < 0.01) then
+			fail(scenario, "the line's text is not the soft gold")
+		end
+		local w = row.well and row.well._color
+		if not (w and math.abs(w[1] - 1) < 0.01 and math.abs(w[2] - 0.82) < 0.01 and math.abs(w[3]) < 0.01 and (w[4] or 1) >= 0.05) then
+			fail(scenario, "the line's well is not a gold tint")
+		end
+		local r = row.wellRule and row.wellRule._color
+		if not (r and math.abs(r[1] - 1) < 0.01 and math.abs(r[2] - 0.82) < 0.01 and math.abs(r[3]) < 0.01) then
+			fail(scenario, "the line's rule is not gold")
+		end
+		if row.frame:GetScript("OnClick") or row.frame:GetScript("OnMouseUp") then
+			fail(scenario, "the line became clickable; it stays a note")
+		end
+	end)
+end
