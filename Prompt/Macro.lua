@@ -516,8 +516,10 @@ local function Arm(R, S, entry, silent)
 		-- Same reasoning for the spoken line: there is no macro, so there is no
 		-- line, and the tooltip must not still be quoting the last one.
 		S.phraseKey, S.phraseText, S.phraseArmed, S.phraseSource = nil, nil, nil, nil
+		S.phraseHeld = nil
 		-- Nor anything for the bar macro to carry (Clicks.lua, click macro).
 		S.barText, S.barSpoke, S.barSource = nil, nil, nil
+		S.barHeld = nil
 		-- The macro's slot on an action bar shows nothing for nobody
 		-- (Clicks.lua, SyncMacroSlot): a comparison of one string once it does.
 		if not S.isRow then ns.SyncMacroSlot(nil) end
@@ -570,6 +572,8 @@ local function Arm(R, S, entry, silent)
 		and Prompt.armedForFight ~= true
 		and not (entry.buff.selfCast and ns.ShoutSure(entry.unit) ~= true)
 		and ns.LineRested(speaker, GetTime())
+	-- Say a line (Speech.lua, ns.LineTurn): whether this press is one that carries it.
+	local turn = ns.LineTurn()
 
 	-- Everything the macro is built from, so it is not rebuilt at 2.5 Hz. Other
 	-- inputs come through InvalidateMacro; the unit is here for try's {unit},
@@ -586,6 +590,7 @@ local function Arm(R, S, entry, silent)
 		tostring(entry.groupCast and entry.groupCast.spell),
 		tostring(entry.reason), tostring(ns.tryMacro), tostring(Prompt.armedForFight), tostring(NoTarget()),
 		tostring(StillTargeted(entry)), tostring(speak),
+		tostring(turn),
 		-- The slot a worn trinket of your own is used from (STRATEGIES.scroll).
 		tostring(entry.buff.custom and ns.OwnItemHow and ns.OwnItemHow(entry.buff.item)) }, "\1")
 	if key == S.appliedKey then return end
@@ -609,6 +614,7 @@ local function Arm(R, S, entry, silent)
 			S.armed = nil
 			-- The bar macro never carries a try macro.
 			S.barText = nil
+			S.barHeld, S.phraseHeld = nil, nil
 			return
 		end
 		R.button:SetAttribute("type1", "macro")
@@ -623,6 +629,7 @@ local function Arm(R, S, entry, silent)
 		-- about nobody's name and there is no record for the settle path.
 		S.armed = nil
 		S.barText = nil
+		S.barHeld, S.phraseHeld = nil, nil
 		return
 	end
 
@@ -648,8 +655,9 @@ local function Arm(R, S, entry, silent)
 	if speak and (S.phraseKey ~= phraseIdentity or (S.phraseText and #S.phraseText > budget)) then
 		S.phraseKey, S.phraseText, S.phraseSource = phraseIdentity, ns.PickPhrase(speaker, budget)
 	end
-	local phrase = speak and S.phraseText or nil
+	local phrase = speak and turn and S.phraseText or nil
 	S.phraseArmed = phrase ~= nil
+	S.phraseHeld = (speak and not turn and S.phraseText ~= nil) or nil
 	if phrase then lines[#lines + 1] = phrase end
 
 	-- Last, always: it is what hands your target back, and the client reads the
@@ -670,23 +678,25 @@ local function Arm(R, S, entry, silent)
 	-- beside the bar line: a line that fits the prompt's macro and not this one
 	-- (a long name, a whisper) leaves the bar's copy the cast alone.
 	if not S.isRow then
-		local function BarLines(withLine)
+		local function BarLines(line)
 			local out = {}
 			for i = 1, castCount do out[i] = lines[i] end
-			if withLine then out[#out + 1] = phrase end
+			if line then out[#out + 1] = line end
 			if restore then out[#out + 1] = lines[#lines] end
 			return table.concat(out, "\n")
 		end
 		local barText, spoke = nil, false
 		if phrase then
-			local withLine = BarLines(true)
+			local withLine = BarLines(phrase)
 			if #ns.BAR_LINE + 1 + #withLine <= ns.MACRO_LIMIT then barText, spoke = withLine, true end
 		end
 		if not barText then
-			barText = BarLines(false)
+			barText = BarLines(nil)
 			if #ns.BAR_LINE + 1 + #barText > ns.MACRO_LIMIT then barText = nil end
 		end
-		S.barText, S.barSpoke, S.barSource = barText, spoke, spoke and S.phraseSource or nil
+		-- A held turn (Say a line): the bar copy holds no line, and says it would have spoken, so a bar press moves the count too.
+		local barHeld = S.phraseHeld == true and #ns.BAR_LINE + 1 + #BarLines(S.phraseText) <= ns.MACRO_LIMIT or nil
+		S.barText, S.barSpoke, S.barSource, S.barHeld = barText, spoke, spoke and S.phraseSource or nil, barHeld
 		-- A courtesy's trade is no shape the bar macro may hold (Clicks.lua, Shaped): the prompt alone opens one.
 		if entry.courtesy and entry.courtesy.stage == "trade" then S.barText = nil end
 	end

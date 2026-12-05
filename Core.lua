@@ -1087,6 +1087,8 @@ local defaults = {
 			-- roleplay realm.
 			firstNameOnly = false,
 			mixedShare = "third",
+			-- Say a line (Speech.lua, ns.LineTurn): 1 says a line with every buff, 2, 3 or 5 one buff in that many; the others are cast without a word. Asked for on Discord (issue 109).
+			lineEvery = 1,
 			leftOut = {},
 		},
 
@@ -6578,6 +6580,13 @@ function ns.ClampSettings()
 	oneOf(profile.sources, "courtesyAmount", { fill = true, one = true }, "fill")
 	-- How often my own lines are said (Speech.lua, OwnTurn).
 	oneOf(profile.speech, "mixedShare", { third = true, half = true, twothirds = true, always = true }, "third")
+	do
+		local every = profile.speech.lineEvery
+		if every ~= 1 and every ~= 2 and every ~= 3 and every ~= 5 then
+			fixed("speech.lineEvery", every)
+			profile.speech.lineEvery = 1
+		end
+	end
 	-- Which pet: one of the three ways to choose, or a pet of the journal by
 	-- name ("pet:" and its GUID, Companion.lua).
 	do

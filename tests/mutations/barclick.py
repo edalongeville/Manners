@@ -203,8 +203,8 @@ mutate("Prompt/Refresh.lua",
 # The spoken line rides the bar macro (issue #7), judged by the arming.
 LINE = "barclick: a press of the slot is filed before its cast and settled by it (sync)"
 mutate("Prompt/Macro.lua",
-       "\t\tif phrase then\n\t\t\tlocal withLine = BarLines(true)\n",
-       "\t\tif false and phrase then\n\t\t\tlocal withLine = BarLines(true)\n",
+       "\t\tif phrase then\n\t\t\tlocal withLine = BarLines(phrase)\n",
+       "\t\tif false and phrase then\n\t\t\tlocal withLine = BarLines(phrase)\n",
        "barclick: the bar macro never carries the line",
        expect=LINE, script=S)
 
@@ -227,8 +227,8 @@ mutate("Clicks.lua",
        expect="barpress: only a shape Manners writes is Manners'", script=S)
 
 mutate("Prompt/Macro.lua",
-       "\t\tS.barText, S.barSpoke, S.barSource = barText, spoke, spoke and S.phraseSource or nil\n",
-       "\t\tS.barText, S.barSpoke, S.barSource = barText, true, S.phraseSource\n",
+       "\t\tS.barText, S.barSpoke, S.barSource, S.barHeld = barText, spoke, spoke and S.phraseSource or nil, barHeld\n",
+       "\t\tS.barText, S.barSpoke, S.barSource, S.barHeld = barText, true, S.phraseSource, barHeld\n",
        "barclick: every bar body is said to carry a line",
        expect="barclick: with What I say off the bar macro carries no line", script=S)
 

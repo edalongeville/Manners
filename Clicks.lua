@@ -1801,8 +1801,11 @@ do
 		-- barSpoke), so a press that runs them counts it as said.
 		if want == body.waitBody then
 			B.phraseArmed, B.phraseSource = false, nil
+			B.phraseHeld = nil
 		else
 			B.phraseArmed, B.phraseSource = S.barSpoke == true, S.barSource
+			-- Say a line: the copy was written for a turn that holds it back.
+			B.phraseHeld = S.barHeld == true or nil
 		end
 	end
 

@@ -538,6 +538,23 @@ function Page.BuildSpeechTab()
 				end,
 				func = function() loadSet("incharacter") end,
 			},
+			-- Say a line (speech.lineEvery; Speech.lua, ns.LineTurn): every set, the line with a cast only.
+			lineEvery = {
+				type = "select",
+				name = L["Say a line"],
+				desc = L["How often a line goes out with your buffs. The other buffs are cast without a word. A thank-you whisper and asking for a buff are never held back."],
+				order = 23.7,
+				hidden = speechOff,
+				values = {
+					["1"] = L["With every buff"],
+					["2"] = L["One buff in two"],
+					["3"] = L["One buff in three"],
+					["5"] = L["One buff in five"],
+				},
+				sorting = { "1", "2", "3", "5" },
+				get = function() return tostring(ns.LineEvery()) end,
+				set = function(info, value) spSet(info, tonumber(value) or 1) end,
+			},
 			roll = {
 				type = "execute",
 				name = L["Try a few lines"],

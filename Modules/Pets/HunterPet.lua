@@ -1247,7 +1247,9 @@ function ns.BeastArm(R, S, entry)
 	if applied == S.appliedKey then return end
 	S.armed = nil
 	S.phraseKey, S.phraseText, S.phraseArmed, S.phraseSource = nil, nil, nil, nil
+	S.phraseHeld = nil
 	S.barText, S.barSpoke, S.barSource = nil, nil, nil
+	S.barHeld = nil
 	if macro then
 		R.button:SetAttribute("type1", "macro")
 		R.button:SetAttribute("macrotext1", macro)

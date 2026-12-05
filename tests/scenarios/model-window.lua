@@ -444,7 +444,7 @@ local EXPECTED = {
 		"speech.quietInParty", "speech.quietInRaid", "prompt.thankNotInGroup",
 	},
 	click = { "prompt.thankEmote", "prompt.thankEmoteToken", "prompt.thankEmoteMore", "prompt.thankOdd", "speech.enabled", "speech.channel",
-		"speech.onlyWhenReturning", "speech.firstNameOnly", "speech.mixedShare", "prompt.thankWhisper", "prompt.thankDelay",
+		"speech.onlyWhenReturning", "speech.firstNameOnly", "speech.mixedShare", "speech.lineEvery", "prompt.thankWhisper", "prompt.thankDelay",
 			"prompt.thankUnseen", "prompt.thankAsk",
 		-- Asking for a buff moved here from Who to buff: every class asks.
 		"sources.ask", "ask.channel", "ask.line", "ask.blessingOrder", "ask.inTowns", "ask.own", "ask.rest", "ask.targetNow", "ask.minLevel" },

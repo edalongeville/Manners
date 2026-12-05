@@ -232,14 +232,14 @@ mutate("Commands.lua",
 
 # What I say's reset puts both back (Options/Advanced.lua, Page.RESET).
 mutate("Options/Advanced.lua",
-       "\t\t\"speech.firstNameOnly\", \"speech.mixedShare\",\n",
-       "\t\t\"speech.mixedShare\",\n",
+       "\t\t\"speech.firstNameOnly\", \"speech.mixedShare\", \"speech.lineEvery\",\n",
+       "\t\t\"speech.mixedShare\", \"speech.lineEvery\",\n",
        "names-own-lines: the reset keeps first name only",
        expect="names-own-lines: the reset puts the switch and the share back and keeps the lines left out", script=S)
 
 mutate("Options/Advanced.lua",
-       "\t\t\"speech.firstNameOnly\", \"speech.mixedShare\",\n",
-       "\t\t\"speech.firstNameOnly\",\n",
+       "\t\t\"speech.firstNameOnly\", \"speech.mixedShare\", \"speech.lineEvery\",\n",
+       "\t\t\"speech.firstNameOnly\", \"speech.lineEvery\",\n",
        "names-own-lines: the reset keeps the share",
        expect="names-own-lines: the reset puts the switch and the share back and keeps the lines left out", script=S)
 

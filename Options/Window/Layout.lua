@@ -684,6 +684,7 @@ ns.WindowLayout = {
 					-- How often they are said.
 					{ "click.mixedShare", indent = true },
 					{ "click.backToInCharacter", pair = true },
+					"click.lineEvery",
 					"click.roll",
 					"click.limits",
 				} },
@@ -1246,6 +1247,7 @@ ns.WindowLayout = {
 		["click.phrases"] = "click.enabled",
 		["click.mixedLines"] = "click.enabled",
 		["click.mixedShare"] = "click.enabled",
+		["click.lineEvery"] = "click.enabled",
 		["click.leaveOutLast"] = "click.enabled",
 		["click.leftOut"] = "click.enabled",
 		["click.roll"] = "click.enabled",

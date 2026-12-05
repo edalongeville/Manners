@@ -134,6 +134,7 @@ local S = {
 	-- Whether that line is on the button now: it is kept but left out for somebody
 	-- out of reach or just refused (see ApplyTarget), and the tooltip must agree.
 	phraseArmed = nil,
+	phraseHeld = nil,
 
 	-- The entry last painted and when, which the hold is measured against. The
 	-- whole entry, because re-arming the macro needs the buff as well as the name

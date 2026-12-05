@@ -10,7 +10,7 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 *5 December 2026. Last release: 1.15.17 (interrupt cards stay dark on Forever for a cast the client's spell data says no interrupt stops: Modules/Combat/UninterruptibleData.lua from tools/make_uninterruptible.py, read by a plain spell id or the English name). Installed in the game (`_forever_`).*
 
-- **In flight:** `feedback-toys` (issue 107: toys and worn trinkets as spells of my own). Also item 108: the simple view's line over each page in gold on a gold-tinted well (`notice` layout flag). `feedback-shoutoff` is merged, released and its worktree removed.
+- **In flight:** `feedback-lineevery` (issue 109: *Say a line*, `speech.lineEvery`: one buff in two, three or five carries its line; off at 1). `feedback-toys` (issue 107: toys and worn trinkets as spells of my own). Also item 108: the simple view's line over each page in gold on a gold-tinted well (`notice` layout flag). `feedback-shoutoff` is merged, released and its worktree removed.
 - **1.15.15 holds:** *Take my shout off the prompt* (`buff.shoutOffFight`), *Myself first* (`priority.self`,
   issue 102), interrupt cards learning a creature their interrupts did nothing to, per fight (`Sense.immune`,
   by GUID where plain), *Let my clicks through the combat prompt* (`moments.clickThrough`, in a fight only),

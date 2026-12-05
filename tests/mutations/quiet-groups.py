@@ -44,8 +44,8 @@ mutate("Speech.lua",
        expect="quiet-groups: Say nothing in a raid leaves a party speaking", script=S)
 
 mutate("Prompt/Macro.lua",
-       "\t\tif phrase then\n\t\t\tlocal withLine = BarLines(true)\n",
-       "\t\tif S.phraseText then\n\t\t\tphrase = S.phraseText\n\t\t\tlocal withLine = BarLines(true)\n",
+       "\t\tif phrase then\n\t\t\tlocal withLine = BarLines(phrase)\n",
+       "\t\tif S.phraseText then\n\t\t\tphrase = S.phraseText\n\t\t\tlocal withLine = BarLines(phrase)\n",
        "quiet-groups: the bar macro carries the line the prompt leaves out",
        expect="quiet-groups: the bar macro agrees with the prompt", script=S)
 

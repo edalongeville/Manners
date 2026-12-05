@@ -140,7 +140,7 @@ Page.RESET = {
 		"speech.onlyWhenReturning",
 		-- First name only, and how often your own lines are said; the lines
 		-- left out are kept, as your lines are.
-		"speech.firstNameOnly", "speech.mixedShare",
+		"speech.firstNameOnly", "speech.mixedShare", "speech.lineEvery",
 		"prompt.thankWhisper",
 		"prompt.thankDelay",
 		"prompt.thankUnseen",

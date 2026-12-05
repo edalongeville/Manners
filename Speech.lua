@@ -362,6 +362,24 @@ function ns.SaidName(name)
 	return ns.FirstName(name) or name
 end
 
+-- Say a line (What I say; speech.lineEvery, 1): only one buff in 2, 3 or 5 carries
+-- its line. The count moves only on presses that would have spoken -- one that
+-- carried the line, or one this held it from (Press.lua, OnPostClick) -- so the
+-- share is exact; per session. Asked by Arm (Prompt/Macro.lua) alone: an ask,
+-- a thank-you press, the whispered thanks and /thank never come here.
+do
+	local wanted = 0
+	local EVERY = { [2] = true, [3] = true, [5] = true }
+	function ns.LineEvery()
+		local db = addon.db and addon.db.profile
+		local every = db and type(db.speech) == "table" and db.speech.lineEvery
+		if EVERY[every] then return every end
+		return 1
+	end
+	function ns.LineTurn() return wanted % ns.LineEvery() == 0 end
+	function ns.NoteLineTurn() wanted = wanted + 1 end
+end
+
 ns.MACRO_LIMIT = 255
 
 -- The room a spoken line gets is whatever the cast lines leave, which differs

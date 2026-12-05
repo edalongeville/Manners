@@ -375,7 +375,9 @@ function ns.ThankArm(R, S, entry)
 	for _, attribute in ipairs(CLEARED) do R.button:SetAttribute(attribute, nil) end
 	S.armed = nil
 	S.phraseKey, S.phraseText, S.phraseArmed, S.phraseSource = nil, nil, nil, nil
+	S.phraseHeld = nil
 	S.barText, S.barSpoke, S.barSource = nil, nil, nil
+	S.barHeld = nil
 	if not S.isRow then
 		local _, item = Find(entry.thank)
 		if item and not item.shownAt then
