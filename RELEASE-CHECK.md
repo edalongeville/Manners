@@ -1,5 +1,9 @@
 # Before a release: five minutes in the game
 
+> **Optional.** The owner does not test in the game (21 November 2026): releases go out once the
+> whole suite is green, and players' reports find what the simulator cannot. This list is for
+> whoever chooses to look in the game.
+
 Nothing in `tools/` or `tests/` talks to a running client. This is the part
 only the game can say. Not shipped (`.pkgmeta` ignores it).
 

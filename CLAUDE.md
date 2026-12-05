@@ -203,7 +203,8 @@ function, switch and test named. Change both together.
 
 1. Read `STATUS.md`'s *Where I left off*.
 2. `gh issue list --label player --state open`: what players are waiting on.
-3. `git worktree list`: the worktrees already out, and whose they are.
+3. `git worktree list`: the worktrees already out, and whose they are
+   (`AGENTS.md` says where each folder on this machine lives and what to keep).
 4. `git branch --list "feedback-*"`: feedback branches not yet merged.
 
 ## TOPICS
@@ -225,9 +226,9 @@ Under `.claude/docs/`, each standing alone. Open the one your task touches.
   adding or changing a line.
 - `data-sources.md`: the builds per client (the audits read them here), Wowhead,
   Blizzard's UI source, client strings. Before reading or citing client data.
-- `plan-modules.md`: the approved plan to split the extras into optional
-  addon folders that ship disabled (Combat, Achievements, Pets, own buffs,
-  Services), with the open decisions. The next big piece of work.
+- `plan-modules.md`: how the extras were split into optional addon folders
+  that ship disabled (Combat, Achievements, Pets, My Buffs, Services). Done;
+  read it before moving code between the core and a module.
 - `lessons.md`: what 21 to 24 November taught (the 1.11.41 rollback, what
   Forever hides, releasing fast, agents and budget, answering players, what
   is open). Read it first in a new session.
