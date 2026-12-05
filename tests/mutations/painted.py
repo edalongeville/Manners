@@ -318,3 +318,9 @@ mutate("Looks/Painted.lua",
        "\tlocal seam = SEAM",
        "painted: the middle leaves a gap in a shadowed look's shadow",
        expect="painted: a shadowed look's middle covers the band cut from each end, at every size", script="runscenarios.py")
+
+mutate("Looks/Painted.lua",
+       "\tif d.pane then seam = 0 end\n",
+       "",
+       "painted: a see-through pane's middle drawn over its ends again",
+       expect="painted: a see-through pane's pieces meet edge to edge, never one over another", script="runscenarios.py")

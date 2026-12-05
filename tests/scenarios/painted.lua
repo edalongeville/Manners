@@ -537,6 +537,38 @@ withTree("painted: a see-through pane is drawn at its opacity and its rim stays 
 	if seen < 3 then fail(scenario, "SKIPPED -- only " .. seen .. " see-through panes") end
 end)
 
+withTree("painted: a see-through pane's pieces meet edge to edge, never one over another", function(ns, scenario)
+	local checks = 0
+	for _, key in ipairs({ "ghost", "pill", "slate" }) do
+		local _, p, look = upIn(ns, scenario, key)
+		for _, size in ipairs({ { 220, 44 }, { 320, 58 }, { 400, 72 }, { 600, 40 } }) do
+			p.width, p.height = size[1], size[2]
+			ns.ClampSettings()
+			restyle(ns)
+			local art = ns.Prompt:Regions().look.paintedArt
+			local L, M, R = box(art.pieces[1]), box(art.pieces[2]), box(art.pieces[3])
+			checks = checks + 1
+			if not (L and M and R and FT.visible(art.pieces[2])
+				and math.abs(L.x1 - M.x0) <= 0.01 and math.abs(M.x1 - R.x0) <= 0.01) then
+				fail(scenario, ("%s at %s: the pieces meet at %.2f | %.2f-%.2f | %.2f, drawn over each other or apart"):format(key,
+					size[1] .. "x" .. size[2], L and L.x1 or -1, M and M.x0 or -1, M and M.x1 or -1, R and R.x0 or -1))
+			end
+		end
+	end
+	-- Control: an opaque painting keeps its overlap.
+	local _, p = upIn(ns, scenario, "frost")
+	p.width, p.height = 320, 58
+	ns.ClampSettings()
+	restyle(ns)
+	local art = ns.Prompt:Regions().look.paintedArt
+	local L, M, R = box(art.pieces[1]), box(art.pieces[2]), box(art.pieces[3])
+	checks = checks + 1
+	if not (L and M and R and L.x1 - M.x0 >= 0.5 and M.x1 - R.x0 >= 0.5) then
+		fail(scenario, "an opaque painting's middle no longer reaches under its ends")
+	end
+	if checks < 12 then fail(scenario, "SKIPPED -- only " .. checks .. " checks ran") end
+end)
+
 withTree("painted: words on nothing get a soft dark backing", function(ns, scenario)
 	local d = ns.PaintedData.hairline
 	if not (d and d.bare) then fail(scenario, "Hairline's data says nothing of words on nothing") return end

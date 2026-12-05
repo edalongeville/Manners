@@ -1,7 +1,8 @@
 -- After the painted looks were merged: what one engine does for every
 -- painting, and what the three looks drawn by Prompt/Panel.lua leave behind
 -- them. Every painted look: the middle reaches a unit under each end, so no
--- hairline of the world shows at a seam; on a prompt too narrow for the words
+-- hairline of the world shows at a seam (a see-through pane's pieces meet
+-- edge to edge); on a prompt too narrow for the words
 -- beside it the keycap and its letter step aside, and at the prompt's own size
 -- they stay. The framed painting leaves no frame of its own switched on under
 -- another look, and the rows past the list's own where any built-in look
@@ -85,7 +86,12 @@ withTree("merge-fix: every painting's middle reaches a unit under each end", fun
 				local inL, inR = L and M and (L.x1 - M.x0), M and R and (M.x1 - R.x0)
 				-- A painted shadow (data seam) has the middle reach further, by its band.
 				local limit = 1.05 + (art.data and art.data.seam or 0) * size[2]
-				if not (inL and inR and inL >= 0.5 and inL <= limit and inR >= 0.5 and inR <= limit) then
+				if art.data and art.data.pane then
+					if not (inL and inR and math.abs(inL) <= 0.01 and math.abs(inR) <= 0.01) then
+						fail(scenario, ("%s at %dx%d: the pane's middle reaches %s under the left end and %s under the right"):format(style,
+							size[1], size[2], tostring(inL), tostring(inR)))
+					end
+				elseif not (inL and inR and inL >= 0.5 and inL <= limit and inR >= 0.5 and inR <= limit) then
 					fail(scenario, ("%s at %dx%d: the middle reaches %s under the left end and %s under the right"):format(style,
 						size[1], size[2], tostring(inL), tostring(inR)))
 				end

@@ -186,7 +186,8 @@ end
 
 -- How far the middle reaches under each end: the pieces butted edge to edge
 -- meet at a fraction of a pixel, and the game can leave a hairline of the
--- world between them there.
+-- world between them there (not on a see-through pane, which would show the
+-- overlap: Place).
 local SEAM = 1
 
 -- The three pieces over the layout (and Prompt/Panel.lua's framed painting's).
@@ -197,6 +198,8 @@ local function Place(art, rel, g)
 	-- A look with a shadow round it has the shadow's band taken off each end's
 	-- inner edge (tools/make_painted_look.py, seam): the middle covers it all.
 	local seam = math.max(SEAM, (d.seam or 0) * g.unit)
+	-- A see-through pane (the data's pane) drawn twice where the pieces overlap would show a darker line down the bar there: its pieces meet edge to edge instead.
+	if d.pane then seam = 0 end
 	Box(s[2], rel, g.x1 - seam, g.y0, g.x2 + seam, g.y1)
 	s[2]:SetTexCoord(0, d.middle.r, 0, d.middle.b)
 	Box(s[3], rel, g.x2, g.y0, g.right, g.y1)
