@@ -18,8 +18,11 @@ ns.WhatsNew = {
 		} },
 		{ title = "In a fight", accent = "7cc4ff", entries = {
 			"|cff7cc4ffPaladin:|r |cffffffffBlessing of Sacrifice|r and |cffffffffDivine Intervention|r cards (Combat page, Healing, off) light when your friendly target is low on health; Intervention only for someone in your group.",
-			"|cffffffffLet my clicks through the combat prompt|r (Combat page, off): in a fight the combat prompt's place takes no click, so mobs and menus under it stay clickable; its cards then only show what to press.",
-			"|cff7cc4ffInterrupts:|r a creature your interrupt did nothing to twice in a fight (immune, or a cast that cannot be stopped) no longer lights Counterspell, Earth Shock, Kick or Spell Lock until the fight ends.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Clicks blocked in a fight:|r the combat prompt's spot caught every click for the whole fight, even with nothing showing, so mobs and menus under it could not be clicked.",
+			"|cffff9a52Interrupt lit on a mob that can't be interrupted:|r Counterspell, Earth Shock, Kick and Spell Lock kept lighting for a creature immune to them.",
+			"|cffff9a52Battle Shout stuck on \"Held -- In Combat\"|r (Discord): |cffffffffTake my shout off the prompt when a fight starts|r (Who to buff, off) lets the prompt drop it as the fight begins.",
 		} },
 	} },
 	{ version = "1.15.14", date = "2 December 2026", sections = {

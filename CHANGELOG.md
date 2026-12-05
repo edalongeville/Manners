@@ -23,10 +23,16 @@
 ### In a fight
 - **Paladin:** *Blessing of Sacrifice* and *Divine Intervention* cards (Combat page, Healing, off) light
   when your friendly target is low on health; Intervention only for someone in your group.
-- *Let my clicks through the combat prompt* (Combat page, off): in a fight the combat prompt's place
-  takes no click, so mobs and menus under it stay clickable; its cards then only show what to press.
-- **Interrupts:** a creature your interrupt did nothing to twice in a fight (immune, or a cast that
-  cannot be stopped) no longer lights Counterspell, Earth Shock, Kick or Spell Lock until the fight ends.
+
+### Fixes
+- **Clicks blocked in a fight:** the combat prompt's spot caught every click for the whole fight, even
+  with nothing showing, so mobs and menus under it could not be clicked. *Let my clicks through the
+  combat prompt* (Combat page, off) lets them through.
+- **Interrupt lit on a mob that can't be interrupted:** Counterspell, Earth Shock, Kick and Spell Lock
+  kept lighting for a creature immune to them. A creature your interrupt did nothing to twice is now
+  left dark until the fight ends.
+- **Battle Shout stuck on "Held -- In Combat"** (Discord): *Take my shout off the prompt when a fight
+  starts* (Who to buff, off) lets the prompt drop it as the fight begins.
 
 ## 1.15.14
 
