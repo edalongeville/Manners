@@ -262,22 +262,23 @@ do
 		local note = findOption(ns.optionsTable, "ownBriefNote")
 		if not note or note.hidden() then fail(scenario, "the line under them is hidden from a mage who knows them") end
 		local sections = ns.WindowLayout.pages.self.sections
-		local ok = false
+		local ok, under = false, false
 		for _, section in ipairs(sections) do
 			if section.key == "self.myself" then
-				local at
-				for i, item in ipairs(section.items) do
+				-- The row of spells and the note, past the switches indented under
+				-- a spell (Ice Barrier's "only when an enemy is near").
+				local row, seen = {}, false
+				for _, item in ipairs(section.items) do
 					local k = type(item) == "table" and item[1] or item
-					if k == "who.own_manashield" then at = i end
+					if k == "who.own_manashield" then seen = true end
+					if seen and not (type(item) == "table" and item.indent == 2) then row[#row + 1] = k end
+					if seen and k == "who.ownBarrierFoe" and row[#row] == "who.own_icebarrier" then under = true end
 				end
-				local function at_(i)
-					local item = at and section.items[at + i]
-					return type(item) == "table" and item[1] or item
-				end
-				ok = at ~= nil and at_(1) == "who.own_icebarrier" and at_(2) == "who.own_ward" and at_(3) == "who.ownBriefNote"
+				ok = row[1] == "who.own_manashield" and row[2] == "who.own_icebarrier" and row[3] == "who.own_ward" and row[4] == "who.ownBriefNote"
 			end
 		end
 		if not ok then fail(scenario, "the layout does not list Mana Shield, Ice Barrier, the wards and the note in a row") end
+		if not under then fail(scenario, "Ice Barrier's enemy switch, ownBarrierFoe, is not right under Ice Barrier") end
 	end)
 	with(scenario, { class = "MAGE", known = {} }, function(ns)
 		local note = findOption(ns.optionsTable, "ownBriefNote")

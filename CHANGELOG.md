@@ -16,6 +16,10 @@
 - Four fonts come with Manners for the prompt (Look, Text, Font): Cinzel, Alegreya, MedievalSharp and
   IM Fell English, on English, German, French, Spanish, Italian and Portuguese clients.
 
+### My own buffs
+- Dampen Magic, Amplify Magic and Ice Barrier each have their own *only when an enemy is near* switch,
+  under each spell, in place of one for all three. If you had turned the old one off, all three start off.
+
 ### WoW Forever
 - *Leave a campsite's Boosted Stamina, Intellect or Spirit alone* (Who to buff, Other people's buffs) is
   now on: a campsite's buff stays on whoever sat down for it. Turn it off to cast a stronger buff over it.

@@ -105,6 +105,32 @@ local function ScrollSwitchShown()
 	return false
 end
 
+-- A spell's own "only when an enemy is near" switch (Buffs.lua, `foe`: the
+-- key under ownBuffs): shown once the spell is known, greyed while its
+-- family's reminder is off, on unless turned off.
+local function OwnFoeSwitch(spellKey, familyKey, key, name, order)
+	return {
+		type = "toggle",
+		name = name,
+		desc = L["On: it is offered only when your target is an enemy you can attack, or an enemy's nameplate is on screen. Against nobody it only costs mana."],
+		order = order,
+		width = "full",
+		hidden = function()
+			local spell = ns.FindOwnSpell(spellKey)
+			return not (spell and ns.OwnSpellKnown(spell))
+		end,
+		disabled = function()
+			local family = ns.FindOwnFamily(familyKey)
+			return not family or ns.OwnPick(family) == "off"
+		end,
+		get = function() return ns.db.profile.ownBuffs[key] ~= false end,
+		set = function(_, value)
+			ns.db.profile.ownBuffs[key] = value == true
+			ns.Guard("own buff repaint", ns.Prompt.Refresh, ns.Prompt)
+		end,
+	}
+end
+
 -- One control per family of your class's own buffs, under "Myself" on Who to
 -- buff: a dropdown where there is a choice (Automatic, each spell you know,
 -- Don't remind me), a checkbox for a spell alone. Made for every family of
@@ -796,28 +822,17 @@ local function AddSelfControls(args)
 				end,
 			},
 
-			-- Dampen Magic, Amplify Magic and Ice Barrier only with an enemy near
-			-- (Buffs.lua, `foe`; Core.lua, OwnVerdict; ns.EnemyNear). Asked for by
-			-- the owner. Shown to a mage who knows one of them.
-			ownFoeOnly = {
-				type = "toggle",
-				name = L["Dampen Magic, Amplify Magic and Ice Barrier only when an enemy is near"],
-				desc = L["On: they are offered only when your target is an enemy you can attack, or an enemy's nameplate is on screen. Against nobody they only cost mana."],
-				order = 15.9665,
-				width = "full",
-				hidden = function()
-					for _, key in ipairs({ "dampenmagic", "amplifymagic", "icebarrier" }) do
-						local spell = ns.FindOwnSpell(key)
-						if spell and ns.OwnSpellKnown(spell) then return false end
-					end
-					return true
-				end,
-				get = function() return ns.db.profile.ownBuffs.foeOnly ~= false end,
-				set = function(_, value)
-					ns.db.profile.ownBuffs.foeOnly = value == true
-					ns.Guard("own buff repaint", ns.Prompt.Refresh, ns.Prompt)
-				end,
-			},
+			-- Dampen Magic, Amplify Magic and Ice Barrier only with an enemy near,
+			-- a switch each (Buffs.lua, `foe`; Core.lua, OwnVerdict;
+			-- ns.EnemyNear). Asked for by the owner, then split so one can wait
+			-- for an enemy and another not. Each shown to a mage who knows it,
+			-- greyed while its own reminder is off.
+			ownDampenFoe = OwnFoeSwitch("dampenmagic", "magicmod", "dampenFoe",
+				L["Dampen Magic only when an enemy is near"], 15.9661),
+			ownAmplifyFoe = OwnFoeSwitch("amplifymagic", "magicmod", "amplifyFoe",
+				L["Amplify Magic only when an enemy is near"], 15.9662),
+			ownBarrierFoe = OwnFoeSwitch("icebarrier", "icebarrier", "barrierFoe",
+				L["Ice Barrier only when an enemy is near"], 15.9663),
 
 			-- A shaman's weapon imbues ahead of his shield (Core.lua,
 			-- KnownOwnFamilies), asked for on CurseForge. Shown to a shaman who

@@ -642,10 +642,14 @@ local defaults = {
 			dampenAlone = true,
 			-- The same for Amplify Magic (Buffs.lua, `solo`), a switch of its own.
 			amplifyAlone = true,
-			-- On: Dampen Magic, Amplify Magic and Ice Barrier (Buffs.lua, `foe`) are
-			-- offered only with an enemy near: your target one you can attack, or a
-			-- hostile nameplate shown (ns.EnemyNear). Asked for by the owner.
-			foeOnly = true,
+			-- On: Dampen Magic is offered only with an enemy near: your target
+			-- one you can attack, or a hostile nameplate shown (ns.EnemyNear).
+			-- Asked for by the owner. Each spell has its own (Buffs.lua, `foe`);
+			-- up to 1.15.18 one switch, foeOnly, held all three (ns.SplitFoeOnly).
+			dampenFoe = true,
+			-- The same for Amplify Magic, and for Ice Barrier.
+			amplifyFoe = true,
+			barrierFoe = true,
 			-- On: a shaman's weapon imbues come ahead of his shield on the prompt
 			-- (KnownOwnFamilies), for one who is short of mana for the shield.
 			imbueFirst = false,
@@ -4938,7 +4942,7 @@ do
 	--   "reagent"   it uses up an item (a Soul Shard), and the bags hold none
 	--   "dry"       one for the water alone (Unending Breath), and you are not swimming
 	--   "grouped"   Dampen or Amplify Magic with its alone switch on, held back in a party or raid
-	--   "nofoe"     Dampen, Amplify Magic or Ice Barrier, with no enemy near (ownBuffs.foeOnly)
+	--   "nofoe"     Dampen, Amplify Magic or Ice Barrier, with no enemy near (its own switch, Buffs.lua `foe`)
 	--   "battle"    a gathering tracking, and you are in a battleground or an arena
 	--   "moving"    one cut short by moving (Buffs.lua, still), and you are moving or just stopped
 	--   "rested"    food, a flask, an elixir or a scroll, with the sleeping bag first (ns.RestedComesFirst)
@@ -5137,9 +5141,9 @@ do
 			and (plain(GetNumGroupMembers and GetNumGroupMembers()) or 0) > 0 then
 			return nil, up, left, "grouped", spell
 		end
-		-- Held to when an enemy is near by its switch (Buffs.lua, `foe`):
-		-- against nobody these only cost mana.
-		if spell.foe and addon.db.profile.ownBuffs.foeOnly ~= false and not ns.EnemyNear() then
+		-- Held to when an enemy is near by its own switch (Buffs.lua, `foe`:
+		-- the key of it under ownBuffs): against nobody these only cost mana.
+		if spell.foe and addon.db.profile.ownBuffs[spell.foe] ~= false and not ns.EnemyNear() then
 			return nil, up, left, "nofoe", spell
 		end
 		-- The hand an enhancement was just put on is busy until the cast is over
@@ -6435,6 +6439,17 @@ function ns.SplitFindTreasure(own, char)
 	end
 end
 
+-- The one "only when an enemy is near" switch Dampen Magic, Amplify Magic and
+-- Ice Barrier shared up to 1.15.18 (ownBuffs.foeOnly), now a switch each
+-- (Buffs.lua, `foe`). A profile that had it off keeps all three off, so
+-- nobody who turned it off is offered them with nobody near; the old key goes.
+function ns.SplitFoeOnly(own)
+	if own.foeOnly == false then
+		own.dampenFoe, own.amplifyFoe, own.barrierFoe = false, false, false
+	end
+	own.foeOnly = nil
+end
+
 -- How many In character lines Lines left out holds (speech.leftOut): enough
 -- for a player's taste, short of a saved file that grows without end.
 ns.LEFT_OUT_MAX = 200
@@ -6630,6 +6645,7 @@ function ns.ClampSettings()
 	if type(own.pick) ~= "table" then own.pick = {} end
 	ns.SplitFindTreasure(own, addon.db.char)
 	ns.SplitElixirs(own, addon.db.char)
+	ns.SplitFoeOnly(own)
 	-- The spells of your own added under Myself (OwnSpells.lua), the character's.
 	if ns.OwnSpells then ns.OwnSpells.Repair(addon.db.char) end
 	-- Elixirs to keep up: true for a spell of a `keep` family this client has

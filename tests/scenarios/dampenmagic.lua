@@ -35,7 +35,7 @@ local function with(scenario, opts, body)
 	Mock.reset()
 	Mock.setFlavour(opts.flavour or "camelot")
 	Mock.class = "MAGE"
-	-- An enemy targeted unless the scenario says none (ownBuffs.foeOnly: these
+	-- An enemy targeted unless the scenario says none (Buffs.lua, `foe`: these
 	-- are offered only with an enemy near).
 	if not opts.noEnemy then Mock.enemies = { target = true } end
 	world = { auras = {}, known = {} }
@@ -286,12 +286,13 @@ do
 	end)
 end
 
--- Dampen Magic, Amplify Magic and Ice Barrier only with an enemy near
--- (ownBuffs.foeOnly, on; ns.EnemyNear): against nobody they only cost mana.
+-- Dampen Magic, Amplify Magic and Ice Barrier only with an enemy near, a
+-- switch each (Buffs.lua, `foe`: ownBuffs.dampenFoe, amplifyFoe, barrierFoe,
+-- on; ns.EnemyNear): against nobody they only cost mana.
 do
 	local scenario = "dampenmagic: with no enemy near it waits, an enemy targeted or on a nameplate brings it, the switch off offers it anyway"
 	with(scenario, { pick = "dampenmagic", noEnemy = true }, function(ns)
-		if ns.db.profile.ownBuffs.foeOnly ~= true then fail(scenario, "the enemy switch is not on on a new profile") end
+		if ns.db.profile.ownBuffs.dampenFoe ~= true then fail(scenario, "the enemy switch is not on on a new profile") end
 		if mine(ns, "dampenmagic") then fail(scenario, "offered with no enemy near") end
 		Mock.enemies = { target = true }
 		if not mine(ns, "dampenmagic") then fail(scenario, "an enemy targeted, and not offered") end
@@ -301,11 +302,68 @@ do
 		ns.nameplateUnits.nameplate1 = nil
 		Mock.enemies = nil
 		if mine(ns, "dampenmagic") then fail(scenario, "offered once the enemy's nameplate went") end
-		local control = findOption(ns.optionsTable, "ownFoeOnly")
+		local control = findOption(ns.optionsTable, "ownDampenFoe")
 		if not control then fail(scenario, "Who to buff has no enemy switch") return end
 		if control.hidden() then fail(scenario, "the enemy switch is hidden from a mage who knows Dampen Magic") end
 		control.set(nil, false)
-		if ns.db.profile.ownBuffs.foeOnly ~= false then fail(scenario, "turning the enemy switch off wrote nothing") end
+		if ns.db.profile.ownBuffs.dampenFoe ~= false then fail(scenario, "turning the enemy switch off wrote nothing") end
 		if not mine(ns, "dampenmagic") then fail(scenario, "the enemy switch off, and not offered with nobody near") end
+	end)
+end
+
+-- One spell's switch is its own: Dampen Magic's off lets Dampen Magic come
+-- with nobody near, while Amplify Magic still waits for an enemy.
+do
+	local scenario = "dampenmagic: each spell's enemy switch holds that spell alone"
+	with(scenario, { pick = "dampenmagic", noEnemy = true }, function(ns)
+		local own = ns.db.profile.ownBuffs
+		if own.amplifyFoe ~= true or own.barrierFoe ~= true then fail(scenario, "Amplify Magic's or Ice Barrier's switch is not on on a new profile") end
+		findOption(ns.optionsTable, "ownDampenFoe").set(nil, false)
+		if not mine(ns, "dampenmagic") then fail(scenario, "Dampen's switch off, and Dampen Magic still waits") end
+		if own.amplifyFoe ~= true then fail(scenario, "Dampen's switch turned Amplify's off too") end
+		own.pick.magicmod = "amplifymagic"
+		if mine(ns, "amplifymagic") then fail(scenario, "Dampen's switch off let Amplify Magic through with nobody near") end
+		local control = findOption(ns.optionsTable, "ownAmplifyFoe")
+		if not control or control.hidden() then fail(scenario, "no switch of its own for Amplify Magic") return end
+		control.set(nil, false)
+		if own.amplifyFoe ~= false then fail(scenario, "Amplify's enemy switch off wrote nothing") end
+		if not mine(ns, "amplifymagic") then fail(scenario, "Amplify's switch off, and Amplify Magic still waits") end
+	end)
+end
+
+-- Ice Barrier's switch: shown once it is learned, and it holds Ice Barrier.
+do
+	local scenario = "dampenmagic: Ice Barrier has its own enemy switch, shown once learned"
+	with(scenario, { known = { 10174 }, noEnemy = true }, function(ns)
+		local control = findOption(ns.optionsTable, "ownBarrierFoe")
+		if not control then fail(scenario, "no switch for Ice Barrier") return end
+		if not control.hidden() then fail(scenario, "Ice Barrier's switch shown to a mage without it") end
+		world.known[13033] = true
+		ns.Guard("probe", ns.ProbeCapabilities)
+		if control.hidden() then fail(scenario, "Ice Barrier's switch hidden once it is learned") end
+		ns.db.profile.ownBuffs.pick.icebarrier = "auto"
+		if mine(ns, "icebarrier") then fail(scenario, "Ice Barrier offered with no enemy near") end
+		control.set(nil, false)
+		if ns.db.profile.ownBuffs.barrierFoe ~= false then fail(scenario, "Ice Barrier's enemy switch off wrote nothing") end
+		if not mine(ns, "icebarrier") then fail(scenario, "Ice Barrier's switch off, and it still waits") end
+	end)
+end
+
+-- Up to 1.15.18 one switch held all three (ownBuffs.foeOnly): a profile that
+-- had it off keeps each of the three off, and the old key goes (ns.SplitFoeOnly).
+do
+	local scenario = "dampenmagic: the old shared enemy switch, off, turns each of the three off"
+	with(scenario, { pick = "dampenmagic" }, function(ns)
+		local own = ns.db.profile.ownBuffs
+		own.foeOnly = false
+		ns.ClampSettings()
+		if own.dampenFoe ~= false or own.amplifyFoe ~= false or own.barrierFoe ~= false then
+			fail(scenario, "the old switch off left one on: " .. tostring(own.dampenFoe) .. " " .. tostring(own.amplifyFoe) .. " " .. tostring(own.barrierFoe))
+		end
+		if rawget(own, "foeOnly") ~= nil then fail(scenario, "the old key is kept") end
+		own.dampenFoe, own.amplifyFoe, own.barrierFoe = true, true, true
+		own.foeOnly = true
+		ns.ClampSettings()
+		if own.dampenFoe ~= true or own.amplifyFoe ~= true or own.barrierFoe ~= true then fail(scenario, "the old switch on turned one off") end
 	end)
 end
