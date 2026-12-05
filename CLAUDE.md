@@ -183,6 +183,27 @@ function, switch and test named. Change both together.
   never ask the owner to check something in the game, and let players' reports
   find what the simulator could not (ask the player for `/manners debug`).
 
+## Housekeeping
+
+Leave the folders and GitHub as you found them, or tidier. `python tools/housekeeping.py`
+(`--github` for the remote branches and the waiting issues) reports what is left lying
+around; it changes nothing.
+
+- **Worktrees** live at `D:/Projects/WOW_Addons/Manners-wt-<name>`, one per piece of work,
+  named for it. Never under the session scratchpad or `.claude/worktrees`. Remove one as
+  soon as its branch is merged (`git worktree remove`); commit what it holds first.
+- **Branches**: delete a branch once merged, here and on GitHub. One abandoned, or
+  untouched for two weeks, is tagged `archive/<name>` and then deleted, so nothing is lost.
+  Only `master` lives on GitHub, plus a branch with work under review.
+- **Scratch** (scripts, logs, renders, JSON for a tool) goes in the session scratchpad,
+  never in the repository or `D:/Projects/WOW_Addons`; nothing is left at the repository's
+  root but what the addon or the repository needs. A tool's own output that is not
+  committed belongs in `.gitignore`.
+- **Issues**: one labelled `waiting` with no word for seven days is closed with a comment
+  inviting the player back. A label nobody uses is removed.
+- **At the end of a session**: run `python tools/housekeeping.py --github` and act on it
+  (deleting a worktree with uncommitted work, or anything not in git, is asked first).
+
 ## Everyday commands
 
 - `python tools/lint.py`: every Lua (5.1) and Python file compiles and the
@@ -206,6 +227,7 @@ function, switch and test named. Change both together.
 3. `git worktree list`: the worktrees already out, and whose they are
    (`AGENTS.md` says where each folder on this machine lives and what to keep).
 4. `git branch --list "feedback-*"`: feedback branches not yet merged.
+5. `python tools/housekeeping.py --github`: anything an earlier session left lying around.
 
 ## TOPICS
 

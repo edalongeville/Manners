@@ -29,6 +29,9 @@ Where things live on this machine (`D:/Projects/WOW_Addons/`):
   the script every painted look's `art/looks/*/prompt.py` calls. Keep it.
 - `GadgetzanBroker/`: a different project.
 
+Keep it tidy: CLAUDE.md's *Housekeeping* section, and `python tools/housekeeping.py --github`
+at the start and the end of a session.
+
 Checks while building: `python tools/lint.py`, and the piece's own scenario
 file with `python tests/runscenarios.py --file <file>.lua --jobs 2`. Before a
 release: `python tools/check.py --lint --flavours --anchors --jobs 4` and

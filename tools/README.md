@@ -2083,3 +2083,6 @@ find which function a line of a scenario file sits in.
   and Toast looks draw the prompt with.
 - `make_menu_icons.py`: the options window's page icons, `Textures/Menu/<Name>.tga`, from the painted
   sources in `art/menu-icons/`.
+- `housekeeping.py`: what is left lying around (worktrees merged or holding uncommitted work,
+  merged or stale branches, untracked files at the root; with `--github`, merged remote branches
+  and `waiting` issues silent for seven days). Report only; CLAUDE.md's *Housekeeping* says what to do.
