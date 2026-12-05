@@ -23,6 +23,13 @@ ns.WhatsNew = {
 			"|cffff9a52Clicks blocked in a fight:|r the combat prompt's spot caught every click for the whole fight, even with nothing showing, so mobs and menus under it could not be clicked.",
 			"|cffff9a52Interrupt lit on a mob that can't be interrupted:|r Counterspell, Earth Shock, Kick and Spell Lock kept lighting for a creature immune to them.",
 			"|cffff9a52Battle Shout stuck on \"Held -- In Combat\"|r (Discord): |cffffffffTake my shout off the prompt when a fight starts|r (Who to buff, off) lets the prompt drop it as the fight begins.",
+			"|cffff9a52Ice Block with the Cold Snap card on:|r casting Ice Block in a fight raised an error and Cold Snap's clock never started.",
+			"|cffff9a52Interrupts:|r a dodged, parried or resisted Kick or Counterspell no longer counts as the target being immune; two mobs of the same name are told apart; the memory ends with the fight, and a warlock's Spell Lock counts too.",
+			"|cffff9a52Blessing of Sacrifice and Divine Intervention:|r never lit while you target yourself; Intervention only for someone in your group; both come after your heals, Intervention last.",
+			"|cffff9a52Puzzled thank-you:|r right on Mists (Might and Brilliance help everybody there); a demon hunter, and a hunter on Mists and retail, count as having no mana; no thank-you whisper goes with the puzzled look; the held thank-you's tooltip says...",
+			"|cffff9a52Myself first:|r leaves battleground food and flasks where they were, and is hidden while My Buffs is off.",
+			"|cffff9a52Let my clicks through the combat prompt:|r only in a fight, so a card outside one (Slow Fall, the drink) can still be clicked.",
+			"|cffff9a52Take my shout off the prompt:|r works for Commanding Shout and Horn of Winter too, greys only when no shout of yours is left to let go of, and points at the right page for the shout's card.",
 		} },
 	} },
 	{ version = "1.15.14", date = "2 December 2026", sections = {

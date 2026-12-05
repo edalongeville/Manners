@@ -33,6 +33,23 @@
   left dark until the fight ends.
 - **Battle Shout stuck on "Held -- In Combat"** (Discord): *Take my shout off the prompt when a fight
   starts* (Who to buff, off) lets the prompt drop it as the fight begins.
+- **Ice Block with the Cold Snap card on:** casting Ice Block in a fight raised an error and Cold Snap's
+  clock never started.
+- **Interrupts:** a dodged, parried or resisted Kick or Counterspell no longer counts as the target being
+  immune; two mobs of the same name are told apart; the memory ends with the fight, and a warlock's
+  Spell Lock counts too.
+- **Blessing of Sacrifice and Divine Intervention:** never lit while you target yourself; Intervention only
+  for someone in your group; both come after your heals, Intervention last. Burning Crusade's 30-second
+  Sacrifice cooldown is known.
+- **Puzzled thank-you:** right on Mists (Might and Brilliance help everybody there); a demon hunter, and a
+  hunter on Mists and retail, count as having no mana; no thank-you whisper goes with the puzzled look;
+  the held thank-you's tooltip says what a press sends; the switch is shown only to a class it can work
+  for, and Reset puts it back for every class.
+- **Myself first:** leaves battleground food and flasks where they were, and is hidden while My Buffs is off.
+- **Let my clicks through the combat prompt:** only in a fight, so a card outside one (Slow Fall, the
+  drink) can still be clicked.
+- **Take my shout off the prompt:** works for Commanding Shout and Horn of Winter too, greys only when no
+  shout of yours is left to let go of, and points at the right page for the shout's card.
 
 ## 1.15.14
 
