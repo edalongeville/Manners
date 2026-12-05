@@ -4,8 +4,13 @@
 
 *4 December 2026*
 
+### Highlights
+- **Interrupt cards know what can be interrupted** (WoW Forever): Counterspell, Kick, Pummel and the
+  other interrupt cards read the game's own spell data and stay dark for a cast no interrupt stops.
+
 ### Fixes
-- **Interrupt cards no longer light for a cast nothing can interrupt**, such as the Eastsea Bombardier's Throw Dynamite: Manners: Combat checks the game's own spell data for the cast.
+- **Counterspell lit for a thrown explosive:** the Eastsea Bombardier's Throw Dynamite lit the card,
+  though no interrupt stops it. Casts like it are now left dark from the first one.
 
 ## 1.15.16
 
