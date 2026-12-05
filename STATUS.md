@@ -8,7 +8,7 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*4 December 2026. Last release: 1.15.16 (toys and worn trinkets as spells of my own, issue 107; the Simple view note in gold, issue 108). Installed in the game (`_forever_`).*
+*5 December 2026. Last release: 1.15.17 (interrupt cards stay dark on Forever for a cast the client's spell data says no interrupt stops: Modules/Combat/UninterruptibleData.lua from tools/make_uninterruptible.py, read by a plain spell id or the English name). Installed in the game (`_forever_`).*
 
 - **In flight:** `feedback-toys` (issue 107: toys and worn trinkets as spells of my own). Also item 108: the simple view's line over each page in gold on a gold-tinted well (`notice` layout flag). `feedback-shoutoff` is merged, released and its worktree removed.
 - **1.15.15 holds:** *Take my shout off the prompt* (`buff.shoutOffFight`), *Myself first* (`priority.self`,
