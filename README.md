@@ -244,7 +244,10 @@ For a hunter, *Warn me in a fight while my Aspect of the Pack is on* (Combat pag
 Four short tabs: *Panel style* (the look, its own settings, the icon), *Position*
 (move the prompt, size, the exact position), *Getting my attention* (flash,
 sound, the waiting list) and *Text* (font, wording, the hover tooltip). Every
-on/off setting in the window is a small switch.
+on/off setting in the window is a small switch. *Font* lists every font your
+game has, and on English, German, French, Spanish, Italian and Portuguese
+clients four that come with Manners: Cinzel, Alegreya, MedievalSharp and
+IM Fell English.
 
 ### Profiles
 Profiles that switch by themselves, and the profile manager with *Undo*.

@@ -40,6 +40,24 @@ Ace3 is distributed under a BSD-style licence permitting use, modification and
 redistribution with attribution. Full text and source:
 https://www.wowace.com/projects/ace3
 
+## Fonts
+
+The four fonts in `Fonts\`, offered for the prompt's text, are free fonts
+shipped unmodified, each under the **SIL Open Font License 1.1** with its full
+text beside it. They are not covered by the addon's MIT licence.
+
+| Font | File | Copyright | Licence file |
+|---|---|---|---|
+| Cinzel | `Cinzel.ttf` | 2020 The Cinzel Project Authors | `OFL-Cinzel.txt` |
+| Alegreya | `Alegreya.ttf` | 2011 The Alegreya Project Authors (Huerta Tipográfica) | `OFL-Alegreya.txt` |
+| MedievalSharp | `MedievalSharp.ttf` | 2011 wmk69, Reserved Font Name "MedievalSharp" | `OFL-MedievalSharp.txt` |
+| IM Fell English | `IMFellEnglish.ttf` | 2010 Igino Marini | `OFL-IMFellEnglish.txt` |
+
+The licence lets them be bundled and redistributed with other software, never
+sold on their own. A modified copy may not keep a Reserved Font Name.
+
+Full text: https://openfontlicense.org
+
 ## Game assets
 
 Spell icons and other textures the addon shows from the game (the icon of the

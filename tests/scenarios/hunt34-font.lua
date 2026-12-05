@@ -72,3 +72,36 @@ do
 		end
 	end, function(lsm) lsm.DefaultMedia = nil end)
 end
+
+-- Manners' own four fonts (Prompt/Prompt.lua, ns.FONTS; the files in Fonts/):
+-- given to the library under their names at the addon's own path, with no
+-- language mask, so the real library takes them on a western client alone,
+-- and offered by the Font setting.
+do
+	local scenario = "hunt34-font: Manners' own fonts are registered for western clients and offered"
+	local lsm = LibStub("LibSharedMedia-3.0")
+	local register, calls = lsm.Register, {}
+	session(scenario, "enUS", function(ns)
+		local want = { Cinzel = "Cinzel.ttf", Alegreya = "Alegreya.ttf", MedievalSharp = "MedievalSharp.ttf",
+			["IM Fell English"] = "IMFellEnglish.ttf" }
+		for name, file in pairs(want) do
+			local call = calls[name]
+			if not call then
+				fail(scenario, name .. " was never registered")
+			elseif call.data ~= "Interface\\AddOns\\Manners\\Fonts\\" .. file then
+				fail(scenario, name .. " was registered at " .. tostring(call.data))
+			elseif call.mask ~= nil then
+				fail(scenario, name .. " was registered for the languages " .. tostring(call.mask))
+			end
+			local f = io.open(dir .. "/Fonts/" .. file, "rb")
+			if f then f:close() else fail(scenario, "Fonts/" .. file .. " is not in the addon") end
+			if label(ns, name) ~= name then fail(scenario, "the Font setting offers " .. name .. " as " .. tostring(label(ns, name))) end
+		end
+	end, function()
+		lsm.Register = function(self, kind, key, data, mask)
+			if kind == "font" then calls[key] = { data = data, mask = mask } end
+			return register(self, kind, key, data, mask)
+		end
+	end)
+	lsm.Register = register
+end

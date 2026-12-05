@@ -18,3 +18,6 @@
 # The textures the addon ships are binary, and the game reads them byte for
 # byte; tools/make-icon.py and tools/make-glow.py regenerate them exactly.
 *.tga binary
+
+# The fonts Manners ships (Fonts/, SIL Open Font License) go out as they came.
+*.ttf binary

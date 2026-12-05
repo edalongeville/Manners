@@ -158,6 +158,19 @@ mutate("Core.lua",
        "font default: a Latin client given another font",
        expect="hunt34-font: a Latin client keeps Friz Quadrata TT as the default",
        script="runscenarios.py")
+# Manners' own fonts are registered, at their path, for western clients.
+mutate("Prompt/Prompt.lua",
+       "\t{ \"IM Fell English\", \"IMFellEnglish.ttf\" },\n",
+       "",
+       "own fonts: IM Fell English is not registered",
+       expect="hunt34-font: Manners' own fonts are registered for western clients and offered",
+       script="runscenarios.py")
+mutate("Prompt/Prompt.lua",
+       "\t\tLSM:Register(\"font\", font[1], \"Interface\\\\AddOns\\\\Manners\\\\Fonts\\\\\" .. font[2])\n",
+       "\t\tLSM:Register(\"font\", font[1], \"Interface\\\\AddOns\\\\Manners\\\\Fonts\\\\\" .. font[2], 255)\n",
+       "own fonts: registered for every language, Korean and Chinese included",
+       expect="hunt34-font: Manners' own fonts are registered for western clients and offered",
+       script="runscenarios.py")
 
 # ------------------------------------------------------------------ 3
 # The buff order a player set travels in a settings string: CLASS=key:key,

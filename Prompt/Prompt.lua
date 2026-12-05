@@ -42,6 +42,22 @@ ns.Guard("register sound", function()
 	LSM:Register("sound", ns.SOUND_KEY, ns.SOUND_FILE)
 end)
 
+-- Four free fonts of Manners' own for the prompt's Font (Fonts/, each under the
+-- SIL Open Font License beside it). Latin letters only: the library takes a
+-- font registered with no language mask on a western client alone, so a
+-- Korean, Chinese or Russian client never offers one that would draw nothing.
+ns.FONTS = {
+	{ "Cinzel", "Cinzel.ttf" },
+	{ "Alegreya", "Alegreya.ttf" },
+	{ "MedievalSharp", "MedievalSharp.ttf" },
+	{ "IM Fell English", "IMFellEnglish.ttf" },
+}
+ns.Guard("register fonts", function()
+	for _, font in ipairs(ns.FONTS) do
+		LSM:Register("font", font[1], "Interface\\AddOns\\Manners\\Fonts\\" .. font[2])
+	end
+end)
+
 -- One sound at a time, and never for long. The list is every sound any addon
 -- gave LibSharedMedia, music among them: a player trying three of them heard
 -- three jazz tracks at once, through a /reload and with the addon switched off,

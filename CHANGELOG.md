@@ -12,6 +12,10 @@
   blessing and buff, every class that gives one, thanks for each spell given to you, a hunter's words
   to the pet, and kin.
 
+### Look
+- Four fonts come with Manners for the prompt (Look, Text, Font): Cinzel, Alegreya, MedievalSharp and
+  IM Fell English, on English, German, French, Spanish, Italian and Portuguese clients.
+
 ### WoW Forever
 - *Leave a campsite's Boosted Stamina, Intellect or Spirit alone* (Who to buff, Other people's buffs) is
   now on: a campsite's buff stays on whoever sat down for it. Turn it off to cast a stronger buff over it.
