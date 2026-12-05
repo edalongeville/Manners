@@ -28,6 +28,8 @@ Where things live on this machine (`D:/Projects/WOW_Addons/`):
 - `.manners-selftest-tmp/`: scratch for test runs, and `looks-gemini/gemini.py`,
   the script every painted look's `art/looks/*/prompt.py` calls. Keep it.
 - `GadgetzanBroker/`: a different project.
+- `Manners-menu-spec/`: the spec for the new options menu (`HANDOFF.md`, the
+  mockup, reference screens). Delete it once 1.15.19 ships.
 
 Keep it tidy: CLAUDE.md's *Housekeeping* section, and `python tools/housekeeping.py --github`
 at the start and the end of a session.

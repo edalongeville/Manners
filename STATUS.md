@@ -13,15 +13,17 @@ stands now. Keep it short: what ships goes to the history file or away.
 - **In flight: the new options menu, for 1.15.19** (owner, 5 December: "the new menu must go in the next release,
   the very next one", everything in the mockup). The release and the CurseForge update wait for it. Worktree
   `Manners-wt-menu2`, branch `menu-v2` (master plus PRODUCT.md and DESIGN.md under `.agents/context/`). Nothing
-  of the menu is built yet. The spec: the HTML mockup (the owner's session files, `menu-redesign/menu-v3.html`),
-  `DESIGN.md`, and the extracted page structure `menu-ia.json`; the phase plan is in the session's
-  `menu-build-plan.md`: structure, style, Home, tooltips and sub-menus, the Look studio, Diagnostics,
-  Achievements, the move editor, locales, docs and screenshots, verify, release.
+  of the menu is built yet. **Start with `D:/Projects/WOW_Addons/Manners-menu-spec/HANDOFF.md`**: the brief
+  and the twelve phases (structure, style, Home, tooltips and sub-menus, the Look studio, Diagnostics,
+  Achievements, the move editor, locales, docs and screenshots, verify, release). The same folder holds the
+  HTML mockup (`mockup/menu-v3.html?class=MAGE`), `menu-ia.json` (every page's sections with the real control
+  keys), 46 reference screens and the CurseForge paste guide. `DESIGN.md` is the design law. Delete the folder
+  once 1.15.19 ships.
 - **On master, unreleased, shipping with the menu:** the author egg (not in the changelog), campsite buffs left
   alone by default, a health line for each action (issue 111), 216 In character lines, four fonts (`Fonts/`),
   a switch per spell for "only when an enemy is near" (`ownBuffs.dampenFoe`, `amplifyFoe`, `barrierFoe`;
   `ns.SplitFoeOnly`), look cards at 512 x 128 and Arcane Mage's lines off its glow, the new listings (the AI
-  banner `manners-how.jpg` gone). The CurseForge hand-off for the owner is in the session files.
+  banner `manners-how.jpg` gone). The CurseForge paste guide for the owner: `Manners-menu-spec/curseforge/`.
 - **Watch out:** last night's Nightly and Selftest runs on GitHub (5 December) are red: look before the release.
   Retail's PTR interface is 120107 (live 120105): change `tools/maketocs.py` only when live moves.
   tests/scenarios/autoprofile.lua is flaky (issue 110). The old worktree `Manners-wt-menu` (`menu-redesign`) is
