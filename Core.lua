@@ -497,9 +497,10 @@ local defaults = {
 			neverFishBowl = false,
 			-- WoW Forever: a campsite's Boosted Stamina, Intellect or Spirit is
 			-- never cast over, whatever it is worth beside yours (Core.lua,
-			-- UnitHasBuff; Buffs.lua, statTiers). Asked for on CurseForge. Off:
-			-- the stronger buff is what somebody gets today.
-			spareCamp = false,
+			-- UnitHasBuff; Buffs.lua, statTiers). Asked for on CurseForge. On
+			-- since 1.15.19, at the owner's word: a campsite's buff is the one
+			-- the player sat down for.
+			spareCamp = true,
 			-- The order a class's buffs are tried in, set by hand (Who to buff, Buff
 			-- order): order[CLASS] = { key, key, ... }, every buff of that class the
 			-- client that wrote it has. Absent is Automatic -- the list as the buff

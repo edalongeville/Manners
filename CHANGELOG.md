@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### WoW Forever
+- *Leave a campsite's Boosted Stamina, Intellect or Spirit alone* (Who to buff, Other people's buffs) is
+  now on: a campsite's buff stays on whoever sat down for it. Turn it off to cast a stronger buff over it.
+
 ## 1.15.18
 
 *5 December 2026*

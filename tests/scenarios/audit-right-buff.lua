@@ -1037,9 +1037,12 @@ do
 	end
 	-- Whether Anna is offered Fortitude by a priest of `level`, she of level
 	-- `hers` wearing Boosted Stamina (with `points`, where the client says).
+	-- With *Leave a campsite's ... alone* off (it is on by default), which is
+	-- when what the camping buff is worth decides.
 	local function offered(level, hers, points)
 		local entry
 		session(scenario, priest(level, BOOSTED_STAMINA, hers, points), function(ns)
+			ns.db.profile.buff.spareCamp = false
 			local _, byName = queued(ns)
 			entry = byName["Anna Aim"]
 		end)
@@ -1057,6 +1060,7 @@ do
 	end)
 	if known then
 		session(scenario, priest(47, BOOSTED_STAMINA), function(ns)
+			ns.db.profile.buff.spareCamp = false
 			local _, byName = queued(ns)
 			local entry = byName["Anna Aim"]
 			if entry then
@@ -1089,7 +1093,7 @@ do
 end
 
 -- "Leave a campsite's Boosted Stamina, Intellect or Spirit alone"
--- (buff.spareCamp, off; asked for on CurseForge): worn at all, a camping buff
+-- (buff.spareCamp, on; asked for on CurseForge): worn at all, a camping buff
 -- holds yours off, even a stronger rank that would be cast over it.
 do
 	local scenario = "audit-right-buff: Forever: Don't cast over a campsite's buffs holds even a stronger rank off"
@@ -1100,6 +1104,7 @@ do
 		party2 = { name = { "Bram", "Oake" }, class = "WARRIOR", level = 60 },
 	} }
 	session(scenario, env, function(ns)
+		ns.db.profile.buff.spareCamp = false
 		local _, byName = queued(ns)
 		if not byName["Anna Aim"] then
 			fail(scenario, "SKIPPED -- with the switch off a priest of 60 is not offered Fortitude over Boosted Stamina")
@@ -1118,6 +1123,29 @@ do
 		end
 		if not byName["Bram Oake"] then
 			fail(scenario, "with the switch on Bram, who wears no camping buff, is offered nothing")
+		end
+	end)
+end
+
+-- And it is on before anybody touches it: a fresh profile leaves the
+-- campsite's buff on the one who sat down for it.
+do
+	local scenario = "audit-right-buff: Forever: a campsite's buffs are left alone from the first login"
+	local env = { class = "PRIEST", level = 60, knows = { "fortitude" }, units = {
+		party1 = { name = { "Anna", "Aim" }, class = "WARRIOR", level = 60,
+			wears = { [1230124] = { left = 3000 } } },
+		party2 = { name = { "Bram", "Oake" }, class = "WARRIOR", level = 60 },
+	} }
+	session(scenario, env, function(ns)
+		if ns.db.profile.buff.spareCamp ~= true then
+			fail(scenario, "a fresh profile has the campsite switch " .. tostring(ns.db.profile.buff.spareCamp))
+		end
+		local _, byName = queued(ns)
+		if byName["Anna Aim"] then
+			fail(scenario, "a fresh profile offers Anna, wearing Boosted Stamina, " .. words(byName["Anna Aim"]))
+		end
+		if not byName["Bram Oake"] then
+			fail(scenario, "a fresh profile offers Bram, who wears no camping buff, nothing")
 		end
 	end)
 end

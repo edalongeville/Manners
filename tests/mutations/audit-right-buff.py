@@ -242,6 +242,13 @@ mutate("Core.lua",
        expect="audit-right-buff: Forever: Don't cast over a campsite's buffs holds even a stronger rank off",
        script="runscenarios.py")
 
+mutate("Core.lua",
+       "\t\t\tspareCamp = true,\n",
+       "\t\t\tspareCamp = false,\n",
+       "audit-right-buff: the campsite switch starts off",
+       expect="audit-right-buff: Forever: a campsite's buffs are left alone from the first login",
+       script="runscenarios.py")
+
 mutate("Queue.lua",
        "if not fight and #mine > 0 and f.quietShortInTowns == true and Resting() == true then",
        "if false then",
