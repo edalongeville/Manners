@@ -166,7 +166,7 @@ mutate("Looks/Previews.lua", "\tluxe = true,\n", "",
        "theme-picker: a look has no picture",
        expect="theme-picker: every look has a picture", script=S)
 
-mutate("tools/make_look_previews.py", "SIZE = (256, 64)\n", "SIZE = (256, 128)\n",
+mutate("tools/make_look_previews.py", "SIZE = (512, 128)\n", "SIZE = (512, 256)\n",
        "theme-picker: the pictures are another size than the files",
        expect="theme-picker: the pictures were drawn from the looks as they are now", script=S)
 

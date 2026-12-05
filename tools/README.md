@@ -1498,7 +1498,7 @@ The pictures on the look cards of the options window (`Options/Window/WidgetsThe
 `Looks/Previews.lua`, the generated list of which looks have one. For each look it
 loads the addon on the mock client in that style, takes `render_prompt.lua`'s
 "owed" state (somebody buffed you), draws it with `render_prompt.py` and cuts a
-248 x 62 unit view out to 256 x 64, 32 bit, uncompressed. Needs lupa, numpy and
+248 x 62 unit view out to 512 x 128, 32 bit, uncompressed. Needs lupa, numpy and
 Pillow; the font is the machine's, so the bytes are the same on one machine only.
 
 ```
@@ -1518,7 +1518,7 @@ Each picture holds a tile where the look draws the spell icon (the renderer has 
 art), and the card lays the real icon over it, drawn live by the client: no spell art is
 in any shipped file. So `Looks/Previews.lua` also says where that is, in
 `ns.Looks.previewIcon`: per look the icon region's rectangle (`l`, `t`, `r`, `b`, as
-fractions of the 256 x 64 picture from its top left, read from the frame tree: the
+fractions of the 512 x 128 picture from its top left, read from the frame tree: the
 prompt's `R.icon`, which every look places and masks for itself), the texcoord `crop` the
 look uses, and `round`, with the `mask` file the look cuts its icon with, when that mask
 lets under 85 % of its square through (a disc: Toast, Ribbon, Letter; a squircle or a

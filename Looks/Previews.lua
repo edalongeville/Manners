@@ -37,7 +37,7 @@ ns.Looks.previews = {
 	wild = true,
 }
 -- Where each look draws the spell icon in its picture: the rectangle as fractions of
--- the 256 x 64 picture (l and t from its top left), the texcoord crop, and whether it
+-- the 512 x 128 picture (l and t from its top left), the texcoord crop, and whether it
 -- is round, with the mask the look cuts it with. The window lays the live icon there.
 ns.Looks.previewIcon = {
 	arcane = { l = 0.07374, t = 0.30088, r = 0.17213, b = 0.69444, round = false, crop = { 0.08, 0.92, 0.08, 0.92 } },
@@ -86,8 +86,8 @@ ns.Looks.previewText = {
 		reason = { l = 0.25397, t = 0.55108, r = 0.84274, b = 0.71237, h = "LEFT", v = "MIDDLE", size = 0.16129, color = { 0.9, 0.7375, 0.395, 1 }, shadow = { x = 0.01613, y = -0.01613, color = { 0, 0, 0, 0.8 } } },
 	},
 	archmage = {
-		name = { l = 0.3097, t = 0.32373, r = 0.83233, b = 0.51939, h = "LEFT", v = "MIDDLE", size = 0.19567, color = { 1, 1, 1, 1 }, shadow = { x = 0.01505, y = -0.01505, color = { 0.04, 0, 0.1, 0.9 } } },
-		reason = { l = 0.3097, t = 0.54949, r = 0.83233, b = 0.70001, h = "LEFT", v = "MIDDLE", size = 0.15051, color = { 0.96, 0.816, 0.572, 1 }, shadow = { x = 0.01505, y = -0.01505, color = { 0.04, 0, 0.1, 0.95 } } },
+		name = { l = 0.3097, t = 0.36253, r = 0.83233, b = 0.5582, h = "LEFT", v = "MIDDLE", size = 0.19567, color = { 1, 1, 1, 1 }, shadow = { x = 0.01505, y = -0.01505, color = { 0.04, 0, 0.1, 0.9 } } },
+		reason = { l = 0.3097, t = 0.5883, r = 0.83233, b = 0.73881, h = "LEFT", v = "MIDDLE", size = 0.15051, color = { 0.96, 0.816, 0.572, 1 }, shadow = { x = 0.01505, y = -0.01505, color = { 0.04, 0, 0.1, 0.95 } } },
 	},
 	demonhunter = {
 		name = { l = 0.37903, t = 0.34698, r = 0.76754, b = 0.52514, h = "LEFT", v = "MIDDLE", size = 0.17816, color = { 1, 1, 1, 1 }, shadow = { x = 0.0137, y = -0.0137, color = { 0, 0, 0, 0.9 } } },
@@ -325,4 +325,4 @@ ns.Looks.previewTextEarlier = {
 		reason = { l = 0.30242, t = 0.53226, r = 0.77823, b = 0.69355, h = "LEFT", v = "MIDDLE", size = 0.16129, color = { 0.944, 0.812, 0.484, 1 }, shadow = { x = 0.01613, y = -0.01613, color = { 0, 0, 0, 0.8 } } },
 	},
 }
-ns.Looks.previewHash = "1f5c45400cc8d232a543bbc730bab38f5c8af86c7c9657d1d08ccd97ca80f943"
+ns.Looks.previewHash = "fdbca971762f83ed9a61bec2237128e54b62e0b999f78fbb267d16ecb8382bd4"

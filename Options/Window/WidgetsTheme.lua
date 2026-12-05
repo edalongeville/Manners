@@ -122,7 +122,7 @@ local COMBAT_PICTURE = {
 local TABS = { "mine", "all", "minimal", "classic", "themed", "class", "alarm" }
 -- The small New on a card: its height and the room either side of the word.
 local TAG_H, TAG_PAD = 14, 5
--- Textures/Previews are 256 x 64.
+-- Textures/Previews are 512 x 128.
 local SHOT_RATIO = 4
 local BADGE = 18
 local ROUND = "Interface\\CharacterFrame\\TempPortraitAlphaMask"

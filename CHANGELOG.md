@@ -15,6 +15,8 @@
 ### Look
 - Four fonts come with Manners for the prompt (Look, Text, Font): Cinzel, Alegreya, MedievalSharp and
   IM Fell English, on English, German, French, Spanish, Italian and Portuguese clients.
+- The pictures on the look cards (Look, Panel style) are drawn twice as sharp.
+- Arcane Mage: the reason line no longer runs onto the pale glow at the foot of its dark well.
 
 ### My own buffs
 - Dampen Magic, Amplify Magic and Ice Barrier each have their own *only when an enemy is near* switch,

@@ -10,7 +10,7 @@ draws and every one in Looks/), this loads the addon on the mock client with
 that look as the style, puts the prompt into the state tools/render_prompt.py
 calls "owed" (somebody buffed you, the icon on, the reason in its own colour),
 draws it with that tool's drawing code and cuts a 248 x 62 unit view round the
-panel out to Textures/Previews/Preview_<key>.tga: 256 x 64, 32 bit,
+panel out to Textures/Previews/Preview_<key>.tga: 512 x 128, 32 bit,
 uncompressed, over the dusk render_prompt draws everything over. It also writes
 Looks/Previews.lua, which says which looks have a picture, what they were drawn
 from, and where each one's spell icon sits.
@@ -30,7 +30,7 @@ the renderer has no game art; the options window lays the real icon over it
 live (the client draws it, nothing of Blizzard's is in a file here). So for each
 look this records, from the frame tree the prompt ends up with, the region the
 look draws its icon into (the prompt's R.icon, which every look places and
-masks for itself): its rectangle as fractions of the 256 x 64 picture (l, t,
+masks for itself): its rectangle as fractions of the 512 x 128 picture (l, t,
 r, b: left and top edges from the picture's top left), the texcoord crop it
 uses, and whether it is round, in which case the mask file the look masks it
 with. A look is round when its mask lets less than ROUND_BELOW of its square
@@ -80,7 +80,7 @@ the icons and the lines of text sit is in the hash and is compared with the mani
 hash is in Looks/Previews.lua; a look changed, a look added, a texture
 redrawn, the default settings moved or this tool edited, and it no longer
 matches until the tool is run again. The picture files themselves are checked
-for being where the manifest says and 256 x 64 at 32 bits.
+for being where the manifest says and 512 x 128 at 32 bits.
 
 Earlier art. A look painted from a painting (Looks/Painted.lua) that is not
 painted only has an earlier art, which *Earlier art* (prompt.classicArt) draws
@@ -109,7 +109,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SHOTS = os.path.join(ROOT, "Textures", "Previews")
 MANIFEST = os.path.join(ROOT, "Looks", "Previews.lua")
 STATE = "owed"
-SIZE = (256, 64)
+# Twice the card's first size across, so a card drawn at its largest is never
+# a stretched thumbnail: a look's thin bright edges stay crisp beside the words.
+SIZE = (512, 128)
 # The view round the panel, in UI units: the panel is 220 x 44, and a card's
 # picture is four times as wide as it is tall.
 VIEW = (248, 62)
@@ -731,7 +733,7 @@ def manifest_text(keys, digest, entries, written, second=None):
     lines += [
         "}",
         "-- Where each look draws the spell icon in its picture: the rectangle as fractions of",
-        "-- the 256 x 64 picture (l and t from its top left), the texcoord crop, and whether it",
+        "-- the 512 x 128 picture (l and t from its top left), the texcoord crop, and whether it",
         "-- is round, with the mask the look cuts it with. The window lays the live icon there.",
         "ns.Looks.previewIcon = {",
     ]

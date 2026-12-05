@@ -699,7 +699,7 @@ do
 				else
 					local w = data:byte(13) + 256 * data:byte(14)
 					local h = data:byte(15) + 256 * data:byte(16)
-					if w ~= 256 or h ~= 64 or data:byte(17) ~= 32 or data:byte(3) ~= 2 then
+					if w ~= 512 or h ~= 128 or data:byte(17) ~= 32 or data:byte(3) ~= 2 then
 						fail(scenario, ("%s is %dx%d at %d bits, type %d"):format(leaf, w, h, data:byte(17), data:byte(3)))
 					end
 				end
@@ -1207,9 +1207,10 @@ do
 					fail(scenario, ("%s's rectangle is outside its picture or upside down: %s %s %s %s"):format(key,
 						at.l, at.t, at.r, at.b))
 				else
-					-- A square icon in a picture four times as wide as it is high.
-					local w, h = (at.r - at.l) * 256, (at.b - at.t) * 64
-					if math.abs(w - h) > 0.6 then
+					-- A square icon in a picture four times as wide as it is high
+					-- (512 x 128: a pixel's slack at 256 x 64 is two here).
+					local w, h = (at.r - at.l) * 512, (at.b - at.t) * 128
+					if math.abs(w - h) > 1.2 then
 						fail(scenario, ("%s's icon is %.1f x %.1f pixels of its picture: not square"):format(key, w, h))
 					end
 				end
