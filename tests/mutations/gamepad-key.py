@@ -29,6 +29,18 @@ mutate(F,
        expect="gamepad-key: a controller button pressed in The prompt's key binds the prompt to it", script=S)
 
 mutate(F,
+       "\t\tb:EnableKeyboard(false)\n",
+       "",
+       "gamepad-key: the idle key box keeps the keyboard its key script turned on",
+       expect="gamepad-key: an idle key box takes no key and no wheel, a waiting one takes both", script=S)
+
+mutate(F,
+       "\t\tb:EnableMouseWheel(false)\n",
+       "",
+       "gamepad-key: the idle key box keeps the wheel its wheel script turned on",
+       expect="gamepad-key: an idle key box takes no key and no wheel, a waiting one takes both", script=S)
+
+mutate(F,
        "\tif PadModifier(key) then return end\n\tTake(row, key)\n",
        "\tif PadModifier(key) then return end\n\tTake(row, \"PAD1\")\n",
        "gamepad-key: every controller button binds as PAD1",

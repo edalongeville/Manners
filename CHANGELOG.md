@@ -11,6 +11,11 @@
 ### What I say
 - A thank-you whisper and asking for a buff are never held back by it; only the line said with a cast.
 
+### Fixes
+- **Keys eaten on the Start here page:** while the options window showed the prompt's key box, the
+  box took every key you typed even before you clicked it; it now takes keys only after a click, until
+  the key is set or you press Escape (issue 106).
+
 ## 1.15.17
 
 *4 December 2026*

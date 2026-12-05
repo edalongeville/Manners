@@ -709,6 +709,12 @@ KIND.keybinding = {
 			b:SetScript("OnGamePadButtonDown", function(self, key) ns.Guard("options key", PadPressed, self, key) end)
 		end
 		b:SetScript("OnHide", function(self) ns.Guard("options key", StopCapture, self.row) end)
+		-- Setting a key or wheel script turns that input on in the client:
+		-- left on, the idle box ate every key while its page showed (GitHub
+		-- issue 106). It takes them only while it waits (StartCapture).
+		b:EnableKeyboard(false)
+		b:EnableMouseWheel(false)
+		if b.EnableGamePadButton then b:EnableGamePadButton(false) end
 		W.Tip(b, row, KeyHover)
 		row.button = b
 	end,

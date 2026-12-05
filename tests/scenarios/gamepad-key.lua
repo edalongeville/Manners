@@ -135,3 +135,21 @@ with("gamepad-key: the break-free key takes a controller button too", function(n
 		fail(scenario, "break free is bound to " .. tostring(bound("CLICK MannersBreakFree:LeftButton")))
 	end
 end)
+
+-- GitHub issue 106: the client turns a frame's keyboard and wheel on when it
+-- is given a key or wheel script, so the idle key box on the Start here page
+-- took every key the player typed while the window was open.
+with("gamepad-key: an idle key box takes no key and no wheel, a waiting one takes both", function(ns)
+	local scenario = "gamepad-key: an idle key box takes no key and no wheel, a waiting one takes both"
+	local row = keyRow(ns, "general.bindKey")
+	if not row then fail(scenario, "SKIPPED -- no general.bindKey") return end
+	if Mock.keyDown(row.button, "W") then fail(scenario, "an idle box took a key from the game") end
+	if row.button._wheel == true then fail(scenario, "an idle box takes the wheel from the page") end
+	if bound(PROMPT) ~= nil then fail(scenario, "an idle box bound " .. tostring(bound(PROMPT))) end
+	row.button:Click("LeftButton")
+	if row.button._keyboard ~= true then fail(scenario, "a waiting box does not take the keyboard") end
+	if row.button._wheel ~= true then fail(scenario, "a waiting box does not take the wheel") end
+	Mock.keyDown(row.button, "ESCAPE")
+	if Mock.keyDown(row.button, "W") then fail(scenario, "after Escape the box still takes keys") end
+	if row.button._wheel == true then fail(scenario, "after Escape the box still takes the wheel") end
+end)
