@@ -58,7 +58,8 @@ own buffs, food, flasks, scrolls and items), **Services**, **Achievements** and
 
 - **Combat prompt**: interrupts, defensives, dispels, heals and Blessing of
   Freedom on a slowed friend, Blessing of Sacrifice and Divine Intervention on a friend low on
-  health, each lit only when needed; one click casts. Cards
+  health, each lit only when needed; one click casts. A healing or defensive action you turned on can
+  light at a health line of its own (*When an action is needed*), or follow *Health below*. Cards
   sit in a row (right, left, up or down; a card you drag keeps its own place, the rest stay in the row) or on one spot (one action only: Blizzard blocks a card on top in a fight, so two or more sit in a row from it); *Cards per line* makes a grid, and a row too long for the screen wraps.
   *Neon* is a look of its own in the combat prompt's gallery (Combat, Look and alerts, on the *Alarm* shelf): each card a square, the spell's icon in a glowing red neon frame that pulses while it is lit, with *Show the name beside the icon* to add the words while Neon is the look. *Halo*, beside it on the *Alarm* shelf, is the quiet one: a thin gold frame that breathes softly while a card is lit (a calm breath at the usual alert, a quicker one at a strong alert, steady with the alert off), scaled to any card size, with the same words switch.
   The Combat page is a few short tabs (the prompt and *Move*, the actions to offer, Look and alerts, *In a fight*, *Fight buttons*), with no all-in-one page.

@@ -39,7 +39,10 @@ local function run(scenario, flavour, body)
 		rawset(_G, "UnitExists", function() return true end)
 		rawset(_G, "UnitCanAssist", function() return true end)
 		rawset(_G, "UnitIsDeadOrGhost", function() return false end)
-		rawset(_G, "UnitHealth", function(unit) return unit == "target" and ctx.low and 10 or 100 end)
+		rawset(_G, "UnitHealth", function(unit)
+			if unit ~= "target" then return 100 end
+			return ctx.hp or (ctx.low and 10 or 100)
+		end)
 		rawset(_G, "UnitHealthMax", function() return 100 end)
 		rawset(_G, "UnitIsUnit", function(a, b) return ctx.self and a == "target" and b == "player" end)
 		rawset(_G, "UnitInParty", function() return ctx.group end)
@@ -186,5 +189,68 @@ do
 			fail(scenario, "Sacrifice is not chosen before Intervention: " .. tostring(ns.Moments.selected and ns.Moments.selected.row.key))
 		end
 		ctx.release()
+	end)
+end
+
+-- Each action a health line of its own (a CurseForge request: Protection at
+-- 25, Lay on Hands at 20, Intervention at 10), set under When an action is
+-- needed (moments.healthBy; MomentsSense.lua, LowAt). Unset, Health below.
+do
+	local scenario = "paladin-sacrifice: an action's own health line decides when it lights"
+	run(scenario, "camelot", function(ns, ctx)
+		local m = ns.db.profile.moments
+		m[SAC], m[INT], m.health = true, true, 20
+		ns.Moments:Refresh()
+		ctx.hp, m.healthBy[INT] = 15, 10
+		ctx.pull()
+		local sac, int = ctx.slot(SAC), ctx.slot(INT)
+		if not (sac and int) then fail(scenario, "no slots") return end
+		if sac.state ~= "lit" then fail(scenario, "at 15% Sacrifice, on Health below's 20, is " .. tostring(sac.state)) end
+		if int.state ~= "dark" then fail(scenario, "at 15% Intervention, on its own line of 10, is " .. tostring(int.state)) end
+		ctx.release()
+		ctx.hp, m.healthBy[SAC] = 30, 40
+		ctx.pull()
+		if sac.state ~= "lit" then fail(scenario, "at 30% Sacrifice, on its own line of 40, is " .. tostring(sac.state)) end
+		if int.state ~= "dark" then fail(scenario, "at 30% Intervention is " .. tostring(int.state)) end
+		ctx.release()
+		ctx.hp, m.healthBy[SAC], m.healthBy[INT] = 15, nil, nil
+		ctx.pull()
+		if int.state ~= "lit" then fail(scenario, "back on Health below, Intervention at 15% is " .. tostring(int.state)) end
+		ctx.release()
+	end)
+end
+
+do
+	local scenario = "paladin-sacrifice: an action that is on offers a health line of its own on the Combat page"
+	run(scenario, "camelot", function(ns, ctx)
+		local path = "appearance.momentSacrificeHealth"
+		local option = H.findOption(ns.optionsTable, "momentSacrificeHealth")
+		if not option then fail(scenario, "Sacrifice has no health line of its own") return end
+		if not option.hidden() then fail(scenario, "the choice shows while Sacrifice is off") end
+		ns.db.profile.moments[SAC] = true
+		if option.hidden() then fail(scenario, "the choice is hidden while Sacrifice is on") end
+		if option.get() ~= "shared" then fail(scenario, "a new profile's choice is " .. tostring(option.get())) end
+		local values = type(option.values) == "function" and option.values() or option.values or {}
+		if not tostring(values.shared):find("20%", 1, true) then fail(scenario, "the first choice reads " .. tostring(values.shared)) end
+		option.set(nil, "25")
+		if ns.db.profile.moments.healthBy[SAC] ~= 25 then
+			fail(scenario, "25% was kept as " .. tostring(ns.db.profile.moments.healthBy[SAC]))
+		end
+		if option.get() ~= "25" then fail(scenario, "after 25% the choice reads " .. tostring(option.get())) end
+		option.set(nil, "shared")
+		if ns.db.profile.moments.healthBy[SAC] ~= nil then fail(scenario, "Same as Health below kept a line") end
+		if ns.WindowUI.PageOf(path) ~= "combat" then fail(scenario, "the choice is not on the Combat page") end
+		local placed = false
+		for _, section in ipairs(ns.WindowLayout.pages.combat.sections) do
+			if section.key == "combat.thresholds" then
+				for _, item in ipairs(section.items) do
+					if (type(item) == "table" and item[1] or item) == path then placed = true end
+				end
+			end
+		end
+		if not placed then fail(scenario, "the choice is not under When an action is needed") end
+		local reset, listed = ns.OptionsPage.RESET and ns.OptionsPage.RESET.combat or {}, false
+		for _, key in ipairs(reset) do if key == "moments.healthBy" then listed = true end end
+		if not listed then fail(scenario, "Reset this page on Combat keeps the lines of their own") end
 	end)
 end

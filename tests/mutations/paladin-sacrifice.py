@@ -75,3 +75,30 @@ mutate("Modules/Combat/Moments.lua",
        "",
        "paladin-sacrifice: a row's own order is ignored",
        expect=RANK, script=S)
+
+OWN = P + "an action's own health line decides when it lights"
+OWN_PAGE = P + "an action that is on offers a health line of its own on the Combat page"
+
+mutate("Modules/Combat/MomentsSense.lua",
+       "\t\tif own and own > 0 and own < 100 then threshold = own end\n",
+       "",
+       "paladin-sacrifice: an action's own health line is never read",
+       expect=OWN, script=S)
+
+mutate("Modules/Combat/Options.lua",
+       "\t\t\t\t\thidden = function() return not OwnHealth.Shown(row) end,\n",
+       "\t\t\t\t\thidden = function() return false end,\n",
+       "paladin-sacrifice: the health line of its own shows for an action that is off",
+       expect=OWN_PAGE, script=S)
+
+mutate("Modules/Combat/Options.lua",
+       "\t\t\tfor _, path in ipairs(OwnHealth.paths) do section.items[#section.items + 1] = { path, indent = true } end\n",
+       "",
+       "paladin-sacrifice: the health lines of their own are on no section",
+       expect=OWN_PAGE, script=S)
+
+mutate("Modules/Combat/Options.lua",
+       "\"moments.health\", \"moments.healthBy\", \"moments.mana\",",
+       "\"moments.health\", \"moments.mana\",",
+       "paladin-sacrifice: Reset this page on Combat keeps the lines of their own",
+       expect=OWN_PAGE, script=S)

@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### In a fight
+- Each healing or defensive action you turned on can light at a health line of its own (Combat, When an
+  action is needed): Blessing of Protection at 25%, Lay on Hands at 20%, Divine Intervention at 10%.
+  Left at *Same as Health below*, an action follows the one line as before.
+
 ### WoW Forever
 - *Leave a campsite's Boosted Stamina, Intellect or Spirit alone* (Who to buff, Other people's buffs) is
   now on: a campsite's buff stays on whoever sat down for it. Turn it off to cast a stronger buff over it.

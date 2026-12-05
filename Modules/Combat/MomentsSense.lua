@@ -528,6 +528,13 @@ local function LowAt(slot, unit, which)
 	local db = Profile()
 	local moments = db and db.moments
 	local threshold = moments and moments[which] or 20
+	-- An action's own health line, where the Combat page set one for it
+	-- (moments.healthBy, by the row's key); absent, the line above.
+	if which == "health" then
+		local own = moments and type(moments.healthBy) == "table" and slot and slot.row
+			and tonumber(moments.healthBy[slot.row.key])
+		if own and own > 0 and own < 100 then threshold = own end
+	end
 	local power = 0
 	if which == "power" and type(UnitPowerType) == "function" then
 		local raw = plain(UnitPowerType(unit))

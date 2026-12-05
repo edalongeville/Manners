@@ -165,6 +165,25 @@ local function ActionDescription(row)
 	return L["Detected when: the client's combat read reports the need for this action. Secret values are never guessed."]
 end
 
+-- An action's own health line (moments.healthBy, read by MomentsSense.lua's
+-- LowAt): the choices, the shared line first, and whether a row reads health.
+local OwnHealth = { sorting = { "shared" }, paths = {} }
+for n = 5, 90, 5 do OwnHealth.sorting[#OwnHealth.sorting + 1] = tostring(n) end
+function OwnHealth.Values()
+	local values = { shared = L["Same as Health below (%d%%)"]:format(tonumber(ns.db.profile.moments.health) or 20) }
+	for n = 5, 90, 5 do values[tostring(n)] = ("%d%%"):format(n) end
+	return values
+end
+function OwnHealth.Reads(row)
+	for _, need in ipairs(row.needs or {}) do
+		if need == "lowhealth" or need == "friendlowhealth" or need == "partylowhealth" then return true end
+	end
+	return false
+end
+function OwnHealth.Shown(row)
+	return api:ModuleActive("combat") == true and ns.Moments.Has(row.key) and ns.db.profile.moments[row.key] == true
+end
+
 api:RegisterOptionsExtension("appearance", function(_, args)
 	args.reactiveWards = {
 		type = "toggle",
@@ -313,6 +332,18 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		set = function(_, value)
 			ns.db.profile.moments.health = value
 			ns.Guard("combat action threshold", ns.Moments.Refresh, ns.Moments)
+		end,
+	}
+	-- Under it, a line of its own for each health action that is on (a
+	-- CurseForge request: Protection at 25, Lay on Hands at 20, Intervention at 10).
+	args.combatActionHealthEach = {
+		type = "description", order = 32.5011, width = "full", fontSize = "medium",
+		name = L["An action you turned on can light at a health line of its own:"],
+		hidden = function()
+			for _, row in ipairs(ns.MOMENTS and ns.MOMENTS[ns.caps.class] or {}) do
+				if OwnHealth.Reads(row) and OwnHealth.Shown(row) then return false end
+			end
+			return true
 		end,
 	}
 	args.combatActionResource = {
@@ -496,6 +527,7 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 		end,
 	}
 
+	wipe(OwnHealth.paths)
 	local rows = ns.MOMENTS and ns.MOMENTS[ns.caps.class] or {}
 	local grouped = {}
 	for _, row in ipairs(rows) do
@@ -530,17 +562,47 @@ api:RegisterOptionsExtension("appearance", function(_, args)
 					ns.Guard("combat action", ns.Moments.Refresh, ns.Moments)
 				end,
 			}
+			if OwnHealth.Reads(row) then
+				OwnHealth.paths[#OwnHealth.paths + 1] = path .. "Health"
+				args[toggle .. "Health"] = {
+					type = "select",
+					name = function() return ns.Moments.NameOf(row.key) or row.key end,
+					desc = L["Below this share of health the action lights: yours, or your friendly target's for an action cast on somebody. Same as Health below follows that line."],
+					values = OwnHealth.Values, sorting = OwnHealth.sorting,
+					order = 32.5012 + (row.slot or 0) * .00001,
+					width = "full",
+					hidden = function() return not OwnHealth.Shown(row) end,
+					get = function()
+						local own = type(ns.db.profile.moments.healthBy) == "table"
+							and tonumber(ns.db.profile.moments.healthBy[row.key])
+						return own and tostring(own) or "shared"
+					end,
+					set = function(_, value)
+						local m = ns.db.profile.moments
+						if type(m.healthBy) ~= "table" then m.healthBy = {} end
+						m.healthBy[row.key] = tonumber(value)
+						ns.Guard("combat action threshold", ns.Moments.Refresh, ns.Moments)
+					end,
+				}
+			end
 		end
 	end
 
 	-- Each group's switches into its section of the Combat page, in place: every
 	-- section emptied first, so a group this class lacks keeps nothing of another's.
+	-- The health lines of their own go under the shared line.
 	local page = ns.WindowLayout and ns.WindowLayout.pages and ns.WindowLayout.pages.combat
 	for _, section in ipairs(page and page.sections or {}) do
 		if section.home then
 			wipe(section.items)
 			local group = grouped[section.key]
 			for i, path in ipairs(group and group.items or {}) do section.items[i] = { path, columns = 2 } end
+		elseif section.key == "combat.thresholds" then
+			wipe(section.items)
+			section.items[1] = "appearance.combatActionHealth"
+			section.items[2] = "appearance.combatActionHealthEach"
+			for _, path in ipairs(OwnHealth.paths) do section.items[#section.items + 1] = { path, indent = true } end
+			section.items[#section.items + 1] = "appearance.combatActionResource"
 		end
 	end
 	if Page.ForgetPageMap then Page.ForgetPageMap() end
@@ -608,7 +670,7 @@ do
 		{ "appearance.combatActionAlert", match = "combatPrompt" }, "appearance.combatActionSound", "appearance.combatActionClickThrough",
 	} }
 	sections[#sections + 1] = { key = "combat.thresholds", title = L["When an action is needed"], items = {
-		"appearance.combatActionHealth", "appearance.combatActionResource",
+		"appearance.combatActionHealth", "appearance.combatActionHealthEach", "appearance.combatActionResource",
 	} }
 	api:RegisterOptionsPage("combat", function()
 		return { type = "group", name = L["Combat"], args = {} }
@@ -670,7 +732,7 @@ do
 	local reset = Page.RESET
 	if type(reset) == "table" then
 		local list = {
-			"moments.health", "moments.mana", "moments.cardSize", "moments.look", "moments.neonText",
+			"moments.health", "moments.healthBy", "moments.mana", "moments.cardSize", "moments.look", "moments.neonText",
 			"moments.alert", "moments.alertSound", "moments.clickThrough", "moments.layout", "moments.grow", "moments.perLine",
 			"moments.moveGrid", "moments.moveSnap",
 			-- What came here from In a fight: hiding the prompt, the rota and

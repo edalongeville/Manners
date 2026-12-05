@@ -1111,6 +1111,9 @@ local defaults = {
 			-- between you and the world (the owner's report); press the spell yourself.
 			clickThrough = false,
 			layout = "row", grow = "right", perLine = 0,
+			-- An action's own health line, by its key (the Combat page, When an
+			-- action is needed); an action not in it lights at `health`.
+			healthBy = {},
 			-- Move the cards: the grid drawn and the snap, only while the cards are moved.
 			moveGrid = true, moveSnap = true },
 	},
