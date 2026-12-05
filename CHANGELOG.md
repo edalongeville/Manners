@@ -7,6 +7,11 @@
   action is needed): Blessing of Protection at 25%, Lay on Hands at 20%, Divine Intervention at 10%.
   Left at *Same as Health below*, an action follows the one line as before.
 
+### What I say
+- *In character* has about 215 new lines, where the same line came round most: each WoW Forever
+  blessing and buff, every class that gives one, thanks for each spell given to you, a hunter's words
+  to the pet, and kin.
+
 ### WoW Forever
 - *Leave a campsite's Boosted Stamina, Intellect or Spirit alone* (Who to buff, Other people's buffs) is
   now on: a campsite's buff stays on whoever sat down for it. Turn it off to cast a stronger buff over it.
