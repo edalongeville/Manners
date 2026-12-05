@@ -71,7 +71,7 @@ own buffs, food, flasks, scrolls and items), **Services**, **Achievements** and
   on the buff prompt. A look or a setting shown on the preview only shows:
   nothing in it is dragged, and it goes when the options window is shut or its
   page is left.
-- **Spells and items of my own**: add any buff spell, or an item or trinket
+- **Spells and items of my own**: add any buff spell, or an item, a toy or a worn trinket
   whose use gives a buff, and Manners reminds you of it.
 - **Achievements** that say what to do, with a goal count.
 - **Companion moments**, longer right-click skips (15 to 60 minutes), a bigger

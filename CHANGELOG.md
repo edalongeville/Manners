@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Toys and trinkets
+- **Toys and worn trinkets** (Who to buff, Add a spell of my own): a toy counts while it is in your toy box, and a trinket while you wear it, used from its slot (issue 107).
+
 ## 1.15.15
 
 *4 December 2026*

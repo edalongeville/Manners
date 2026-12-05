@@ -40,8 +40,8 @@ mutate("Prompt/Macro.lua",
 # runs the macro armed while she was still the target. (A repaint in between
 # re-arms her without the spoken line, which changes the key anyway.)
 mutate("Prompt/Macro.lua",
-       "\t\ttostring(StillTargeted(entry)), tostring(speak) }, \"\\1\")\n",
-       "\t\t\"\", tostring(speak) }, \"\\1\")\n",
+       "\t\ttostring(StillTargeted(entry)), tostring(speak),\n",
+       "\t\t\"\", tostring(speak),\n",
        "macro key blind to a change of target",
        expect="prompt5: a press after your target changed hands it back (fused, pressed before a repaint)",
        script="runscenarios.py")

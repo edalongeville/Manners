@@ -81,7 +81,7 @@ mutate("Core.lua",
        expect="after the bags changed, a Rat Familiar scroll was not offered", script=S)
 
 mutate("Core.lua",
-       "function addon:PLAYER_EQUIPMENT_CHANGED() ns.ForgetHands() end\n",
+       "function addon:PLAYER_EQUIPMENT_CHANGED() ns.ForgetHands() ns.ForgetScrolls() end\n",
        "function addon:PLAYER_EQUIPMENT_CHANGED() end\n",
        "scrolls: a weapon change not noticed",
        expect="with a staff put in hand, you were offered", script=S)

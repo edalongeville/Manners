@@ -1703,7 +1703,8 @@ do
 	-- with at most one /use 16 or 17 after it, or (after a /target of your own
 	-- name, or another of your account's characters': a scroll used on you,
 	-- Prompt/Macro.lua allyscroll, in the account-wide macro) one /use
-	-- item:<id> alone; then, after a /target, at most one hand-back.
+	-- item:<id> alone, or one /use 13 or 14 alone (a worn trinket of your own);
+	-- then, after a /target, at most one hand-back.
 	-- None at all is the bar line alone. Nothing Manners writes has a
 	-- conditional in it but the cast's "[help] " and the fight's hand-back,
 	-- "/targetlasttarget [help]".
@@ -1734,6 +1735,8 @@ do
 			command, arg = Command(rest[i])
 			if command == "use" and (arg == "16" or arg == "17") then i = i + 1 end
 		elseif command == "use" and arg:match("^item:%d+$") and OneOfMine(select(2, Command(rest[2]))) then
+			i = i + 1
+		elseif command == "use" and not targeted and (arg == "13" or arg == "14") then
 			i = i + 1
 		else
 			return false

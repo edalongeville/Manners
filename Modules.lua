@@ -211,7 +211,7 @@ local MYBUFF_KEYS = {
 	SkipOwn = true, AddSettingsLine = true, Looks = true, PaintedData = true,
 	PETS = true, OptionsPage = true, WindowLayout = true,
 	ConsumableAuras = true, FindOwnFamily = true, ForgetElixirClash = true,
-	ForgetScrolls = true, GetOwnFamilies = true, HandName = true,
+	ForgetScrolls = true, GetOwnFamilies = true, HandName = true, OwnItemHow = true,
 	HasScrollFamilies = true, HasShout = true, KnownOwnFamilies = true,
 	OwnAutoPick = true, OwnLeaveable = true, ScrollsOff = true,
 	SelfBuffs = true, Setup = true,

@@ -195,7 +195,8 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   own (the bar line first, then a shape Manners writes: at most one `/target
   <name>`, one `/cast <spell>` (or `/cast [help] <spell>`) with at most one spoken line after it, in a
   channel of `ns.CHANNEL_COMMANDS` and with no `[`, or `/use item:<id>` with at
-  most one `/use 16|17` (after a `/target` of your own name for a scroll), and
+  most one `/use 16|17` (after a `/target` of your own name for a scroll), or one `/use 13|14` alone (a
+  worn trinket of your own), and
   after a `/target` at most one hand-back, bare or the fight's `[help]`, in
   that order; `#` lines kept on
   top; Clicks.lua `Shaped`).

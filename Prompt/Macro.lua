@@ -161,6 +161,10 @@ STRATEGIES.scroll = function(entry)
 	-- down at your feet in the one press; Forever resolves no unit conditional.
 	local at = family and family.rest and ns.caps.conditionalTargeting and "[@player] " or ""
 	local lines = { "/use " .. at .. "item:" .. tostring(entry.buff.item) }
+	-- A trinket of your own is used from the slot it is worn in (a bag one would
+	-- be equipped instead), and a toy by its item id as a bag item is.
+	local worn = entry.buff.custom and ns.OwnItemHow and ns.OwnItemHow(entry.buff.item)
+	if worn == 13 or worn == 14 then lines = { "/use " .. worn } end
 	local slot = family and family.slot or 16
 	if entry.buff.enchant then lines[2] = "/use " .. slot end
 	return lines, false,
@@ -581,7 +585,9 @@ local function Arm(R, S, entry, silent)
 		ns.CastName(entry),
 		tostring(entry.groupCast and entry.groupCast.spell),
 		tostring(entry.reason), tostring(ns.tryMacro), tostring(Prompt.armedForFight), tostring(NoTarget()),
-		tostring(StillTargeted(entry)), tostring(speak) }, "\1")
+		tostring(StillTargeted(entry)), tostring(speak),
+		-- The slot a worn trinket of your own is used from (STRATEGIES.scroll).
+		tostring(entry.buff.custom and ns.OwnItemHow and ns.OwnItemHow(entry.buff.item)) }, "\1")
 	if key == S.appliedKey then return end
 
 	-- /manners try: arbitrary macro text, expanded against the candidate, so

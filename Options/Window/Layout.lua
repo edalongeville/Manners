@@ -1203,7 +1203,7 @@ ns.WindowLayout = {
 		["appearance.cureFightCtrl"] = L["cure control ctrl press modifier fight"],
 		["appearance.fightButtons"] = L["fight button hide show dim invisible will forsaken mend pet"],
 		["who.curesFight"] = L["cure dispel decurse cleanse fight combat button key"],
-		["who.ownSpellAdd"] = L["custom spell add new buff own"],
+		["who.ownSpellAdd"] = L["custom spell add new buff own toy trinket"],
 		-- The consumables button: asked for as the food and flask key.
 		["who.ownApart"] = L["consumables button food flask scroll key"],
 		["who.ownApartName"] = L["consumables button name text label caption hide icon"],

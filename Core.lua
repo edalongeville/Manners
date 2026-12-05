@@ -3033,13 +3033,41 @@ do
 	-- PLAYER_EQUIPMENT_CHANGED. nil is "read it when next asked". No bag walk:
 	-- GetItemCount on the items' own ids alone, once each however many families
 	-- list it (a poison is in the main hand's and the off hand's).
-	local scrollCounts, hands, heldFirst, anyHeld
+	local scrollCounts, hands, heldFirst, anyHeld, heldHow
+	local TRINKET_SLOTS = { 13, 14 }
 	function ns.ForgetScrolls() scrollCounts = nil end
 	function ns.ForgetHands() hands = nil end
 
+	-- A spell of the player's own that is an item (OwnSpells.lua): how many
+	-- count, and how it is held. A trinket counts only while worn in slot 13 or
+	-- 14 (from the bags, using it would equip it): the slot is the "how". A toy
+	-- counts while the toy box has it ("toy"); a toy not learned yet is "notoy"
+	-- (using it from the bags learns it). Anything else is a bag item: its
+	-- GetItemCount, with no "how".
+	local function CustomHeld(item, bagCount)
+		local instant = C_Item and C_Item.GetItemInfoInstant
+		if type(instant) == "function" then
+			local _, _, _, equipLoc = instant(item)
+			if plain(equipLoc) == "INVTYPE_TRINKET" then
+				for _, slot in ipairs(TRINKET_SLOTS) do
+					if plain(GetInventoryItemID("player", slot)) == item then return 1, slot end
+				end
+				return 0, "unworn"
+			end
+		end
+		if type(_G.PlayerHasToy) == "function" and plain(_G.PlayerHasToy(item)) == true then
+			return 1, "toy"
+		end
+		local toyInfo = C_ToyBox and C_ToyBox.GetToyInfo
+		if type(toyInfo) == "function" and plain(toyInfo(item)) == item then
+			return 0, "notoy"
+		end
+		return bagCount, nil
+	end
+
 	local function ScrollCount(spell)
 		if not scrollCounts then
-			scrollCounts, heldFirst, anyHeld = {}, {}, false
+			scrollCounts, heldFirst, anyHeld, heldHow = {}, {}, false, {}
 			local count = C_Item and C_Item.GetItemCount
 			if type(count) == "function" then
 				for _, family in ipairs(ns.GetOwnFamilies(playerClass) or {}) do
@@ -3047,6 +3075,10 @@ do
 					for _, scroll in ipairs(listed and family.spells or {}) do
 						local n = scrollCounts[scroll.item] or plain(count(scroll.item))
 						scrollCounts[scroll.item] = type(n) == "number" and n or 0
+						if scroll.custom then
+							local n2, how = CustomHeld(scroll.item, scrollCounts[scroll.item])
+							scrollCounts[scroll.item], heldHow[scroll.item] = n2, how
+						end
 						if scrollCounts[scroll.item] > 0 then
 							heldFirst[family] = heldFirst[family] or scroll
 							anyHeld = true
@@ -3091,6 +3123,9 @@ do
 	-- a rogue with a poison and nothing learned have a prompt (CanCastAnything).
 	-- Asks for a count to have the bags read where they have not been.
 	local NO_ITEM = { item = 0 }
+	-- How a custom item is held, as last read (CustomHeld): a slot number for a
+	-- worn trinket, "toy", "notoy", "unworn", or nil for a bag item.
+	function ns.OwnItemHow(item) ScrollCount(NO_ITEM) return heldHow and heldHow[item] end
 	function ns.OwnItemsHeld()
 		ScrollCount(NO_ITEM)
 		return anyHeld == true
@@ -3210,11 +3245,16 @@ do
 	-- here and now, or it is cooling down). No weapon before the level: it holds
 	-- back every imbue, and the line about the family said a scroll did not fit
 	-- a weapon that was not there.
-	local function ItemReady(item)
-		local usable = C_Item and C_Item.IsUsableItem
-		if type(usable) ~= "function" then usable = _G.IsUsableItem end
-		if type(usable) == "function" and plain(usable(item)) ~= true then
-			return false
+	local function ItemReady(item, how)
+		local toyUsable = C_ToyBox and C_ToyBox.IsToyUsable
+		if how == "toy" and type(toyUsable) == "function" then
+			if plain(toyUsable(item)) ~= true then return false end
+		else
+			local usable = C_Item and C_Item.IsUsableItem
+			if type(usable) ~= "function" then usable = _G.IsUsableItem end
+			if type(usable) == "function" and plain(usable(item)) ~= true then
+				return false
+			end
 		end
 		local cooldown = C_Container and C_Container.GetItemCooldown
 		if type(cooldown) ~= "function" then cooldown = _G.GetItemCooldown end
@@ -3246,7 +3286,7 @@ do
 		end
 		if spell.weapon and hand ~= spell.weapon then return false, "weapon" end
 		if spell.fits and not Fits(spell.fits, hand) then return false, "weapon" end
-		if not ItemReady(spell.item) then return false, "unusable" end
+		if not ItemReady(spell.item, heldHow and heldHow[spell.item]) then return false, "unusable" end
 		return true
 	end
 
@@ -6959,6 +6999,9 @@ function addon:OnEnable()
 		-- A mage's scrolls: the bags and the weapon in the main hand.
 		"BAG_UPDATE_DELAYED",
 		"PLAYER_EQUIPMENT_CHANGED",
+		-- A toy learned or the toy box changed: spells of my own that are toys (OwnSpells.lua).
+		"TOYS_UPDATED",
+		"NEW_TOY_ADDED",
 		-- A profession window opening and closing (Hide the prompt while I'm crafting).
 		"TRADE_SKILL_SHOW",
 		"TRADE_SKILL_CLOSE",
@@ -7304,7 +7347,9 @@ end
 -- same for the weapon in each hand. Nothing else is read here, and nothing for
 -- a class with none.
 function addon:BAG_UPDATE_DELAYED() ns.ForgetScrolls() end
-function addon:PLAYER_EQUIPMENT_CHANGED() ns.ForgetHands() end
+function addon:PLAYER_EQUIPMENT_CHANGED() ns.ForgetHands() ns.ForgetScrolls() end
+function addon:TOYS_UPDATED() ns.ForgetScrolls() end
+function addon:NEW_TOY_ADDED() ns.ForgetScrolls() end
 function addon:TRADE_SKILL_SHOW() ns.craftWindowOpen = true end
 function addon:TRADE_SKILL_CLOSE() ns.craftWindowOpen = false end
 

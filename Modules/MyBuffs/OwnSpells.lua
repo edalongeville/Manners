@@ -6,8 +6,9 @@
 -- probe, OwnVerdict, the queue, Myself, cities and inns, the fight hold and
 -- the press (Prompt/Macro.lua, STRATEGIES.self) treat it as any other own buff.
 -- A spell Manners covers itself is refused, and left to Manners if it comes to
--- cover it later. An item works the same way (#72): one in your bags or an
--- equipped trinket whose use casts a spell (an Elemental Attractor), kept as
+-- cover it later. An item works the same way (#72): one in your bags, a toy you
+-- own (counted from the toy box) or a trinket worn in slot 13 or 14 (pressed
+-- with /use 13 or /use 14) whose use casts a spell (an Elemental Attractor), kept as
 -- { item, id = the use's spell, name } and built as a family like a mage's
 -- familiar (Buffs.lua: `scroll`, counted in the bags, used with /use item:<id>,
 -- read by the aura of its use). The client cannot say before a cast whether a spell leaves
@@ -39,9 +40,11 @@ local lastVerdict
 local TEXT = {
 	ADDED = L["Added %s. Manners reminds you of it when it is not on you."],
 	EMPTY = L["Type a spell's name or its spell id."],
-	NOT_FOUND = L["Manners found no spell or item called %s. Type a spell as your spellbook shows it or an item as your bags show it, or its spell or item id."],
+	NOT_FOUND = L["Manners found no spell or item called %s. Type a spell as your spellbook shows it, an item as your bags show it, or its spell or item id. Shift-click a toy from your toy box into the box."],
 	ITEM_NO_USE = L["%s casts nothing when used, so there is no buff of it to remind you of."],
 	NOT_IN_BAGS = L["%s (not in your bags now)"],
+	NOT_IN_TOYBOX = L["%s (not in your toy box)"],
+	NOT_WORN = L["%s (not worn now)"],
 	NOT_KNOWN = L["%s is not in your spellbook: Manners adds only a spell this character knows."],
 	PASSIVE = L["%s is passive: it is always on, with nothing to cast."],
 	HARMFUL = L["%s is cast on an enemy, so it cannot go on you."],
@@ -314,7 +317,14 @@ function OS.Said() return said end
 function OS.Label(row)
 	local text = Shown(row.id, row.name, row.item)
 	if row.covered then return TEXT.COVERED_NOW:format(text) end
-	if not row.known then return (row.item and TEXT.NOT_IN_BAGS or TEXT.NOT_NOW):format(text) end
+	if not row.known then
+		local how = row.item and ns.OwnItemHow and ns.OwnItemHow(row.item)
+		local line = TEXT.NOT_NOW
+		if row.item then
+			line = how == "notoy" and TEXT.NOT_IN_TOYBOX or how == "unworn" and TEXT.NOT_WORN or TEXT.NOT_IN_BAGS
+		end
+		return line:format(text)
+	end
 	return text
 end
 

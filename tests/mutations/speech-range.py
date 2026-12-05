@@ -24,8 +24,8 @@ mutate("Prompt/Macro.lua",
 # The macro's key blind to whether the line is armed: a change of range
 # never rebuilds the macro.
 mutate("Prompt/Macro.lua",
-       "\t\ttostring(StillTargeted(entry)), tostring(speak) }, \"\\1\")\n",
-       "\t\ttostring(StillTargeted(entry)) }, \"\\1\")\n",
+       "\t\ttostring(StillTargeted(entry)), tostring(speak),\n",
+       "\t\ttostring(StillTargeted(entry)),\n",
        "macro key ignores the spoken line",
        expect="speech-range: the line follows what the scan knows of the range",
        script="runscenarios.py")
