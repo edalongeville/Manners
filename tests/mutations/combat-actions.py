@@ -58,8 +58,8 @@ mutate("Modules/Combat/Options.lua",
        expect="Reset this page on Combat does not put back the actions and look, or moves the prompt", script=S)
 
 mutate("Modules/Combat/MomentsSense.lua",
-       'local rawName, _, _, _, _, _, _, rawNotInt = UnitCastingInfo("target")',
-       "local rawName, rawNotInt = nil, nil",
+       'local rawName, _, _, _, _, _, _, rawNotInt, rawId = UnitCastingInfo("target")',
+       "local rawName, rawNotInt, rawId = nil, nil, nil",
        "combat actions: an interruptible target cast is ignored",
        expect=N + "a generated interrupt uses a plain target-cast signal without secure writes", script=S)
 

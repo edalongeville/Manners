@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+*4 December 2026*
+
+### Fixes
+- **Interrupt cards no longer light for a cast nothing can interrupt**, such as the Eastsea Bombardier's Throw Dynamite: Manners: Combat checks the game's own spell data for the cast.
+
 ## 1.15.16
 
 *4 December 2026*

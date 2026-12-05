@@ -385,18 +385,18 @@ function Sense.friendly()
 end
 
 -- A cast or a channel on the target. The first return that names one wins; its
--- hidden flag is kept in slot.castInfo for `interruptible`.
+-- hidden flag, spell id and name are kept in slot.castInfo for `interruptible`.
 function Sense.casting(slot)
 	if slot.castOn == false then return "no", "your target is not casting" end
-	local rawName, _, _, _, _, _, _, rawNotInt = UnitCastingInfo("target")
+	local rawName, _, _, _, _, _, _, rawNotInt, rawId = UnitCastingInfo("target")
 	if type(rawName) == "nil" then
-		rawName, _, _, _, _, _, rawNotInt = UnitChannelInfo("target")
+		rawName, _, _, _, _, _, rawNotInt, rawId = UnitChannelInfo("target")
 	end
 	if type(rawName) == "nil" then
 		slot.castInfo = nil
 		return "no", "your target is not casting"
 	end
-	slot.castInfo = { rawNotInt }
+	slot.castInfo = { rawNotInt, rawId, rawName }
 	return "yes"
 end
 
@@ -465,6 +465,22 @@ function Sense.InterruptJudged(try)
 	end
 end
 
+-- Whether the client's own spell data (UninterruptibleData.lua: no silence
+-- prevention, so no interrupt stops it) knows this cast: by its spell id where
+-- the client gives it plainly, else by its English name. A plain id the table
+-- lacks is an answer too: the name is not asked.
+local function DataUninterruptible(info)
+	local rawId, rawName = info[2], info[3]
+	if type(rawId) == "number" and not Secret(rawId) then
+		return (ns.UNINTERRUPTIBLE or {})[plain(rawId)] == true, "id"
+	end
+	local byName = ns.UNINTERRUPTIBLE_NAMES
+	if byName and type(rawName) == "string" and not Secret(rawName) then
+		return byName[plain(rawName)] == true, "name"
+	end
+	return false, nil
+end
+
 function Sense.interruptible(slot)
 	local key = Sense.TargetKey()
 	if key and (Sense.immune[key] or 0) >= Sense.IMMUNE_AFTER then
@@ -475,6 +491,11 @@ function Sense.interruptible(slot)
 	local info = slot.castInfo
 	local rawNotInt
 	if info then rawNotInt = info[1] end
+	if info and (Secret(rawNotInt) or type(rawNotInt) == "nil") then
+		local no, route = DataUninterruptible(info)
+		Sense.interruptRoute = route or "hidden"
+		if no then return "no", "it cannot be interrupted" end
+	end
 	if Secret(rawNotInt) then
 		if slot.row.category == "interrupt" or slot.row.key == "counterspell" then
 			return "yes"

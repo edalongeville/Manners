@@ -1727,6 +1727,26 @@ python tools/make_impairing.py --check    # exit 1 when the shipped file is not 
 
 `tests/scenarios/combat-freedom.lua` holds the list and the check.
 
+## make_uninterruptible.py
+
+Writes `Modules/Combat/UninterruptibleData.lua`, the casts no interrupt stops,
+for Forever only (the Classic clients give the cast's notInterruptible flag
+plainly; retail would need 77,324 ids): every spell with a cast bar or channel
+whose SpellCategories.PreventionType has no silence bit, less passives, spells
+that always take an interrupt (SpellMisc Attributes_7 0x8) and crafting or
+enchanting spells; plus the English names every cast-bar spell of which is of
+that kind. Read from the newest cached camelot SpellMisc, SpellCastTimes,
+SpellCategories, SpellEffect and SpellName tables (`audit_ids.py --fetch-only`
+also caches SpellInterrupts). The interrupt card reads a cast against it when
+its flag is hidden.
+
+```
+python tools/make_uninterruptible.py            # write UninterruptibleData.lua
+python tools/make_uninterruptible.py --check    # exit 1 when the shipped file is not what the tables give
+```
+
+`tests/scenarios/interrupt-data.lua` holds the check.
+
 ## make_foods.py
 
 Writes `Foods.lua`, the food that gives *Well Fed*, per client: every item

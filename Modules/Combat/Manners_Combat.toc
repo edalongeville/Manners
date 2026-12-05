@@ -17,6 +17,7 @@ FightKey.lua
 Wards.lua
 MomentsData.lua
 ImpairData.lua
+UninterruptibleData.lua
 ActionsData.lua
 OwnBuffs.lua
 MomentsSense.lua

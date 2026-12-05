@@ -138,7 +138,9 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   only the selected slot's visual z-order and the unprotected art change. A
   target-cast event is the safe positive for an interrupt, so a secret
   interruptible flag never inserts a reveal click; an explicit uninterruptible
-  cast is still dark. Other withheld reads are never treated as a need without
+  cast is still dark, and on Forever so is one the client's spell data
+  (`UninterruptibleData.lua`) says no interrupt stops, read by its plain spell id
+  or English name; never a reveal click. Other withheld reads are never treated as a need without
   a safe positive signal. The own-buff cards (`Modules/Combat/OwnBuffs.lua`,
   `category = "self_buff"`, off, *My own buffs* on the Combat page) light when
   `Sense.owngone` finds your buff gone: a plain read by id where the client never

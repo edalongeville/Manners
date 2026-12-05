@@ -103,8 +103,9 @@ TABLES = ("SpellName", "Spell", "SpellMisc", "SpellEffect", "SpellLevels", "Skil
 # The Classic clients link an item to its use spell in ItemEffect itself (ParentItemID); Forever and
 # retail do it through ItemXItemEffect.
 # SummonProperties: which summons are companion pets (tools/make_pets.py).
+# SpellCategories, SpellInterrupts: which casts no interrupt stops (tools/make_uninterruptible.py).
 EXTRA = {"camelot": ("ItemEffect", "ItemXItemEffect", "SpellItemEnchantment", "SpellCastTimes", "TraitDefinition",
-                     "SummonProperties"),
+                     "SummonProperties", "SpellCategories", "SpellInterrupts"),
          "vanilla": ("ItemEffect", "SpellItemEnchantment", "SpellCastTimes", "SummonProperties"),
          "tbc": ("ItemEffect", "SpellItemEnchantment", "SpellCastTimes", "SummonProperties"),
          "mists": ("ItemEffect", "SpellItemEnchantment", "SpellCastTimes"),

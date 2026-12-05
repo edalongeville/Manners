@@ -2732,6 +2732,10 @@ function ns.MomentLines()
 	-- The wards' route to the school of a cast (Sense.CastSchool).
 	local route, routeWhy = Sense.SchoolRoute()
 	out[#out + 1] = ("moments: cast school: %s (%s)"):format(route, routeWhy)
+	local known = 0
+	for _ in pairs(ns.UNINTERRUPTIBLE or {}) do known = known + 1 end
+	out[#out + 1] = ("moments: uninterruptible casts known: %d by spell id, %s by name; last cast read by %s")
+		:format(known, ns.UNINTERRUPTIBLE_NAMES and "yes" or "no", tostring(Sense.interruptRoute or "none yet"))
 	for _, row in ipairs(rows) do
 		local entry = mine and mine.byKey[row.key]
 		local slot = slots[row.slot]

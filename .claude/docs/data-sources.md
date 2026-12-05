@@ -24,6 +24,7 @@ for word; `CLAUDE.md` is the index, read first.
   Forever's paladin has Wisdom, Might and Kings only (`GONE` in `Buffs.lua`);
   Classic Era and Burning Crusade keep both. The audits
   read the build per client from this line.
+- **Uninterruptible casts** (`Modules/Combat/UninterruptibleData.lua`): Forever 1.60.1.71139 SpellCategories.PreventionType, SpellInterrupts, SpellMisc (CastingTimeIndex, Attributes_0/1/7), SpellCastTimes, SpellEffect and SpellName, from wago.tools' CSV export (`tools/make_uninterruptible.py`).
 - **Wowhead** per client (Classic, TBC Classic, MoP Classic, retail, and a
   Forever database) for tooltips, levels and "Requires" lines.
 - **Blizzard's own UI code**: `Gethe/wow-ui-source`, one branch per client

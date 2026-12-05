@@ -18,6 +18,7 @@ stands now. Keep it short: what ships goes to the history file or away.
   that does nothing for me* (`prompt.thankOdd`), the **Halo** combat look (`Card.SQUARE.halo`,
   Textures/Cards/Card_halo.tga from art/looks/halo-card, tools/make_halo_card.py), and from master
   *Food and elixirs after my other buffs* (issue 101) and Battle Shout's own switch. Every new switch is off.
+- **Interrupt cards and uninterruptible casts** (owner item 1204, branch `fix-uninterruptible`): Forever's cards read the cast's spell id, else its English name, against `UninterruptibleData.lua`. Whether Forever gives the target cast's spellID plainly shows in the new `/manners debug` line ("last cast read by"); player reports will settle it.
 - **Waiting on players:** 103 (companion emote: which name shows above a renamed pet; the two-line
   targeting was withdrawn because it could hand back the wrong target), 105, 100, 94, 82.
 - **Waiting on the owner:** issue 99's Skyborne and four campsite buffs need game data.
