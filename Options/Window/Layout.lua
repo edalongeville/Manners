@@ -91,18 +91,44 @@ local MENU = "Interface\\AddOns\\Manners\\Textures\\Menu\\"
 local ICONS = {
 	general = MENU .. "Start",
 	who = MENU .. "Who",
+	people = MENU .. "Skip",
 	self = MENU .. "Self",
 	pet = MENU .. "Pet",
-	skip = MENU .. "Skip",
 	when = MENU .. "When",
 	click = MENU .. "Say",
-	fight = MENU .. "Fight",
+	combat = MENU .. "Fight",
+	services = "Interface\\Icons\\INV_Drink_18",
+	achievements = "Interface\\Icons\\Achievement_Level_10",
 	quiet = MENU .. "Quiet",
 	appearance = MENU .. "Look",
-	modules = "Interface\\Icons\\INV_Misc_Gear_01",
 	profiles = MENU .. "Profiles",
 	diagnostics = MENU .. "Diagnostics",
 }
+
+-- An optional module's page leads with the module's own controls (Start.lua,
+-- modulesCombat and its kin): its state, its switch, what it does, and while a
+-- change waits for Reload UI, Cancel change and Reload now. The page for a
+-- module that is not loaded is only this; a loaded module's own layout
+-- (Modules.lua, RegisterOptionsPage) takes its place and gets the same lead.
+local MODULE_OF = { self = "MyBuffs", combat = "Combat", services = "Services", pet = "Pets", achievements = "Achievements" }
+-- Modules.lua's id for each, and the switch the sidebar row carries.
+local MODULE_ID = { self = "mybuffs", combat = "combat", services = "services", pet = "pets", achievements = "achievements" }
+local MODULES = {}
+for page, name in pairs(MODULE_OF) do
+	MODULES[page] = { id = MODULE_ID[page], switch = "general.modules" .. name }
+end
+local function ModuleLead(page)
+	local name = MODULE_OF[page]
+	if not name then return nil end
+	local base = "general.modules" .. name
+	return { key = page .. ".switch", items = {
+		base,
+		base .. "State",
+		base .. "Help",
+		{ base .. "Cancel", buttons = true },
+		{ base .. "Reload", buttons = true },
+	} }
+end
 
 -- The per-spell switches under Buff to offer (Who.lua's AddBuffToggles): one
 -- per buff, only for a class with two or more or a lone one flagged switchable (a
@@ -241,7 +267,7 @@ ns.WindowLayout = {
 	strip = {
 		lock = "general.lockNow",
 		-- Line 2 in a fight: the open page's note.
-		combat = { click = "click.combatNotice", quiet = "click.quietCombatNotice", fight = "appearance.fightCombatNotice", appearance = "appearance.combatNotice", when = "advanced.advCombatNotice" },
+		combat = { click = "click.combatNotice", quiet = "click.quietCombatNotice", combat = "appearance.fightCombatNotice", appearance = "appearance.combatNotice", when = "advanced.advCombatNotice" },
 	},
 	foldCaption = "advanced.advIntro",
 	-- The simple view's own controls: the switch under the search box, and
@@ -254,34 +280,60 @@ ns.WindowLayout = {
 	footer = { reset = "advanced.resetAdvanced", build = "diagnostics.buildNote", about = "diagnostics.aboutNote" },
 
 	-- The sidebar, top to bottom; a hairline between groups. Page ids are the
-	-- old tab keys (bug reports and ns.OptionsTab() name them), plus skip and
-	-- fight, which are pages of the window and not tabs of the old dialog.
+	-- old tab keys (bug reports and ns.OptionsTab() name them), plus people, which
+	-- is a page of the window and not a tab of the old dialog.
 	groups = {
 		{ "general" },
-		{ "who", "skip", "when" },
-		{ "click", "quiet" },
-		{ "fight", "appearance" },
-		{ "modules" },
+		{ "who", "people", "when", "quiet" },
+		{ "click", "appearance" },
+		{ "self", "combat", "services", "pet", "achievements" },
 		{ "profiles", "diagnostics" },
 	},
 	groupLabels = {
 		[2] = L["Buffing"],
-		[3] = L["Speech"],
-		[4] = L["Prompt"],
-		[5] = L["Optional modules"],
-		[6] = L["Support"],
+		[3] = L["The prompt"],
+		[4] = L["Optional modules"],
+	},
+	-- The pages of the sidebar that sit below the list, whatever its length.
+	fixedGroup = 5,
+	-- A page that is gone, and the page that has its controls now: what asks
+	-- for it by its old id (a bug report, a link, ns.OpenOptions) lands there.
+	pageAliases = { skip = "people", modules = "general", fight = "combat" },
+	-- The words people knew a page by, kept as search words (WindowSearch.lua):
+	-- the page's id, then its old names.
+	pageNames = {
+		general = { L["Start here"], L["Choose modules"] },
+		who = { L["Who to buff"] },
+		people = { L["Who to buff"], L["Who to skip"] },
+		when = { L["When to offer"] },
+		quiet = { L["Quiet times"] },
+		click = { L["What I say"] },
+		appearance = { L["Look"] },
+		combat = { L["Combat"] },
+		pet = { L["My pet"], L["My companion"] },
 	},
 
 	-- A fold moved to another page keeps the open state it was saved under
 	-- (UI.State copies it once): old section key -> new.
-	renamedFolds = {},
+	renamedFolds = {
+		["who.sources"] = "people.sources", ["who.first"] = "people.first",
+		["skip.rightClick"] = "people.rightClick", ["skip.lead"] = "people.skip", ["skip.never"] = "people.never",
+		["quiet.holdBack"] = "quiet.towns", ["fight.prompt"] = "combat.rota", ["fight.buttons"] = "combat.buttons",
+	},
+
+	ModuleLead = ModuleLead,
+	-- The pages that are an optional module's: its id and its switch, which the
+	-- sidebar row carries at its right.
+	modules = MODULES,
 
 	pages = {
 		general = {
-			title = L["Start here"],
+			title = L["Home"],
 			blurb = L["Set Manners up in a minute, and find your favour ledger."],
 			icon = ICONS.general,
 			sections = {
+				-- Who the prompt is on right now, so a switch can be seen to work.
+				{ key = "general.now", items = { "who.rightNow" } },
 				-- What the prompt is, first: the questions under it are about it.
 				-- In the body's own size, so it does not read as a heading.
 				{ key = "general.lead", items = {
@@ -292,26 +344,19 @@ ns.WindowLayout = {
 				} },
 				-- A new profile's two questions (Start.lua, Quick.Asking); the
 				-- section goes with them once answered or skipped. The two
+				-- A new profile's two questions (Start.lua, Quick.Asking); the
+				-- section goes with them once answered or skipped. The two
 				-- dropdowns one width, the two buttons side by side.
-				{ key = "general.firstRun", header = "general.firstHeader", items = {
+				{ key = "general.firstRun", title = L["Quick setup"], items = {
 					{ "general.firstWho", match = "first" },
 					{ "general.firstVoice", match = "first" },
 					{ "general.firstDone", buttons = true },
 					{ "general.firstSkip", buttons = true },
 				} },
-				{ key = "general.who", header = "general.whoHeader", items = {
-					"general.quickWho",
-					-- A hunter's step 1: the own-buff sentence, with no dropdown.
-					{ "general.quickWhoSummary", standIn = true },
-					-- Passers-by on and the friendly nameplates off (Who to buff
-					-- has the same pair, and the page's red dot).
-					"general.startPlatesNote",
-					"general.startShowPlates",
-				} },
 				-- The step most players skip, and then can only click the prompt:
 				-- where it stands first (No key yet, or the key), in a block of its
 				-- own, then the box that sets it.
-				{ key = "general.key", header = "general.keyHeader", items = {
+				{ key = "general.key", title = L["Key and action bar"], items = {
 					"general.bindStatus",
 					"general.bindKey",
 					{ "general.makeMacro", buttons = true },
@@ -325,16 +370,26 @@ ns.WindowLayout = {
 					"general.givenBox",
 				} },
 				-- Unfolded, and on the one page that never hides: the chat lines
-				-- are what people look for when they annoy them.
-				{ key = "general.minimap", header = "general.minimapHeader", items = {
+				-- are what people look for when they annoy them. The plates
+				-- switch of the old step 1 (Who to buff has the same pair, and the
+				-- page's red dot) stands with them.
+				{ key = "general.minimap", title = L["Chat and minimap"], items = {
 					"general.minimap",
 					"general.verbose",
 					"general.silentChat",
 					-- And which chat window they go to (chat.frame).
 					"general.chatFrame",
-					-- What /manners welcome says, again in the chat window, for
-					-- somebody who skipped it: with the chat lines, under their heading.
+					-- Passers-by on and the friendly nameplates off.
+					"general.startPlatesNote",
+					"general.startShowPlates",
+				} },
+				-- What /manners welcome says, again, for somebody who skipped it;
+				-- the modules' one-time welcome and the reload they ask for.
+				{ key = "general.support", title = L["Release notes and support"], items = {
 					"general.welcomeAgain",
+					"general.modulesWelcome",
+					"general.modulesWelcomeDone",
+					"general.modulesReload",
 				} },
 				-- What's new (Options/Start.lua, News): the newest release's notes
 				-- in short, folded at the foot of the page, each note under a head a
@@ -358,78 +413,23 @@ ns.WindowLayout = {
 					{ "general.newsHead16", lead = 3 }, "general.newsNote16",
 				} },
 			},
-			-- The steps as they are numbered, the lead with the first.
 			subpages = {
-				{ "general.lead", "general.firstRun", "general.who" },
+				{ "general.lead", "general.firstRun" },
 				{ "general.key" },
 				{ "general.ledger" },
 				{ "general.minimap" },
-				{ "general.news" },
-			},
-		},
-
-		modules = {
-			title = L["Choose modules"],
-			blurb = L["Turn optional modules on or off here. Their changes take effect after Reload UI."],
-			icon = ICONS.modules,
-			sections = {
-				{ key = "modules.lead", title = L["Optional modules"], items = {
-					"general.modulesWelcome",
-					"general.modulesWelcomeDone",
-					-- HOME: companion pets and the rest of My Buffs stay on the
-					-- optional My own buffs page, which joins this sidebar group.
-					"general.modules",
-				} },
-				{ key = "modules.reload", title = L["Apply changes"], items = {
-					"general.modulesReload",
-				} },
-				{ key = "modules.list", title = L["Available modules"], items = {
-					"general.modulesCombat",
-					"general.modulesCombatHelp",
-					"general.modulesAchievements",
-					"general.modulesAchievementsHelp",
-					"general.modulesPets",
-					"general.modulesPetsHelp",
-					"general.modulesMyBuffs",
-					"general.modulesMyBuffsHelp",
-					"general.modulesServices",
-					"general.modulesServicesHelp",
-				} },
+				{ "general.support", "general.news" },
 			},
 		},
 
 		who = {
-			title = L["Who to buff"],
-			blurb = L["Who gets your buffs, which buff they get, and in what order."],
+			title = L["Buffs I give"],
+			blurb = L["Which buff you give, in what order, and what is left alone."],
 			icon = ICONS.who,
 			sections = {
-				-- Who the prompt is on right now, so a switch can be seen to work.
-				{ key = "who.now", items = { "who.rightNow" } },
-				-- Who first: the page is called Who to buff. Then what they get,
-				-- the order it is tried in, and the group's own casts. Your own buffs
-				-- are on My own buffs, and a hunter's pet on My pet.
-				{ key = "who.sources", header = "who.sourcesHeader", items = {
-					"who.emptyWarning",
-					"who.owed",
-					"who.group",
-					-- The pets of the people in it, under the switch it widens.
-					-- HOME: the group's pets (anything more about them goes here).
-					{ "who.pets", indent = true },
-					"who.strangers",
-					-- While passers-by are on and the game's nameplates are off.
-					{ "who.strangersPlatesNote", indent = true },
-					{ "who.strangersShowPlates", indent = true },
-					{ "who.strangersNote", standIn = true },
-					{ "who.proximity", indent = true },
-					{ "who.restingOnly", indent = true },
-					-- Their pets, under the switch it widens (issue 98)
-					{ "who.strangerPets", indent = true },
-					"who.asked",
-					-- What a class hands out to whoever asks (Courtesy.lua: a mage's
-					-- water and portals, a warlock's healthstones and summons), under
-					-- the switch that hears the asking: the model shows them only
-					-- while it is on, so they come up right where it was ticked.
-				} },
+				-- What to cast, the order it is tried in, and the group's own casts.
+				-- Who gets them is on People, your own buffs on My own buffs, and a
+				-- hunter's pet on Pets.
 				{ key = "who.cast", header = "who.buffsHeader", items = CastItems() },
 				-- The class's buffs as a list in the order they are tried, each with an
 				-- arrow up and one down (the "order" composite, Widgets: five
@@ -449,20 +449,12 @@ ns.WindowLayout = {
 					{ "who.classBlessing", match = "classBlessing" },
 					{ "who.classReset", buttons = true },
 				} },
-				{ key = "who.group", header = "who.groupHeader", items = {
+				{ key = "who.group", title = L["Group buffs"], items = {
 					"who.groupBuffsUse",
 					{ "who.groupBuffsAtLeast", indent = true },
 					{ "who.groupBuffsLowStock", indent = true },
 					{ "who.groupBuffsRestNote", indent = true },
 					"who.reagentNote",
-					{ "who.skipRaidGroups", columns = 4 },
-					-- A shout cannot be aimed at a group: what the ticks do for it.
-					{ "who.skipRaidGroupsNote", indent = true },
-					-- HOME: sharing a group with other Manners users (who buffs
-					-- whom when two of you are in it) goes here. The split with
-					-- the others of your class in it (Share.lua); the model shows
-					-- it only while My party and raid is on.
-					"who.share",
 				} },
 				-- HOME: what a class does for people beyond its buffs:
 				-- resurrection and cures. Their switches go here, a row each
@@ -477,39 +469,73 @@ ns.WindowLayout = {
 				-- The fine print about buffs other people have given: Paladin's
 				-- blessed, Fish Bowl, campsite. Shut, as it is rarely touched.
 				{ key = "who.castFine", title = L["Other people's buffs"], fold = true, items = FineItems() },
-				{ key = "who.first", header = "who.firstHeader", fold = true, items = {
+			},
+			subpages = {
+				{ "who.cast", "who.order", "who.orderClass" },
+				{ "who.group" },
+				{ "who.beyond" },
+				{ "who.castFine" },
+			},
+		},
+
+		-- Who gets your buffs, who comes first, and who is left alone: the old
+		-- Who to buff list, Who comes first and Who to skip, on one page.
+		people = {
+			title = L["People"],
+			blurb = L["Who you buff, who comes first, and who is left alone."],
+			icon = ICONS.people,
+			sections = {
+				{ key = "people.sources", title = L["Who I buff"], items = {
+					"who.emptyWarning",
+					-- A new profile's first question (Start.lua, Quick.Asking), and a hunter's
+					-- own-buff sentence in its place.
+					"general.quickWho",
+					{ "general.quickWhoSummary", standIn = true },
+					"who.owed",
+					"who.group",
+					-- The pets of the people in it, under the switch it widens.
+					-- HOME: the group's pets (anything more about them goes here).
+					{ "who.pets", indent = true },
+					"who.strangers",
+					-- While passers-by are on and the game's nameplates are off.
+					{ "who.strangersPlatesNote", indent = true },
+					{ "who.strangersShowPlates", indent = true },
+					{ "who.strangersNote", standIn = true },
+					{ "who.proximity", indent = true },
+					-- Their pets, under the switch it widens (issue 98)
+					{ "who.strangerPets", indent = true },
+					"who.asked",
+					-- What a class hands out to whoever asks (Courtesy.lua: a mage's
+					-- water and portals, a warlock's healthstones and summons), under
+					-- the switch that hears the asking: the model shows them only
+					-- while it is on, so they come up right where it was ticked.
+				} },
+				-- The raid's own groups, and sharing a group with other Manners users.
+				{ key = "people.raid", title = L["Raid groups"], items = {
+					{ "who.skipRaidGroups", columns = 4 },
+					-- A shout cannot be aimed at a group: what the ticks do for it.
+					{ "who.skipRaidGroupsNote", indent = true },
+					-- HOME: sharing a group with other Manners users (who buffs
+					-- whom when two of you are in it) goes here. The split with
+					-- the others of your class in it (Share.lua); the model shows
+					-- it only while My party and raid is on.
+					"who.share",
+				} },
+				{ key = "people.first", header = "who.firstHeader", fold = true, items = {
 					"who.target",
 					"who.friends",
 					"who.readyCheck",
 					"who.revived",
 					"who.selfFirst",
 				} },
-			},
-			subpages = {
-				{ "who.sources" },
-				{ "who.cast", "who.order", "who.orderClass", "who.castFine" },
-				{ "who.group" },
-				{ "who.beyond" },
-				{ "who.first" },
-			},
-		},
-
-		-- Every "Skip ..." switch and the never-offer list, out of Who to buff.
-		-- Its title is the old Who to skip header's string.
-		skip = {
-			title = L["Who to skip"],
-			blurb = L["People Manners leaves alone, and how long a right-click skips someone."],
-			icon = ICONS.skip,
-			sections = {
-				{ key = "skip.now", items = { "who.rightNowSkip" } },
 				-- How long a right-click leaves someone alone, in seconds and in
 				-- minutes (it was a fold on When to offer).
-				{ key = "skip.rightClick", title = L["After a right-click"], items = {
+				{ key = "people.rightClick", title = L["After a right-click"], items = {
 					"advanced.skipSeconds",
 					"advanced.ownSkipMinutes",
 					"advanced.ownSkipChoices",
 				} },
-				{ key = "skip.lead", title = L["Players to skip"], items = {
+				{ key = "people.skip", title = L["Players to skip"], items = {
 					"who.skipPvP",
 					-- Who that switch holds back right now, under it.
 					{ "diagnostics.pvpDiag", indent = true },
@@ -522,7 +548,7 @@ ns.WindowLayout = {
 					"who.minLevel",
 					"who.minLevelNote",
 				} },
-				{ key = "skip.never", header = "who.neverHeader", items = {
+				{ key = "people.never", title = L["Never buff"], items = {
 					-- One list with a remove button per name, built from five
 					-- model entries (Widgets.lua).
 					{ composite = "never", ids = {
@@ -533,17 +559,23 @@ ns.WindowLayout = {
 					"who.heldRetry",
 				} },
 			},
+			subpages = {
+				{ "people.sources" },
+				{ "people.raid" },
+				{ "people.first" },
+				{ "people.rightClick", "people.skip" },
+				{ "people.never" },
+			},
 		},
 
 		when = {
-			title = L["When to offer"],
+			title = L["Favours and top-ups"],
 			blurb = L["When a buff is offered again, and returning favours."],
 			icon = ICONS.when,
 			sections = {
-				{ key = "when.now", items = { "when.rightNow" } },
 				-- Other people first, then your own buffs under a heading of their
 				-- own: their top-up has a switch and a lead of its own.
-				{ key = "when.buffed", header = "when.buffedHeader", items = {
+				{ key = "when.buffed", title = L["Topping people up"], items = {
 					"when.whenBuffed",
 					{ "when.refreshUnder", indent = true },
 					{ "when.refreshRaid", indent = true },
@@ -551,7 +583,7 @@ ns.WindowLayout = {
 					"when.verifiedOnly",
 				} },
 				-- Where the old note pointing at Advanced was.
-				{ key = "when.favours", header = "advanced.favoursHeader", items = {
+				{ key = "when.favours", title = L["Returning favours"], items = {
 					"advanced.reciprocateWindow",
 					"advanced.owedClassBuffsOnly",
 					-- A favour from somebody who already has your buff.
@@ -560,11 +592,11 @@ ns.WindowLayout = {
 					{ "advanced.graceSeconds", indent = true },
 					"advanced.keepDebts",
 				} },
-				{ key = "when.timing", header = "advanced.timingHeader", fold = true, items = {
+				{ key = "when.timing", title = L["Timing and retries"], fold = true, items = {
 					"advanced.retryCooldown",
 					"advanced.scanInterval",
 				} },
-				{ key = "when.targeting", header = "advanced.targetingHeader", fold = true, items = {
+				{ key = "when.targeting", title = L["Handing my target back"], fold = true, items = {
 					"advanced.restoreTarget",
 					-- A warrior's: the switch is hidden, the note says why.
 					{ "advanced.noTargetNote", standIn = true },
@@ -576,34 +608,31 @@ ns.WindowLayout = {
 				{ "when.favours" },
 				{ "when.timing", "when.targeting" },
 			},
-		},
-
-		-- Your own buffs, apart from the ones you give other people: what Manners
-		-- reminds you of, when, how early, and the things you carry.
-		-- Where and when Manners holds back or says nothing: the place rules,
+		},		-- Where and when Manners holds back or says nothing: the place rules,
 		-- the group rules for the spoken line and the thanks, battlegrounds,
 		-- and being mounted or low on mana.
 		quiet = {
-			title = L["Quiet times"],
+			title = L["Places"],
 			blurb = L["Where and when Manners holds back or says nothing. To pause it for a while, use Snooze at the top."],
 			icon = ICONS.quiet,
 			sections = {
-				-- The place rules lead Hold back: they hold back everybody, so
-				-- they are not items of the list of people on Who to buff.
-				{ key = "quiet.holdBack", header = "when.wayHeader", items = {
+				-- The place rules lead: they hold back everybody, so they are not
+				-- items of the list of people on People. Cities and inns, cities
+				-- only or inns only.
+				{ key = "quiet.towns", title = L["Cities and inns"], items = {
 					"who.quietInTowns",
-					-- Cities and inns, cities only or inns only.
 					{ "who.quietInTownsWhere", indent = true },
 					-- Only the short buffs, where the rule above holds everything.
 					"who.quietShortInTowns",
 					{ "who.quietShortMinutes", indent = true },
-					"who.quietInInstances",
-					"who.quietTargets",
+					-- Your own buffs and a request for a buff, in a city (My own
+					-- buffs and Words and emotes own the switches).
+					"who.ownCities",
+					"who.askInTowns",
+					"who.restingOnly",
 				} },
-				{ key = "quiet.group", title = L["In a party or a raid"], items = {
-					"click.quietInParty",
-					"click.quietInRaid",
-					"click.thankNotInGroup",
+				{ key = "quiet.instances", title = L["Dungeons and raids"], items = {
+					"who.quietInInstances",
 				} },
 				-- HOME: battlegrounds and arenas (what is offered there, and to
 				-- whom) go here: a place rule, beside Hold back's. Four switches
@@ -614,7 +643,20 @@ ns.WindowLayout = {
 					"when.battleThank",
 					"when.battleItems",
 				} },
-				{ key = "quiet.mounted", title = L["Mounted and mana"], items = {
+				{ key = "quiet.targets", title = L["Target and focus"], items = {
+					"who.quietTargets",
+				} },
+				-- Consumables, limited to dungeons and raids (My own buffs).
+				{ key = "quiet.consumables", title = L["Consumables"], items = {
+					"who.ownDungeons",
+					{ "who.ownFoodOutside", indent = true },
+				} },
+				{ key = "quiet.group", title = L["In a party or a raid"], items = {
+					"click.quietInParty",
+					"click.quietInRaid",
+					"click.thankNotInGroup",
+				} },
+				{ key = "quiet.mounted", title = L["Travel and mana"], items = {
 					"when.hideMounted",
 					"when.hideFishing",
 					"when.hideCrafting",
@@ -626,15 +668,15 @@ ns.WindowLayout = {
 				} },
 			},
 			subpages = {
-				{ "quiet.holdBack" },
+				{ "quiet.towns", "quiet.instances", "quiet.targets" },
+				{ "quiet.battle", "quiet.consumables" },
 				{ "quiet.group" },
-				{ "quiet.battle" },
 				{ "quiet.mounted" },
 			},
 		},
 
 		click = {
-			title = L["What I say"],
+			title = L["Words and emotes"],
 			blurb = L["Your thank-yous, the line said with a buff, and asking others for one."],
 			icon = ICONS.click,
 			sections = {
@@ -671,7 +713,7 @@ ns.WindowLayout = {
 					"click.firstNameOnly",
 					{ "click.linesOff", standIn = true },
 				} },
-				{ key = "click.lines", header = "click.phrasesHeader", items = {
+				{ key = "click.lines", title = L["Line sets and my own words"], items = {
 					"click.preset",
 					"click.phrasesHelp",
 					"click.inCharacterNote",
@@ -705,7 +747,6 @@ ns.WindowLayout = {
 						"who.askOrderReset",
 					} },
 					{ "who.askOwn", indent = true },
-					{ "who.askInTowns", indent = true },
 					{ "who.askRest", indent = true },
 					{ "who.askTargetNow", indent = true },
 					{ "who.askMinLevel", indent = true },
@@ -716,16 +757,17 @@ ns.WindowLayout = {
 				{ "click.said", "click.lines" },
 				{ "click.asking" },
 			},
-		},
-
-		-- Everything that changes when a fight starts, together: what the
-		-- prompt does, and the buttons that are there for the fight.
-		fight = {
+		},		-- Everything that changes when a fight starts, together: what the
+		-- prompt does, and the buttons that are there for the fight. The core's
+		-- controls for it are all that is on the page until Manners: Combat
+		-- is loaded; its layout (Modules/Combat/Options.lua) takes the page over.
+		combat = {
 			title = L["In a fight"],
 			blurb = L["What the prompt does once a fight starts, and the buttons that come up when you need them."],
-			icon = ICONS.fight,
+			icon = ICONS.combat,
 			sections = {
-				{ key = "fight.prompt", title = L["The prompt in a fight"], items = {
+				ModuleLead("combat"),
+				{ key = "combat.rota", title = L["The prompt in a fight"], items = {
 					"appearance.hideInFight",
 					"appearance.fightRota",
 					-- What the prompt's key casts in a fight (Combat module).
@@ -736,7 +778,7 @@ ns.WindowLayout = {
 					{ "appearance.fightKeyCtrl", indent = true },
 					{ "appearance.fightKeyCtrlWho", indent = true },
 				} },
-				{ key = "fight.buttons", title = L["Buttons for when you need them"], items = {
+				{ key = "combat.buttons", title = L["Fight buttons beside the prompt"], items = {
 					-- A Forsaken's Will of the Forsaken (Prompt/BreakFree.lua).
 					"appearance.breakFree",
 					{ "appearance.breakFreeKey", indent = true },
@@ -756,10 +798,46 @@ ns.WindowLayout = {
 			},
 		},
 
-		-- Everything about the prompt itself; the wording and the exact
-		-- position fold here rather than living on a page of their own.
+		self = {
+			title = L["My own buffs"],
+			blurb = L["Reminders for your own buffs, weapon oils, food, flasks and scrolls."],
+			icon = ICONS.self,
+			sections = {
+				ModuleLead("self"),
+			},
+		},
+
+		services = {
+			title = L["Services"],
+			blurb = L["Optional class services for clear requests, with no action taken until you press the prompt."],
+			icon = ICONS.services,
+			sections = {
+				ModuleLead("services"),
+			},
+		},
+
+		-- HOME: companion pets (the journal's reminder and the moments with one) go
+		-- on Pets, with a hunter's own pet.
+		pet = {
+			title = L["Pets"],
+			blurb = L["Looking after your pet, and the moments you share with it."],
+			icon = ICONS.pet,
+			sections = {
+				ModuleLead("pet"),
+			},
+		},
+
+		achievements = {
+			title = L["Achievements"],
+			blurb = L["Quiet rewards for good manners: returning favours, helping strangers, answering and thanking."],
+			icon = ICONS.achievements,
+			sections = {
+				ModuleLead("achievements"),
+			},
+		},
+
 		appearance = {
-			title = L["Look"],
+			title = L["Prompt look"],
 			blurb = L["How the prompt looks, where it sits, and how it gets your attention."],
 			icon = ICONS.appearance,
 			sections = {
@@ -1020,16 +1098,16 @@ ns.WindowLayout = {
 	-- look, the /thank and the voice, and Report a bug. No page is drawn whole.
 	-- Every buff's own switch (who.offer_*) is added under the table.
 	simple = {
-		pages = { modules = true },
+		pages = {},
 		items = {
-			-- Start here: a new profile's two questions, and the key.
+			-- Home: a new profile's two questions, and the key.
 			["general.noBuffs"] = true,
 			["general.firstWho"] = true, ["general.firstVoice"] = true,
 			["general.firstDone"] = true, ["general.firstSkip"] = true,
 			["general.bindStatus"] = true, ["general.bindKey"] = true,
 			["general.makeMacro"] = true, ["general.openBindings"] = true,
-			-- Who to buff: who gets it and which buff.
-			["who.rightNow"] = true, ["who.emptyWarning"] = true,
+			-- People and Buffs I give: who gets it and which buff.
+			["who.rightNow"] = true, ["who.emptyWarning"] = true, ["general.quickWho"] = true, ["general.quickWhoSummary"] = true,
 			["who.owed"] = true, ["who.group"] = true, ["who.strangers"] = true,
 			["who.strangersPlatesNote"] = true, ["who.strangersShowPlates"] = true, ["who.strangersNote"] = true,
 			["who.choice"] = true, ["who.autoNote"] = true, ["who.pinNote"] = true,
@@ -1053,10 +1131,10 @@ ns.WindowLayout = {
 	-- a page opens with, read before the columns under it.
 	spans = {
 		["general.lead"] = true,
-		["modules.lead"] = true,
-		["who.now"] = true,
-		["skip.now"] = true,
-		["when.now"] = true,
+		["general.now"] = true,
+		-- A module's own controls lead its page across the whole width.
+		["self.switch"] = true, ["combat.switch"] = true, ["services.switch"] = true,
+		["pet.switch"] = true, ["achievements.switch"] = true,
 		-- Look's gallery, so a window dragged wide has three cards to a row
 		-- over the columns of settings.
 		["appearance.themes"] = true,
@@ -1101,6 +1179,24 @@ ns.WindowLayout = {
 	-- that is not the one right above it. A function is asked at paint time,
 	-- and names the other switch as its own label reads now.
 	offNotes = {
+		-- A loaded module is turned off or back on after the fight (Modules.lua,
+		-- CanToggleModule): its secure frames are not touched in one.
+		["general.modulesCombat"] = L["Available after the fight."],
+		["general.modulesMyBuffs"] = L["Available after the fight."],
+		["general.modulesServices"] = L["Available after the fight."],
+		["general.modulesPets"] = L["Available after the fight."],
+		["general.modulesAchievements"] = L["Available after the fight."],
+		["general.modulesCombatCancel"] = L["Available after the fight."],
+		["general.modulesMyBuffsCancel"] = L["Available after the fight."],
+		["general.modulesServicesCancel"] = L["Available after the fight."],
+		["general.modulesPetsCancel"] = L["Available after the fight."],
+		["general.modulesAchievementsCancel"] = L["Available after the fight."],
+		["general.modulesCombatReload"] = L["Available after the fight."],
+		["general.modulesMyBuffsReload"] = L["Available after the fight."],
+		["general.modulesServicesReload"] = L["Available after the fight."],
+		["general.modulesPetsReload"] = L["Available after the fight."],
+		["general.modulesAchievementsReload"] = L["Available after the fight."],
+		["general.modulesReload"] = L["Available after the fight."],
 		["general.verbose"] = function() return L["Off while %s is on."]:format(NameOf("general.silentChat")) end,
 		["who.groupBuffsUse"] = function() return L["Needs %s ticked."]:format(NameOf("who.group")) end,
 		["who.skipRaidGroups"] = function() return L["Needs %s ticked."]:format(NameOf("who.group")) end,
@@ -1360,6 +1456,18 @@ ns.WindowLayout = {
 
 	-- In the model and drawn nowhere.
 	unplaced = {
+		-- Moved to People, Places or Home with their sections, which are titled
+		-- in the window (the old headers stay in the fallback dialog).
+		["who.sourcesHeader"] = true, ["who.groupHeader"] = true, ["who.neverHeader"] = true,
+		["when.buffedHeader"] = true, ["advanced.favoursHeader"] = true,
+		["advanced.timingHeader"] = true, ["advanced.targetingHeader"] = true,
+		["when.wayHeader"] = true, ["click.phrasesHeader"] = true,
+		["general.whoHeader"] = true, ["general.firstHeader"] = true, ["general.keyHeader"] = true,
+		["general.minimapHeader"] = true,
+		-- Right now: Home's line says it for every page.
+		["who.rightNowSkip"] = true, ["when.rightNow"] = true,
+		-- "Turn optional modules on or off here": each module's own page says so.
+		["general.modules"] = true,
 		-- AceDBOptions' opening paragraph, hidden today: profilesIntro says it.
 		["profiles.desc"] = true,
 		-- AceDBOptions' Reset, hidden too: profiles.resetProfile asks first.
@@ -1400,9 +1508,15 @@ ns.WindowLayout = {
 }
 
 -- The short list's buffs: each buff's own switch, wherever the pages place
--- them.
+-- them, and each module's own controls, which are all the simple view shows
+-- of a module's page (the sidebar lists the page, and its switch).
 do
 	local keep = ns.WindowLayout.simple.items
+	for _, name in pairs(MODULE_OF) do
+		for _, suffix in ipairs({ "", "State", "Help", "Cancel", "Reload" }) do
+			keep["general.modules" .. name .. suffix] = true
+		end
+	end
 	for _, page in pairs(ns.WindowLayout.pages) do
 		for _, section in ipairs(page.sections) do
 			for _, item in ipairs(section.items) do

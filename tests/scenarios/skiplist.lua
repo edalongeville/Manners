@@ -161,14 +161,14 @@ do
 		local found
 		for _, page in pairs(ns.WindowLayout.pages or {}) do
 			for _, section in ipairs(page.sections or {}) do
-				if section.key == "skip.never" then
+				if section.key == "people.never" then
 					for _, item in ipairs(section.items or {}) do
 						if item == "who.neverPaste" then found = true end
 					end
 				end
 			end
 		end
-		if not found then fail(scenario, "Layout's skip.never section does not hold who.neverPaste") end
+		if not found then fail(scenario, "Layout's people.never section does not hold who.neverPaste") end
 	end)
 end
 

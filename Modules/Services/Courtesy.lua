@@ -2039,7 +2039,7 @@ function Courtesy.Lines(lines)
 			elseif verdict == "never" then
 				why = L["they are on your never-offer or ignore list"]
 			elseif verdict == "muted" then
-				why = L["they are muted, and Who to skip leaves them out"]
+				why = L["they are muted, and People leaves them out"]
 			else
 				why = L["not looked at yet"]
 			end

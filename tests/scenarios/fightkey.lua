@@ -765,7 +765,7 @@ do
 			if not findOption(ns.optionsTable, name) then fail(scenario, "no " .. name .. " in the options") end
 		end
 		-- Every field is reset with the fight's.
-		local reset = ns.OptionsPage and ns.OptionsPage.RESET and ns.OptionsPage.RESET.fight
+		local reset = ns.OptionsPage and ns.OptionsPage.RESET and ns.OptionsPage.RESET.combat
 		local have = {}
 		for _, path in ipairs(reset or {}) do have[path] = true end
 		if reset and not (have["prompt.fightKeyPicks"] and have["prompt.fightKeyWho"]) then fail(scenario, "the fight's reset leaves the picks") end

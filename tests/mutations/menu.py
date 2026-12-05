@@ -59,7 +59,7 @@ mutate(PAGE,
        expect="menu: the line a page opens with runs across the columns", script=S)
 
 mutate("Options/Window/Layout.lua",
-       "\t\t[\"who.now\"] = true,\n",
+       "\t\t[\"general.now\"] = true,\n",
        "",
        "menu: Who to buff's Right now line not named as running across",
        expect="menu: the line a page opens with runs across the columns", script=S)
@@ -169,8 +169,8 @@ mutate(PAGE,
        expect="asked for Sound, the window showed", script=S)
 
 mutate(LAYOUT,
-       "\t\t\t\t{ key = \"skip.lead\", title = L[\"Players to skip\"], items = {\n",
-       "\t\t\t\t{ key = \"skip.lead\", items = {\n",
+       "\t\t\t\t{ key = \"people.skip\", title = L[\"Players to skip\"], items = {\n",
+       "\t\t\t\t{ key = \"people.skip\", items = {\n",
        "menu: Who to skip's switches under no heading",
        expect="menu: Who to buff asks who before what, and every section has a heading", script=S)
 
@@ -270,8 +270,8 @@ mutate(PAGE,
        expect="does not say more is in the full view", script=S)
 
 mutate("Options/Window/WindowChrome.lua",
-       "\t\t\tif page and UI.PageListed(id) then\n",
-       "\t\t\tif page and UI.PageVisible(id) then\n",
+       "\t\tif page and UI.PageListed(id) then\n",
+       "\t\tif page and UI.PageVisible(id) then\n",
        "menu: a page with nothing on the short list stays in the sidebar",
        expect="is in the sidebar of the simple view", script=S)
 

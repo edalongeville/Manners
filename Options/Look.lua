@@ -796,7 +796,7 @@ function Page.BuildLookTab()
 			peekOnChange = {
 				type = "toggle",
 				name = L["Fade this window while I change the look"],
-				desc = L["On: after a change on Look, and while you drag a slider or pick a colour, this window fades for a moment so you can see the prompt behind it. Off: it stays as it is."],
+				desc = L["On: after a change on Prompt look, and while you drag a slider or pick a colour, this window fades for a moment so you can see the prompt behind it. Off: it stays as it is."],
 				order = 35.7,
 				width = "full",
 				get = pGet,

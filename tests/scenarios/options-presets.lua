@@ -132,7 +132,7 @@ do
 			end
 		end
 		local question = quick.Confirm(quick.WHO, "favours")
-		if type(question) ~= "string" or not question:find("Who to buff", 1, true) then
+		if type(question) ~= "string" or not question:find("People", 1, true) then
 			fail(scenario, "replacing choices made by hand does not ask first: " .. tostring(question))
 		end
 		Mock.printed = {}

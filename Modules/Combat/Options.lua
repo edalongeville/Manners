@@ -646,22 +646,20 @@ do
 	-- prompt does once a fight starts, first, and the buttons a fight brings up
 	-- beside it (Will of the Forsaken, the cure in a fight, Mend Pet, the ward).
 	do
-		local fight = ns.WindowLayout and ns.WindowLayout.pages and ns.WindowLayout.pages.fight
+		local fight = ns.WindowLayout and ns.WindowLayout.pages and ns.WindowLayout.pages.combat
 		local moved = {}
-		for i = #(fight and fight.sections or {}), 1, -1 do
-			local section = fight.sections[i]
-			if section.key == "fight.prompt" or section.key == "fight.buttons" then
+		for _, section in ipairs(fight and fight.sections or {}) do
+			if section.key == "combat.rota" or section.key == "combat.buttons" then
 				moved[section.key] = section.items
-				table.remove(fight.sections, i)
 			end
 		end
-		if moved["fight.prompt"] then
+		if moved["combat.rota"] then
 			sections[#sections + 1] = { key = "combat.rota", title = L["The prompt in a fight"],
-				items = moved["fight.prompt"] }
+				items = moved["combat.rota"] }
 		end
-		if moved["fight.buttons"] then
+		if moved["combat.buttons"] then
 			sections[#sections + 1] = { key = "combat.buttons", title = L["Fight buttons beside the prompt"],
-				items = moved["fight.buttons"] }
+				items = moved["combat.buttons"] }
 		end
 	end
 	sections[#sections + 1] = { key = "combat.look", title = L["Look and alerts"], items = {
@@ -675,9 +673,9 @@ do
 	api:RegisterOptionsPage("combat", function()
 		return { type = "group", name = L["Combat"], args = {} }
 	end, {
-		title = L["Combat"],
+		title = L["In a fight"],
 		blurb = L["One prompt that lights up in a fight when an action you picked is needed."],
-		icon = "Interface\\Icons\\Ability_Warrior_OffensiveStance",
+		icon = "Interface\\AddOns\\Manners\\Textures\\Menu\\Fight",
 		sections = sections,
 		subpages = {
 			{ "combat.start" },
@@ -708,10 +706,7 @@ do
 			end
 		end
 		-- In a fight, the page says its changes wait for the fight's end, as In a fight did.
-		if type(layout.strip) == "table" and type(layout.strip.combat) == "table" then
-			layout.strip.combat.combat = layout.strip.combat.fight
-			layout.strip.combat.fight = nil
-		end
+		-- (Layout.lua keys the note by the combat page already.)
 		-- Asked for as a "grid" of cards, or "columns".
 		if type(layout.keywords) == "table" then
 			layout.keywords["appearance.combatActionPerLine"] = L["grid columns rows wrap line cards per row"]
@@ -742,7 +737,7 @@ do
 		}
 		for _, key in ipairs(ns.MOMENT_KEYS or {}) do list[#list + 1] = "moments." .. key end
 		list.keep = function() return not api:ModuleActive("combat") end
-		local fightAfter = reset.fight and reset.fight.after
+		local fightAfter = reset.combat and reset.combat.after
 		list.after = function()
 			if fightAfter then fightAfter() end
 			if api:ModuleActive("combat") and ns.Moments then

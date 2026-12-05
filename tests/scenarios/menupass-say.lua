@@ -67,7 +67,7 @@ do
 		local lines, at = indexOf(ns, "click", "click.lines"), indexOf(ns, "click", "click.asking")
 		if not (lines and at and at > lines) then fail(scenario, "Asking for a buff is not under the lines") end
 		if sectionOf(ns, "who", "who.asking") then fail(scenario, "Who to buff still has its own asking section") end
-		for _, key in ipairs({ "ask", "askChannel", "askLine", "askOwn", "askInTowns" }) do
+		for _, key in ipairs({ "ask", "askChannel", "askLine", "askOwn" }) do
 			local page, sec = H.placedOn(ns, "who." .. key)
 			if page ~= "click" or not (sec and sec.key == "click.asking") then
 				fail(scenario, "who." .. key .. " is on " .. tostring(page) .. ", not on What I say under Asking for a buff")

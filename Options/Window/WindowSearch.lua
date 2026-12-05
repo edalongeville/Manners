@@ -51,6 +51,13 @@ local function Parent(item)
 	return parent
 end
 
+-- The old names of a page, as one string of search words (Layout.lua,
+-- pageNames): Who to buff still finds People.
+local function Aliases(id)
+	local names = (UI.Layout().pageNames or {})[id]
+	return names and table.concat(names, " ") or nil
+end
+
 local function Add(out, item, sec, id, title)
 	local B = ns.WindowBind
 	local ref, first = { path = item.path, page = id }, nil
@@ -78,7 +85,7 @@ local function Add(out, item, sec, id, title)
 	out[#out + 1] = {
 		label = Ask(B.Text, item, "name") or "", desc = Ask(B.Text, item, "desc"), choices = choices,
 		keywords = Keywords(item.path), first = first,
-		section = UI.SectionText(sec), page = title, ref = ref,
+		section = UI.SectionText(sec), page = title, aliases = Aliases(id), ref = ref,
 	}
 end
 
@@ -453,10 +460,9 @@ function UI.BuildSearch(parent)
 	icon:SetSize(14, 14)
 	icon:SetPoint("LEFT", box, "LEFT", 6, -1)
 	icon:SetVertexColor(C.hint[1], C.hint[2], C.hint[3], 1)
-	-- The client's own word, so it costs no translation.
 	search.placeholder = UI.Text(box, GameFontDisable, C.hint)
 	search.placeholder:SetPoint("LEFT", box, "LEFT", 24, 0)
-	search.placeholder:SetText(SEARCH or "")
+	search.placeholder:SetText(L["Find a setting"])
 	-- The client's own words where it has them; the classic clients do not.
 	search.none = type(SETTINGS_SEARCH_NOTHING_FOUND) == "string" and SETTINGS_SEARCH_NOTHING_FOUND
 		or L["Nothing matches."]

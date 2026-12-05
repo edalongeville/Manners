@@ -131,7 +131,7 @@ do
 		end
 		if watching ~= true then fail(scenario, "your target is still offered, and the launcher says nothing can come up") end
 		if not (r == 1 and g > 0.7 and b == 0) then fail(scenario, "the line is not amber") end
-		if not (line:find("Offer nothing in cities and inns", 1, true) and line:find("Quiet times", 1, true)
+		if not (line:find("Offer nothing in cities and inns", 1, true) and line:find("Places", 1, true)
 			and line:find("in cities and inns", 1, true) and line:find("but to your target or focus", 1, true)) then
 			fail(scenario, "the line does not name the rule, its tab and who is still offered: " .. line)
 		end
@@ -202,7 +202,7 @@ do
 			fail(scenario, "Only in cities and inns out in the world reads as " .. tostring(kind) .. ": " .. tostring(line))
 			return
 		end
-		if not (line:find("Only in cities and inns", 1, true) and line:find("Who to buff", 1, true)) then
+		if not (line:find("Only in cities and inns", 1, true) and line:find("Places", 1, true)) then
 			fail(scenario, "the line names no switch: " .. line)
 		end
 		if not (g > r) then fail(scenario, "a choice the player made is not green") end

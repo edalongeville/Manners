@@ -258,10 +258,12 @@ end
 local layout = {
 	title = L["Services"],
 	blurb = L["Optional class services for clear requests, with no action taken until you press the prompt."],
-	icon = "Interface\\Icons\\Spell_Arcane_PortalStormWind",
+	icon = "Interface\\Icons\\INV_Drink_18",
 	sections = {
-		{ key = "services.module", title = L["Module"], items = {
-			"who.servicesModule", "who.servicesModuleHelp", "who.servicesReload",
+		-- The module's own switch and its Reload lead the page (Layout.lua,
+		-- ModuleLead); who.servicesModule, its help and its reload stay in the
+		-- model for the fallback dialog and are not drawn twice.
+		{ key = "services.module", items = {
 			"who.servicesAsked", "who.courtesyRefresh",
 		} },
 		{ key = "services.water", title = L["Conjured water"], fold = true, items = Items("water", "courtesyWater") },
@@ -309,6 +311,11 @@ api:RegisterOptionsPage("services", function()
 end, layout, "modules")
 if ns.WindowLayout and ns.WindowLayout.simple and ns.WindowLayout.simple.pages then
 	ns.WindowLayout.simple.pages.services = true
+end
+if ns.WindowLayout and ns.WindowLayout.unplaced then
+	for _, key in ipairs({ "servicesModule", "servicesModuleHelp", "servicesReload" }) do
+		ns.WindowLayout.unplaced["who." .. key] = true
+	end
 end
 if ns.WindowLayout and ns.WindowLayout.parents then
 	local parents = ns.WindowLayout.parents

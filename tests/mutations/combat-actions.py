@@ -196,8 +196,8 @@ mutate("Modules/Combat/Options.lua",
        expect="Wear the Manners prompt's look did not take the gallery's place", script=S)
 
 mutate("Modules/Combat/Options.lua",
-       'if section.key == "fight.prompt" or section.key == "fight.buttons" then',
-       'if section.key == "fight.buttons" then',
+       'if section.key == "combat.rota" or section.key == "combat.buttons" then',
+       'if section.key == "combat.buttons" then',
        "combat actions: the fight's rota stays alone on In a fight",
        expect="appearance.fightRota is not on the Combat page alone", script=S)
 mutate("Modules/Combat/ActionsData.lua",

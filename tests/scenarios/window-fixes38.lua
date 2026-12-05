@@ -93,13 +93,13 @@ end
 -- prompt moved on; unlocked or snoozed, it said nobody was about.
 do
 	local scenario = "window-fixes38: the Right now line follows the prompt"
-	session(scenario, { page = "who" }, function(ns, UI)
+	session(scenario, { page = "general" }, function(ns, UI)
 		H.freshPrompt(ns, scenario)
 		ns.Prompt:ExitTest()
 		ns.addon:Tick()
 		ns.RefreshOptionsDisplay()
 		if not UI.RowShown("who.rightNow") then
-			fail(scenario, "SKIPPED -- the line is not drawn on Who to buff")
+			fail(scenario, "SKIPPED -- the line is not drawn on Home")
 			return
 		end
 		local before = rowText(UI, "who.rightNow")
@@ -155,7 +155,7 @@ do
 		if not key:find("^2%. ") then fail(scenario, "SKIPPED -- the key step reads " .. key) end
 		local tip = nameOf(ns, "general.firstSkip", "desc")
 		if tip:find("below", 1, true) then fail(scenario, "Not now still says the choices are below: " .. tip) end
-		if not (tip:find(ns.L["Who to buff"], 1, true) and tip:find(ns.L["What I say"], 1, true)) then
+		if not (tip:find(ns.L["People"], 1, true) and tip:find(ns.L["Words and emotes"], 1, true)) then
 			fail(scenario, "Not now does not say where the choices are: " .. tip)
 		end
 	end)
@@ -369,7 +369,7 @@ do
 	local scenario = "window-fixes38: Offer nothing in cities and inns names the page Myself is on"
 	session(scenario, {}, function(ns)
 		local desc = tostring((H.findOption(ns.optionsTable, "quietInTowns") or {}).desc)
-		if not (desc:find(ns.L["Also in cities and inns"], 1, true) and desc:find(ns.L["My own buffs"], 1, true)) then
+		if not (desc:find(ns.L["Also in cities and inns"], 1, true) and desc:find(ns.L["Places"], 1, true)) then
 			fail(scenario, "the tooltip, drawn on When to offer, says: " .. desc)
 		end
 	end)

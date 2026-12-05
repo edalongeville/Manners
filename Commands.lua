@@ -1550,19 +1550,19 @@ do
 				:format(parsed.unknown)
 		end
 		if kept.switch then
-			lines[#lines + 1] = L["The string had speaking a line when you buff switched on. That is left off, because it talks to other players: switch it on under What I say if you want it."]
+			lines[#lines + 1] = L["The string had speaking a line when you buff switched on. That is left off, because it talks to other players: switch it on under Words and emotes if you want it."]
 		end
 		if kept.thank then
-			lines[#lines + 1] = L["The string had /thank people who buff me switched on. That is left off, because everybody near you sees it: switch it on under What I say if you want it."]
+			lines[#lines + 1] = L["The string had /thank people who buff me switched on. That is left off, because everybody near you sees it: switch it on under Words and emotes if you want it."]
 		end
 		if kept.whisper then
-			lines[#lines + 1] = L["The string had whispering a thank-you to people you can't buff back switched on. That is left off, because it talks to other players: switch it on under What I say if you want it."]
+			lines[#lines + 1] = L["The string had whispering a thank-you to people you can't buff back switched on. That is left off, because it talks to other players: switch it on under Words and emotes if you want it."]
 		end
 		if kept.unseen then
-			lines[#lines + 1] = L["The string had thanking people even when you can't see who it was switched on. That is left off, because everybody near you sees it: switch it on under What I say if you want it."]
+			lines[#lines + 1] = L["The string had thanking people even when you can't see who it was switched on. That is left off, because everybody near you sees it: switch it on under Words and emotes if you want it."]
 		end
 		if kept.ask then
-			lines[#lines + 1] = L["The string had asking people for a buff switched on. That is left off, because it talks to other players: switch it on under Who to buff if you want it."]
+			lines[#lines + 1] = L["The string had asking people for a buff switched on. That is left off, because it talks to other players: switch it on under Words and emotes if you want it."]
 		end
 		if kept.words then
 			lines[#lines + 1] = L["What you say when you buff, and where, is kept as you had it, because you have speaking switched on."]
@@ -2115,7 +2115,7 @@ function addon:HandleSlash(rawInput)
 		-- with a warning.
 		local export = ns.ExportSettings()
 		if type(export) == "string" and #export:gsub("%s+", "") > SHARE_MAX then
-			self:Print(L["this string is too long to be imported back -- a very long phrase box under What I say is the usual cause. Shorten it if you want to share these settings."])
+			self:Print(L["this string is too long to be imported back -- a very long phrase box under Words and emotes is the usual cause. Shorten it if you want to share these settings."])
 		end
 	elseif input == "import" then
 		if rest == "" then

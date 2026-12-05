@@ -7,9 +7,9 @@ local L = ns.L
 local layout = {
 			title = L["My own buffs"],
 			blurb = L["Reminders for your own buffs, weapon oils, food, flasks and scrolls."],
-			icon = "Interface\\Icons\\Spell_Holy_InnerFire",
+			icon = "Interface\\AddOns\\Manners\\Textures\\Menu\\Self",
 			sections = {
-				{ key = "self.myself", header = "who.myselfHeader", items = {
+				{ key = "self.myself", title = L["My reminders"], items = {
 					"who.self",
 					-- Only the families this character knows are shown (their own rule).
 					{ "who.own_omen", indent = true },
@@ -67,11 +67,9 @@ local layout = {
 					-- Forever's Find Treasure, kept on beside a gathering tracking.
 					{ "who.own_findtreasure", indent = true },
 				} },
-				{ key = "self.when", title = L["When my own buffs come up"], items = {
-					-- Where the reminders come up.
-					"who.ownCities",
-					"who.ownDungeons",
-					{ "who.ownFoodOutside", indent = true },
+				{ key = "self.when", title = L["When reminders appear"], items = {
+					-- Where they come up is on Places (the cities, and the dungeons
+					-- and raids that consumables are kept to).
 					"who.ownItemsLast",
 					"who.ownHoldMoving",
 					-- The consumables on a button of their own (Prompt/Supplies.lua).
@@ -89,7 +87,7 @@ local layout = {
 					-- Why a buff of your own is not being offered, under the switches.
 					"diagnostics.ownDiag",
 				} },
-				{ key = "self.topUp", header = "when.selfHeader", items = {
+				{ key = "self.topUp", title = L["Top-ups"], items = {
 					"when.selfTopUp",
 					{ "when.selfLead", indent = true },
 					{ "when.selfLeadNote", indent = true },
@@ -185,6 +183,13 @@ local layout = {
 			},
 		}
 
+
+-- The headers the sections above are titled in place of (the fallback dialog
+-- keeps them).
+if ns.WindowLayout and ns.WindowLayout.unplaced then
+	ns.WindowLayout.unplaced["who.myselfHeader"] = true
+	ns.WindowLayout.unplaced["when.selfHeader"] = true
+end
 
 api:RegisterOptionsPage("self", function()
 	return { type = "group", name = L["My own buffs"], args = {} }

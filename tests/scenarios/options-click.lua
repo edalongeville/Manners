@@ -50,7 +50,7 @@ do
 	if ns and not click then
 		fail(scenario, "SKIPPED -- there is no click tab")
 	elseif click then
-		if click.name ~= "What I say" then
+		if click.name ~= "Words and emotes" then
 			fail(scenario, "the tab is called " .. tostring(click.name))
 		end
 		if click.order ~= 4 then

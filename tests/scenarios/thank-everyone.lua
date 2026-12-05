@@ -769,7 +769,7 @@ do
 		local text = note and type(note.name) == "function" and note.name() or ""
 		if not text:find("no buffs it can cast", 1, true) then
 			fail(scenario, "SKIPPED -- Start here does not say the rogue has nothing: " .. text)
-		elseif not (text:find("/thank people who buff me", 1, true) and text:find("What I say", 1, true)) then
+		elseif not (text:find("/thank people who buff me", 1, true) and text:find("Words and emotes", 1, true)) then
 			fail(scenario, "a rogue's Start here does not point at the /thank: " .. text)
 		end
 	end)

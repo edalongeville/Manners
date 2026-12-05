@@ -20,45 +20,20 @@ mutate(THEME, "\tHidePill(card, #pill.layers + 1)\n\t-- Slices made here, at lay
 
 LAYOUT = "Options/Window/Layout.lua"
 
-mutate(LAYOUT, "\t\t\t\t\t\"who.quietInTowns\",\n"
-       "\t\t\t\t\t-- Cities and inns, cities only or inns only.\n"
-       "\t\t\t\t\t{ \"who.quietInTownsWhere\", indent = true },\n"
-       "\t\t\t\t\t-- Only the short buffs, where the rule above holds everything.\n"
-       "\t\t\t\t\t\"who.quietShortInTowns\",\n"
-       "\t\t\t\t\t{ \"who.quietShortMinutes\", indent = true },\n"
-       "\t\t\t\t\t\"who.quietInInstances\",\n\t\t\t\t\t\"who.quietTargets\",\n\t\t\t\t} },\n"
-       "\t\t\t\t{ key = \"quiet.group\", title = L[\"In a party or a raid\"], items = {\n",
-       "\t\t\t\t} },\n"
-       "\t\t\t\t{ key = \"quiet.group\", title = L[\"In a party or a raid\"], items = {\n",
+mutate(LAYOUT, "\t\t\t\t{ key = \"quiet.instances\", title = L[\"Dungeons and raids\"], items = {\n"
+       "\t\t\t\t\t\"who.quietInInstances\",\n"
+       "\t\t\t\t} },\n",
+       "",
        "ux-redesign: the place rules are not under Hold back",
        expect="ux-redesign: the place rules lead Hold back on Quiet times", script=S)
 
-mutate("Modules/MyBuffs/Layout.lua", "\t\t\t\t\t\"who.ownCities\",\n\t\t\t\t\t\"who.ownDungeons\",\n\t\t\t\t\t{ \"who.ownFoodOutside\", indent = true },\n\t\t\t\t\t\"who.ownItemsLast\",\n"
-       "\t\t\t\t\t\"who.ownHoldMoving\",\n"
-       "\t\t\t\t\t-- The consumables on a button of their own (Prompt/Supplies.lua).\n"
-       "\t\t\t\t\t\"who.ownApart\",\n"
-       "\t\t\t\t\t-- The item's name under it, or the icon alone (asked for on CurseForge).\n"
-       "\t\t\t\t\t{ \"who.ownApartName\", indent = true },\n"
-       "\t\t\t\t\t-- Where it sits, then its key, set here rather than\n"
-       "\t\t\t\t\t-- only under Key Bindings.\n"
-       "\t\t\t\t\t{ \"who.ownApartMove\", indent = true },\n"
-       "\t\t\t\t\t{ \"who.ownApartKey\", indent = true },\n"
-       "\t\t\t\t\t-- A warrior's shout for himself, alone (shown to a warrior only).\n"
-       "\t\t\t\t\t\"who.ownShout\",\n"
-       "\t\t\t\t\t-- The spells of those families you know, to leave out one by one.\n"
-       "\t\t\t\t\t\"who.own_leave\",\n",
-       "\t\t\t\t\t\"who.own_leave\",\n"
-       "\t\t\t\t\t\"who.ownCities\",\n\t\t\t\t\t\"who.ownDungeons\",\n\t\t\t\t\t{ \"who.ownFoodOutside\", indent = true },\n\t\t\t\t\t\"who.ownItemsLast\",\n"
-       "\t\t\t\t\t\"who.ownHoldMoving\",\n"
-       "\t\t\t\t\t\"who.ownApart\",\n"
-       "\t\t\t\t\t{ \"who.ownApartMove\", indent = true },\n"
-       "\t\t\t\t\t{ \"who.ownApartKey\", indent = true },\n"
-       "\t\t\t\t\t\"who.ownShout\",\n",
+mutate(LAYOUT, "\t\t\t\t\t\"who.ownCities\",\n",
+       "",
        "ux-redesign: the place switches read as items of Never remind me about",
        expect="ux-redesign: the Myself place switches come before Never remind me about", script=S)
 
-mutate("Modules/MyBuffs/Layout.lua", "{ key = \"self.topUp\", header = \"when.selfHeader\", items = {",
-       "{ key = \"self.topUp\", header = \"when.buffedHeader\", items = {",
+mutate("Modules/MyBuffs/Layout.lua", "{ key = \"self.topUp\", title = L[\"Top-ups\"], items = {",
+       "{ key = \"self.topUp\", title = L[\"Topping people up\"], items = {",
        "ux-redesign: your own top-ups back under other people's",
        expect="ux-redesign: your own top-ups have a section of their own", script=S)
 
@@ -231,8 +206,8 @@ mutate("Options/Who.lua", "\t\tif #blessings > 0 then list = table.concat(blessi
        "ux-redesign: Beacon of Light listed among the blessings",
        expect="ux-redesign: Beacon of Light is not one of the blessings", script=S)
 
-mutate("Options/Who.lua", " or key == \"ownDungeons\"\n",
-       "\n",
+mutate("Options/Window/Layout.lua", "\t\t\t\t\t\"who.ownDungeons\",\n",
+       "",
        "ux-redesign: a hunter cannot hold his consumables to dungeons",
        expect="ux-redesign: a class with nothing for others has Consumables only", script=S)
 
@@ -312,7 +287,7 @@ mutate("Options/Shared.lua", "\t\tif entry.name ~= showing.name then others = ot
        "ux-redesign: the one on the prompt counted as waiting",
        expect="ux-redesign: the pages say who is on the prompt right now", script=S)
 
-mutate(LAYOUT, "\t\t\t\t{ key = \"when.now\", items = { \"when.rightNow\" } },\n",
+mutate(LAYOUT, "\t\t\t\t{ key = \"general.now\", items = { \"who.rightNow\" } },\n",
        "",
        "ux-redesign: When to offer does not say who is on the prompt",
        expect="ux-redesign: the pages say who is on the prompt right now", script=S)

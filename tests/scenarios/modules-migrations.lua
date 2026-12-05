@@ -713,7 +713,7 @@ do
 	local opened, marker = 0, ns.db.profile.moduleWelcome1125
 	local oldOpen = ns.OpenOptions
 	ns.OpenOptions = function(page, quiet)
-		if page ~= "modules" or quiet ~= true then fail(scenario, "opened " .. tostring(page)) end
+		if page ~= "general" or quiet ~= true then fail(scenario, "opened " .. tostring(page)) end
 		opened = opened + 1
 	end
 	Mock.frameEvent("PLAYER_ENTERING_WORLD", true, false)
@@ -742,7 +742,7 @@ do
 	local opened = 0
 	local oldOpen = ns.OpenOptions
 	ns.OpenOptions = function(page, quiet)
-		if page ~= "modules" or quiet ~= true then fail(scenario, "wrong chooser arguments") end
+		if page ~= "general" or quiet ~= true then fail(scenario, "wrong chooser arguments") end
 		opened = opened + 1
 	end
 	Mock.frameEvent("PLAYER_ENTERING_WORLD", true, false)
@@ -796,7 +796,7 @@ do
 	local first, opened = ns.db.profile, 0
 	local oldOpen = ns.OpenOptions
 	ns.OpenOptions = function(page)
-		if page ~= "modules" then fail(scenario, "wrong chooser page") end
+		if page ~= "general" then fail(scenario, "wrong chooser page") end
 		opened = opened + 1
 	end
 	Mock.frameEvent("PLAYER_ENTERING_WORLD", true, false)

@@ -351,6 +351,8 @@ do
 		end
 
 		-- A section title's rule runs on from the title, on its line.
+		ns.OpenOptions("people")
+		ns.Prompt:ExitTest()
 		local w = UI.Where("who.owed")
 		local sec = w and w.sec
 		if sec and sec.title and sec.rule and shown(sec.rule) then
@@ -361,7 +363,7 @@ do
 				fail(scenario, ("the rule starts at %s %d,%d, not after the title on its line"):format(tostring(point), x, -y))
 			end
 		else
-			fail(scenario, "SKIPPED -- Offer my buff to has no title")
+			fail(scenario, "SKIPPED -- Who I buff has no title")
 		end
 
 		-- Snooze says it opens a menu.

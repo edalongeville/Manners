@@ -63,8 +63,8 @@ if ns then
 		fail(scenario, "Manners does not hold every optional-module control and description")
 	end
 	local where = ns.WindowUI.Where("general.modulesCombat")
-	if not (where and where.page == "modules") then
-		fail(scenario, "optional-module controls are not on the Modules page")
+	if not (where and where.page == "combat") then
+		fail(scenario, "optional-module controls are not on their module's own page")
 	end
 end
 Mock.reset()

@@ -138,7 +138,7 @@ do
 		end
 		f.whenBuffed = "always"
 		local text = optionText(note.name)
-		if not (text:find("My target first", 1, true) and text:find("Who to buff", 1, true)) then
+		if not (text:find("My target first", 1, true) and text:find("People", 1, true)) then
 			fail(scenario, "the Always note does not name My target first and its tab: " .. text)
 		end
 		f.whenBuffed = saved

@@ -47,10 +47,10 @@ end
 -- ------------------------------------------------------------------ 1
 local scenario = "menupass-skip: the right-click lengths lead Who to skip, open"
 for _, class in ipairs({ "MAGE", "HUNTER" }) do
-	with(scenario, class, "skip", function(ns, UI)
+	with(scenario, class, "people", function(ns, UI)
 		local layout = ns.WindowLayout
 		local spot = {}
-		for i, sec in ipairs(layout.pages.skip.sections) do
+		for i, sec in ipairs(layout.pages.people.sections) do
 			for _, item in ipairs(sec.items or {}) do
 				local path = type(item) == "table" and item[1] or item
 				spot[path] = { index = i, sec = sec }
@@ -62,14 +62,14 @@ for _, class in ipairs({ "MAGE", "HUNTER" }) do
 			if not at then
 				fail(scenario, class .. ": " .. path .. " is not on Who to skip")
 			else
-				if at.sec.key ~= "skip.rightClick" then fail(scenario, class .. ": " .. path .. " is in " .. tostring(at.sec.key)) end
+				if at.sec.key ~= "people.rightClick" then fail(scenario, class .. ": " .. path .. " is in " .. tostring(at.sec.key)) end
 				if at.sec.fold then fail(scenario, class .. ": " .. path .. " is in a fold") end
-				if not (spot["skip.lead"] and at.index < spot["skip.lead"].index) then
+				if not (spot["people.skip"] and at.index < spot["people.skip"].index) then
 					fail(scenario, class .. ": After a right-click does not come before Players to skip")
 				end
 			end
 			-- 1.12.1: the Simple view keeps only the essentials; the lengths are in the full view.
-			if UI.PageOf(path) ~= "skip" then fail(scenario, class .. ": " .. path .. " is on the page " .. tostring(UI.PageOf(path))) end
+			if UI.PageOf(path) ~= "people" then fail(scenario, class .. ": " .. path .. " is on the page " .. tostring(UI.PageOf(path))) end
 			if not UI.RowShown(path) then fail(scenario, class .. ": " .. path .. " is not drawn on Who to skip") end
 		end
 	end)
@@ -77,7 +77,7 @@ end
 
 -- ------------------------------------------------------------------ 2
 scenario = "menupass-skip: the box reads seconds and minutes"
-with(scenario, "MAGE", "skip", function(ns, UI)
+with(scenario, "MAGE", "people", function(ns, UI)
 	local secs, mins = UI.RowFor("advanced.skipSeconds"), UI.RowFor("advanced.ownSkipMinutes")
 	if not (secs and secs.box and mins and mins.box) then
 		fail(scenario, "no slider rows for the two lengths")
@@ -106,7 +106,7 @@ end)
 
 -- ------------------------------------------------------------------ 3
 scenario = "menupass-skip: a length typed with a unit is kept in the setting's own"
-with(scenario, "MAGE", "skip", function(ns, UI)
+with(scenario, "MAGE", "people", function(ns, UI)
 	local secs, mins = UI.RowFor("advanced.skipSeconds"), UI.RowFor("advanced.ownSkipMinutes")
 	if not (secs and secs.box and mins and mins.box) then
 		fail(scenario, "no slider rows for the two lengths")
@@ -152,7 +152,7 @@ end)
 
 -- ------------------------------------------------------------------ 5
 scenario = "menupass-skip: Who to skip's reset puts the lengths back and rescans, When to offer's leaves them"
-with(scenario, "MAGE", "skip", function(ns, UI)
+with(scenario, "MAGE", "people", function(ns, UI)
 	local Page = ns.OptionsPage
 	local timing, defaults = ns.db.profile.timing, ns.defaults.profile.timing
 	local scans = 0
@@ -167,7 +167,7 @@ with(scenario, "MAGE", "skip", function(ns, UI)
 	if timing.skipSeconds ~= 600 or timing.ownSkipMinutes ~= 45 then
 		fail(scenario, "When to offer's reset put the right-click lengths back")
 	end
-	press("skip")
+	press("people")
 	ns.addon.StartScanner = real
 	if timing.skipSeconds ~= defaults.skipSeconds then fail(scenario, "Who to skip's reset left skipSeconds at " .. tostring(timing.skipSeconds)) end
 	if timing.ownSkipMinutes ~= defaults.ownSkipMinutes then fail(scenario, "Who to skip's reset left ownSkipMinutes at " .. tostring(timing.ownSkipMinutes)) end

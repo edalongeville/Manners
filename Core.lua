@@ -5274,7 +5274,7 @@ function ns.NothingToCast()
 			return L["Automatic never offers %s"]:format(ns.BuffName(buff))
 		end
 	end
-	return L["every spell you know is switched off under Who to buff"]
+	return L["every spell you know is switched off under Buffs I give"]
 end
 
 -- Whether the buff walk reads ns.lastGave back for this character. Not for a

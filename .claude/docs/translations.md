@@ -50,15 +50,24 @@ it opens on its first tab, every section sits in exactly one tab, and
 `UI.SubInView` falls back to the first tab for a nil or stale choice. They live
 in the layout, not the AceConfig definition, which rejects unknown keys.
 
-The pages, in the sidebar's order: `general` (Start here); `who`, `skip`,
-`when`; `click` (What I say), `quiet`; `fight` (In a fight), `appearance`
-(Look); `modules` (Optional modules), then module-owned `pet` (My pet,
-hunters only) and `self` (My own buffs); `profiles`, `diagnostics`. The
-sidebar groups them under Buffing, Speech, Prompt, Optional modules and
-Support. A section key always starts with its page id and changes when
-the section moves (`layout.lua` checks it); a setting key never does, so a
-move needs no migration. `renamedFolds` (old section key -> new) carries a
-fold's saved open state across such a move.
+The pages, in the sidebar's order (page ids; titles in brackets): `general`
+(Home); Buffing: `who` (Buffs I give), `people` (People: who gets your buffs, who
+comes first, who is skipped, the never-offer list), `when` (Favours and top-ups),
+`quiet` (Places); The prompt: `click` (Words and emotes), `appearance` (Prompt
+look); Optional modules, each with its own switch at the right of its row: `self`
+(My own buffs), `combat` (In a fight), `services`, `pet` (Pets), `achievements`;
+and fixed at the foot `profiles`, `diagnostics`. Every module page exists
+whether the module is loaded or not and leads with the module's own controls
+(`ModuleLead`: its switch, state, Cancel change and Reload now, never reloading by
+itself); a loaded module's own layout replaces the page's body
+(`api:RegisterOptionsPage`). The old ids `skip`, `modules` and `fight` are
+`pageAliases`; the old titles (Who to buff, Who to skip, When to offer, Quiet
+times, What I say, Look, Combat, Start here, Choose modules, My pet) are
+`pageNames`, search words for the page that has the controls now. A section key
+always starts with its page id and changes when the section moves (`layout.lua`
+checks it); a setting key never does, so a move needs no migration.
+`renamedFolds` (old section key -> new) carries a fold's saved open state across
+such a move.
 
 Text that points at a control names its page through `Page.TabOf(path)` and
 `Page.RefTo(label, path)` (`Options/Shared.lua`). Both read `L` when they are

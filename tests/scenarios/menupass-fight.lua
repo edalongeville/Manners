@@ -91,8 +91,8 @@ do
 		for _, path in ipairs(FIGHT) do
 			if onLook[path] then fail(scenario, "Look still holds " .. path) end
 		end
-		if ns.OptionsPage.TAB.fight ~= ns.L["In a fight"] then
-			fail(scenario, "the page's name is " .. tostring(ns.OptionsPage.TAB.fight))
+		if ns.OptionsPage.TAB.combat ~= ns.L["In a fight"] then
+			fail(scenario, "the page's name is " .. tostring(ns.OptionsPage.TAB.combat))
 		end
 		ns.OpenOptions("combat")
 		if (UI.visiblePages or {}).fight then fail(scenario, "In a fight stays in the sidebar with nothing on it") end
@@ -141,7 +141,7 @@ do
 		for _, name in ipairs(fields) do
 			if p[name] ~= d[name] then fail(scenario, "In a fight's reset left " .. name .. " at " .. tostring(p[name])) end
 		end
-		local list = ns.OptionsPage.RESET.fight
+		local list = ns.OptionsPage.RESET.combat
 		local listed = {}
 		for _, path in ipairs(list or {}) do listed[path] = true end
 		for _, path in ipairs({ "prompt.hideInFight", "prompt.breakFree", "beast.fightMend", "prompt.cureFight", "prompt.fightButtons" }) do

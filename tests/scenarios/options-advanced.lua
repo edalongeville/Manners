@@ -83,7 +83,7 @@ local PLACED = {
 		{ "advanced.restoreTarget", folded = true }, { "advanced.noTargetNote", folded = true },
 	},
 	-- Who to skip: how long a right-click skips, open under its own heading.
-	skip = {
+	people = {
 		{ "advanced.skipSeconds" }, { "advanced.ownSkipMinutes" }, { "advanced.ownSkipChoices" },
 	},
 	appearance = {
@@ -621,7 +621,7 @@ do
 			ns.OptionsTab = realTab
 			return hidden and true or false
 		end
-		for _, pageId in ipairs({ "who", "skip", "when", "click", "appearance" }) do
+		for _, pageId in ipairs({ "who", "people", "when", "click", "appearance" }) do
 			if hiddenOn(pageId) then fail(scenario, "the reset is hidden on " .. pageId) end
 		end
 		for _, pageId in ipairs({ "general", "profiles", "diagnostics" }) do
@@ -632,7 +632,7 @@ do
 		-- Who to skip open: its four go back, When to offer's stay.
 		local f = ns.db.profile.filters
 		f.minLevel, f.whenBuffed = 40, "always"
-		pressReset(ns, "skip", { scan = 0, save = 0, style = 0, macro = 0, redraw = 0, clamp = 0 })
+		pressReset(ns, "people", { scan = 0, save = 0, style = 0, macro = 0, redraw = 0, clamp = 0 })
 		if f.minLevel ~= ns.defaults.profile.filters.minLevel then
 			fail(scenario, "with Who to skip open, the reset did not put Skip players below level back")
 		end

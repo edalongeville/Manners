@@ -116,7 +116,7 @@ for _, case in ipairs(CASES) do
 	local scenario = "hunt25-plates: " .. case.label .. ": Who to buff says the nameplates are off while passers-by are on"
 	session(scenario, case, plates(case, "off"), { crowd = true }, function(ns, box)
 		ns.db.profile.sources.strangers = true
-		ns.OpenOptions("who")
+		ns.OpenOptions("people")
 		local UI = ns.WindowUI
 		for _, key in ipairs({ "strangersPlatesNote", "strangersShowPlates" }) do
 			if modelShown(ns, key) ~= true then fail(scenario, "the model does not show " .. key) end
@@ -172,7 +172,7 @@ for _, case in ipairs(CASES) do
 			ns.db.profile.sources.strangers = strangers
 			if groupOnly then ns.OnlyReachesGroup = function() return true end end
 			if noClassBuffs then ns.caps.hasClassBuffs = false end
-			ns.OpenOptions("who")
+			ns.OpenOptions("people")
 			local UI = ns.WindowUI
 			for _, key in ipairs({ "strangersPlatesNote", "strangersShowPlates" }) do
 				local got = modelShown(ns, key)
@@ -199,7 +199,7 @@ for _, case in ipairs(CASES) do
 	local scenario = "hunt25-plates: " .. case.label .. ": Show friendly nameplates turns them on out of combat only"
 	session(scenario, case, plates(case, "off"), { crowd = true }, function(ns, box)
 		ns.db.profile.sources.strangers = true
-		ns.OpenOptions("who")
+		ns.OpenOptions("people")
 		local UI = ns.WindowUI
 		local row = UI.RowFor(BUTTON)
 		if not (row and row.button and UI.RowShown(BUTTON)) then
@@ -286,14 +286,14 @@ for _, case in ipairs(CASES) do
 			fail(scenario, "the press never said passers-by are seen through them: " .. text)
 		end
 		-- The names as the window shows them, so a translation agrees with it.
-		ns.OpenOptions("who")
+		ns.OpenOptions("people")
 		local UI = ns.WindowUI
 		local row = UI.RowFor(BUTTON)
 		local label = row and ns.WindowBind.Text(row.item, "name")
 		if not (label and text:find(label, 1, true)) then
 			fail(scenario, "the press does not name the button the window shows (" .. tostring(label) .. "): " .. text)
 		end
-		local tab = ns.OptionsPage and ns.OptionsPage.TAB and ns.OptionsPage.TAB.who
+		local tab = ns.OptionsPage and ns.OptionsPage.TAB and ns.OptionsPage.TAB.people
 		if not (tab and text:find(tab, 1, true)) then
 			fail(scenario, "the press does not name the tab " .. tostring(tab) .. ": " .. text)
 		end

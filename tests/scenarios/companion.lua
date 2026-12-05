@@ -64,7 +64,11 @@ do
 		if companionEntry(ns) then fail(scenario, "a moment was offered with the switch off") end
 		if not findOption(ns.optionsTable, "beastCompanion") then fail(scenario, "a rogue has no Moments with my companion") end
 		local page = ns.WindowLayout.pages.pet
-		if not (page and page.sections and page.sections[1] and page.sections[1].items[1] == "who.beastCompanion") then
+		local holds = false
+		for _, sec in ipairs(page and page.sections or {}) do
+			if sec.items and sec.items[1] == "who.beastCompanion" then holds = true end
+		end
+		if not holds then
 			fail(scenario, "a rogue has no My companion page with the switch on it")
 		end
 	end)

@@ -148,8 +148,9 @@ do
 	session(scenario, { page = "quiet" }, function(ns, UI)
 		for _, path in ipairs({ "who.quietInTowns", "who.quietInInstances" }) do
 			local page, sec = placed(UI, path)
-			if page ~= "quiet" or sec ~= "quiet.holdBack" then
-				fail(scenario, ("%s is on %s, %s, not under Hold back on Quiet times"):format(path, tostring(page), tostring(sec)))
+			local want = path == "who.quietInTowns" and "quiet.towns" or "quiet.instances"
+			if page ~= "quiet" or sec ~= want then
+				fail(scenario, ("%s is on %s, %s, not under %s on Places"):format(path, tostring(page), tostring(sec), want))
 			elseif not UI.RowShown(path) then
 				fail(scenario, path .. " is not drawn on Quiet times")
 			end
@@ -176,9 +177,11 @@ end
 do
 	local scenario = "ux-redesign: the Myself place switches come before Never remind me about"
 	session(scenario, { page = "self" }, function(ns, UI)
-		before(UI, scenario, "who.own_tracking", "who.ownCities")
-		before(UI, scenario, "who.ownCities", "who.ownDungeons")
-		before(UI, scenario, "who.ownDungeons", "who.own_leave")
+		-- Where the reminders come up is on Places now (Cities and inns, Consumables).
+		for _, path in ipairs({ "who.ownCities", "who.ownDungeons" }) do
+			local page = placed(UI, path)
+			if page ~= "quiet" then fail(scenario, path .. " is on " .. tostring(page) .. ", not on Places") end
+		end
 		before(UI, scenario, "who.own_leave", "diagnostics.ownDiag")
 	end)
 end
@@ -189,8 +192,8 @@ do
 	local scenario = "ux-redesign: your own top-ups have a section of their own and their 0 explained"
 	session(scenario, { page = "self" }, function(ns, UI)
 		local page, sec, _, s = placed(UI, "when.selfTopUp")
-		if page ~= "self" or sec ~= "self.topUp" or not (s and s.def.header == "when.selfHeader") then
-			fail(scenario, "Top up my own buffs is not under Topping up early (" .. tostring(sec) .. ")")
+		if page ~= "self" or sec ~= "self.topUp" or not (s and s.def.title == ns.L["Top-ups"]) then
+			fail(scenario, "Top up my own buffs is not under Top-ups (" .. tostring(sec) .. ")")
 		end
 		before(UI, scenario, "when.selfTopUp", "when.selfLead")
 		before(UI, scenario, "when.selfLead", "when.selfLeadNote")
@@ -318,6 +321,7 @@ do
 		ns.RefreshOptionsDisplay()
 		local label = ns.L["My party and raid"]
 		for _, path in ipairs({ "who.groupBuffsUse", "who.skipRaidGroups" }) do
+			UI.ShowPage(path == "who.skipRaidGroups" and "people" or "who")
 			local note = offNote(UI, path)
 			if not (note and note:find(label, 1, true)) then
 				fail(scenario, path .. " greyed by My party and raid says " .. tostring(note))
@@ -338,6 +342,7 @@ do
 		end
 		s.group = true
 		ns.RefreshOptionsDisplay()
+		UI.ShowPage("who")
 		if offNote(UI, "who.groupBuffsUse") then fail(scenario, "the note stayed once the switch was back on") end
 	end)
 end
@@ -366,7 +371,7 @@ end
 -- offered in cities and inns, and says so.
 do
 	local scenario = "ux-redesign: Only in cities and inns greys under Offer nothing in cities and inns"
-	session(scenario, { page = "who" }, function(ns, UI)
+	session(scenario, { page = "quiet" }, function(ns, UI)
 		local f = ns.db.profile.filters
 		local item = ns.WindowBind.Item("who.restingOnly")
 		f.quietInTowns = false
@@ -376,7 +381,7 @@ do
 		if not ns.WindowBind.Disabled(item) then fail(scenario, "the two contradicting switches can both be on") end
 		local quiet = ns.WindowBind.Text(ns.WindowBind.Item("who.quietInTowns"), "name")
 		local note = offNote(UI, "who.restingOnly")
-		if not (note and note:find(quiet, 1, true) and note:find(ns.L["Quiet times"], 1, true)) then
+		if not (note and note:find(quiet, 1, true) and note:find(ns.L["Places"], 1, true)) then
 			fail(scenario, "the greyed switch does not say which switch, on which page: " .. tostring(note))
 		end
 	end)
@@ -413,12 +418,14 @@ do
 			return
 		end
 		local sections = ns.WindowLayout.pages.general.sections
-		if not (sections[1].key == "general.lead" and sections[2].key == "general.firstRun") then
+		if not (sections[2].key == "general.lead" and sections[3].key == "general.firstRun") then
 			fail(scenario, "the paragraph about the prompt does not come before the questions")
 		end
+		UI.ShowPage("people")
 		for _, path in ipairs({ "general.quickWho", "general.quickWhoSummary" }) do
 			if UI.RowShown(path) then fail(scenario, path .. " asks again under Quick setup") end
 		end
+		UI.ShowPage("general")
 		expectName(ns, scenario, "general.firstDone", ns.L["Use these"])
 		expectName(ns, scenario, "general.firstSkip", ns.L["Not now"])
 		for _, pair in ipairs({ { "general.firstDone", "general.firstSkip" }, { "general.makeMacro", "general.openBindings" } }) do
@@ -438,6 +445,7 @@ do
 			fail(scenario, ("the two questions' dropdowns are %d and %d wide"):format(who.field:GetWidth(), voice.field:GetWidth()))
 		end
 		ns.QuickSetup.FinishFirstRun(false)
+		UI.ShowPage("people")
 		if not UI.RowShown("general.quickWho") then fail(scenario, "Offer my buff to is not back once Quick setup is done") end
 	end)
 end
@@ -587,7 +595,7 @@ end
 
 do
 	local scenario = "ux-redesign: Skip players below level says what 1 means"
-	session(scenario, { page = "skip" }, function(ns, UI)
+	session(scenario, { page = "people" }, function(ns, UI)
 		ns.db.profile.filters.minLevel = 1
 		ns.RefreshOptionsDisplay()
 		if not UI.RowShown("who.minLevelNote") then fail(scenario, "at 1 the slider's 1 is not explained") end
@@ -626,7 +634,7 @@ end
 -- The new rows of 1.11.11, read on the clients that have them.
 do
 	local scenario = "ux-redesign: Earth Shield's shaman is not told it is cast on herself"
-	session(scenario, { flavour = "mists", class = "SHAMAN", known = { 974, 324 }, page = "who" }, function(ns, UI)
+	session(scenario, { flavour = "mists", class = "SHAMAN", known = { 974, 324 }, page = "people" }, function(ns, UI)
 		local item = ns.WindowBind.Item("who.strangersNote")
 		if not (item and UI.RowShown("who.strangersNote")) then
 			fail(scenario, "SKIPPED -- no passers-by note for a mists shaman")
@@ -660,7 +668,9 @@ end
 do
 	local scenario = "ux-redesign: a class with nothing for others has Consumables only in dungeons and raids"
 	session(scenario, { class = "HUNTER", known = { 13165, 13163 }, page = "self" }, function(ns, UI)
-		if not UI.RowShown("who.self") then
+		local hasMyself = UI.RowShown("who.self")
+		UI.ShowPage("quiet")
+		if not hasMyself then
 			fail(scenario, "SKIPPED -- the hunter has no Myself")
 		elseif not UI.RowShown("who.ownDungeons") then
 			fail(scenario, "a hunter cannot hold his food and flasks to dungeons")
@@ -856,7 +866,7 @@ do
 		ns.Prompt:ExitTest()
 		ns.RefreshOptionsDisplay()
 		local UI = ns.WindowUI
-		for _, pair in ipairs({ { "who", "who.rightNow" }, { "skip", "who.rightNowSkip" }, { "when", "when.rightNow" } }) do
+		for _, pair in ipairs({ { "general", "who.rightNow" } }) do
 			UI.ShowPage(pair[1])
 			if not UI.RowShown(pair[2]) then fail(scenario, pair[2] .. " is not drawn on " .. pair[1]) end
 		end

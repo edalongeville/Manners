@@ -55,11 +55,11 @@ if ns then
 		end
 		if Page.TabOf("nothing.here") ~= nil then fail(scenario, "an unplaced path got a page name") end
 		-- A translation, or a test's override, is followed at the moment it is asked.
-		ns.L["Quiet times"] = "X"
+		ns.L["Places"] = "X"
 		local named = Page.TabOf("when.hideMounted")
-		ns.L["Quiet times"] = nil
+		ns.L["Places"] = nil
 		if named ~= "X" then fail(scenario, "TabOf kept an old name for the page: " .. tostring(named)) end
-		if Page.TabOf("when.hideMounted") ~= "Quiet times" then fail(scenario, "TabOf did not give the name back") end
+		if Page.TabOf("when.hideMounted") ~= "Places" then fail(scenario, "TabOf did not give the name back") end
 	end
 end
 rawset(_G, "IsSpellKnown", known)
@@ -102,7 +102,7 @@ do
 					for _, word in ipairs(LITERALS) do
 						if code:find('L%["' .. word .. '"%]') then
 							local home = name == "Options/Shared.lua"
-								or (name == "Options/Window/Layout.lua" and code:find("title%s*=%s*L%["))
+								or (name == "Options/Window/Layout.lua" and (code:find("title%s*=%s*L%[") or code:find("^%s*%a+ = { L%[")))
 								or (name == "Options/Who.lua" and code:find("skipHeader", 1, true))
 							if not home then
 								fail(scenario, name .. ":" .. n .. " writes the page name " .. word .. " by hand: use Page.TabOf")

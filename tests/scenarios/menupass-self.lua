@@ -100,7 +100,7 @@ do
 	local scenario = "menupass-self: your own buffs are all on My own buffs"
 	with(scenario, { fortitude = true }, function(ns, UI)
 		local own = placed(ns, "self")
-		local want = { "who.self", "who.ownCities", "who.ownDungeons", "who.ownFoodOutside", "who.ownApart", "who.ownApartKey", "who.ownShout",
+		local want = { "who.self", "who.ownApart", "who.ownApartKey", "who.ownShout",
 			"who.ownScrolls", "who.ownSpellAdd", "diagnostics.ownDiag", "when.selfTopUp", "when.selfLead" }
 		-- Every own-buff family the layout places at all.
 		for id in pairs(ns.WindowLayout.pages) do
@@ -133,12 +133,12 @@ do
 			for _, id in ipairs(group) do sidebar[#sidebar + 1] = id end
 		end
 		local joined = " " .. table.concat(sidebar, " ") .. " "
-		if not joined:find("modules .-self services", 1) then
+		if not joined:find(" self combat services pet achievements ", 1, true) then
 			fail(scenario, "the sidebar is " .. table.concat(sidebar, " "))
 		end
 		-- The top-up heading no longer says what the page is called.
 		local top = section(ns, "self", "self.topUp")
-		if not (top and top.header == "when.selfHeader") then fail(scenario, "self.topUp has no Topping up early heading") end
+		if not (top and top.title == ns.L["Top-ups"]) then fail(scenario, "self.topUp has no Top-ups heading") end
 	end)
 end
 
@@ -161,7 +161,7 @@ do
 			"who.beastPraise", "who.beastMemory" }) do
 			if UI.PageOf(path) ~= "pet" then fail(scenario, path .. " is on " .. tostring(UI.PageOf(path)) .. ", not My pet") end
 		end
-		if ns.OptionsPage.TAB.pet ~= ns.L["My pet"] then fail(scenario, "the page's name is " .. tostring(ns.OptionsPage.TAB.pet)) end
+		if ns.OptionsPage.TAB.pet ~= ns.L["Pets"] then fail(scenario, "the page's name is " .. tostring(ns.OptionsPage.TAB.pet)) end
 		ns.OpenOptions()
 		if not UI.visiblePages.pet then fail(scenario, "a hunter's sidebar has no My pet") end
 		ns.OpenOptions("pet")
@@ -169,7 +169,8 @@ do
 	end)
 	with(scenario, { class = "MAGE" }, function(ns, UI)
 		ns.OpenOptions()
-		if UI.visiblePages.pet then fail(scenario, "a mage has a My pet page") end
+		-- The page is there for its module switch; the pet's own controls are not.
+		if UI.RowShown("who.beastAll") then fail(scenario, "a mage is shown the hunter's pet switch on Pets") end
 	end)
 end
 
@@ -181,7 +182,7 @@ do
 		if not ns.Beast.KnowsCare() then fail(scenario, "Beast.KnowsCare is false for a hunter who knows Call Pet") end
 		if not ns.OptionsPage.HasPrompt() then fail(scenario, "the options say a hunter with Call and Revive Pet has no prompt") end
 		ns.OpenOptions()
-		for _, id in ipairs({ "pet", "skip", "appearance" }) do
+		for _, id in ipairs({ "pet", "people", "appearance" }) do
 			if not UI.visiblePages[id] then fail(scenario, "the sidebar has no " .. id .. " page for him") end
 		end
 	end)

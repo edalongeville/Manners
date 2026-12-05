@@ -41,7 +41,7 @@ mutate("Modules/MyBuffs/Options.lua",
        "foodoutside: the switch is live with the main switch off",
        expect="foodoutside: the switch sits under Consumables only in dungeons and raids", script=S)
 
-mutate("Modules/MyBuffs/Layout.lua",
+mutate("Options/Window/Layout.lua",
        "\t\t\t\t\t{ \"who.ownFoodOutside\", indent = true },\n",
        "",
        "foodoutside: the switch is not placed on the page",

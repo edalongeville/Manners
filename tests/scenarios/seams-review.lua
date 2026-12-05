@@ -320,13 +320,13 @@ do
 			fail(scenario, ("My group's pets too is not right under My party and raid (group %d, pets %d)")
 				:format(group, pets))
 		end
-		if sharePage ~= page or shareSection.key ~= "who.group" then
+		if sharePage ~= page or shareSection.key ~= "people.raid" then
 			fail(scenario, "Share the group is not in the group's own section: " .. tostring(shareSection.key))
 		end
 		if shareSection == resSection then
 			fail(scenario, "Share the group is drawn among the resurrection's switches")
 		end
-		if resPage ~= page or tooSection ~= resSection or too ~= res + 1 then
+		if resPage ~= "who" or tooSection ~= resSection or too ~= res + 1 then
 			fail(scenario, ("the resurrection's switches do not follow one another (dead %d, passers-by %d)")
 				:format(res, too))
 		end

@@ -75,8 +75,8 @@ do
 	local scenario = "the Look tab reads in setup order"
 	local ns, tab, args = session(scenario)
 	if ns then
-		if tab.name ~= "Look" or tab.order ~= 5 then
-			fail(scenario, ("the tab is %s at order %s, not Look at 5"):format(
+		if tab.name ~= "Prompt look" or tab.order ~= 5 then
+			fail(scenario, ("the tab is %s at order %s, not Prompt look at 5"):format(
 				tostring(tab.name), tostring(tab.order)))
 		end
 		for i, key in ipairs(ORDER) do

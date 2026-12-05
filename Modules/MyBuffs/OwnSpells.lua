@@ -48,8 +48,8 @@ local TEXT = {
 	NOT_KNOWN = L["%s is not in your spellbook: Manners adds only a spell this character knows."],
 	PASSIVE = L["%s is passive: it is always on, with nothing to cast."],
 	HARMFUL = L["%s is cast on an enemy, so it cannot go on you."],
-	COVERED_OWN = L["Manners already reminds you of %s: its switch is %s, on Who to buff under Myself."],
-	COVERED_BUFF = L["%s is a buff Manners already offers: its switch is on Who to buff, under What to cast."],
+	COVERED_OWN = L["Manners already reminds you of %s: its switch is %s, on My own buffs under My reminders."],
+	COVERED_BUFF = L["%s is a buff Manners already offers: its switch is on Buffs I give, under What to cast."],
 	TWICE = L["%s is on your list already."],
 	FULL = L["Your list is full: ten spells at most. Remove one first."],
 	NO_AURA = L["%s left no aura on you that Manners could find after you cast it on yourself, so Manners cannot tell when it is up. It is off your list."],
@@ -59,7 +59,7 @@ local TEXT = {
 	NOT_NOW = L["%s (not in your spellbook now)"],
 	COVERED_NOW = L["%s (Manners now reminds you of it itself)"],
 	LIST_HEAD = L["Spells of your own (%d of %d):"],
-	LIST_NONE = L["No spells of your own yet. Add one on Who to buff, under Add a spell of my own, or with /manners spell add <name or id>."],
+	LIST_NONE = L["No spells of your own yet. Add one on My own buffs, under Add a spell of my own, or with /manners spell add <name or id>."],
 	USAGE = L["Type /manners spell add <name or id>, or /manners spell remove <name or id>."],
 }
 

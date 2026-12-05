@@ -182,15 +182,22 @@ own animation, picked from a gallery of cards.
 
 ## The options window
 
-### Start here
-Two questions for a new profile, a key for the prompt, the bar macro, and the
-game's friendly nameplates.
+The sidebar reads, top to bottom: *Home*; *Buffing* (Buffs I give, People,
+Favours and top-ups, Places); *The prompt* (Words and emotes, Prompt look);
+*Optional modules* (My own buffs, In a fight, Services, Pets, Achievements),
+each with its own switch at the right of its row; and Profiles and Diagnostics
+at the foot. The old page names (Start here, Who to buff, Who to skip, When to
+offer, Quiet times, What I say, Look, Combat, Choose modules) still find their
+new page in the search box.
 
-### Choose modules
-Turn the optional modules on and off.
+### Home
+Two questions for a new profile, a key for the prompt, the bar macro, the
+favour ledger, the minimap button and chat lines, and the game's friendly
+nameplates. A module's switch, its *Reload pending* state, *Cancel change* and
+*Reload now* are on the module's own page: nothing reloads by itself.
 
-### Who to buff
-What to cast, on whom: favours, your group, passers-by, yourself, a blessing
+### Buffs I give
+What to cast: the buff, its order, group buffs, a blessing
 for each class, Battle Shout for melee and tanks only. Each buff has its own tick box under
 *What to cast* (a warrior's Battle Shout and a warlock's Unending Breath too): untick one and it is
 never offered. *Take my shout off the prompt when a fight starts* (off) leaves nothing of your shout
@@ -204,13 +211,14 @@ pet takes the hits; a request by name, or your target under *Also offer to my ta
 *Fear Ward* (off until you tick it) goes to one tank of your group at a time, only while none of yours is
 on anybody in it and never while it cools down; a member of your group who asks for it by name gets it too.
 
-### Who to skip
-People left alone, the never-offer list, and how long a right-click skips.
+### People
+Who gets your buffs: favours, your group, passers-by, yourself, who comes first,
+the people left alone, the never-offer list, and how long a right-click skips.
 
-### When to offer
+### Favours and top-ups
 Favours, top-ups, timing and targeting.
 
-### Quiet times
+### Places
 Cities and inns, dungeons, battlegrounds, the mana floor, snooze. *Hide the prompt
 while I'm fishing* (off) keeps every offer away while a fishing pole is in your main
 hand, so a press never ends a cast; a lure for the pole still comes up.
@@ -218,7 +226,7 @@ hand, so a press never ends a cast; a lure for the pole still comes up.
 open or something is being made, so a press never gets in the way of the next make;
 it never holds anything back in a fight.
 
-### What I say
+### Words and emotes
 A quick choice that sets the rest, thanks, the line said when you buff, In
 character, whispers, and asking for a buff (with the order of the blessings
 to ask a paladin for). *Look puzzled at a buff that does nothing for me* (off) answers Blessing of
@@ -238,7 +246,7 @@ what to press. An interrupt card stays dark for a creature your interrupt did no
 that fight.
 For a hunter, *Warn me in a fight while my Aspect of the Pack is on* (Combat page, Actions to offer, Warnings) flashes a card whenever your own Pack is up in a fight; one click switches you to Aspect of the Hawk, or the aspect you picked in My own buffs. Off until you turn it on.
 
-### Look
+### Prompt look
 Four short tabs: *Panel style* (the look, its own settings, the icon), *Position*
 (move the prompt, size, the exact position), *Getting my attention* (flash,
 sound, the waiting list) and *Text* (font, wording, the hover tooltip). Every
@@ -258,12 +266,16 @@ button at the foot of the window has Discord, CurseForge and GitHub to copy.
 Each of your own buffs, consumables and spells or items of your own
 (Manners: My Buffs).
 
-### My companion
-Your companion pet, and moments with it: on the prompt, or by themselves as
-an /emote (Manners: Pets).
+### Services
+Water, food, portals, stones and the other courtesies you give on request
+(Manners: Services).
 
-### My pet
-Feed Pet, Mend Pet and pet care (Manners: Pets, hunters).
+### Pets
+Your companion pet, and moments with it: on the prompt, or by themselves as
+an /emote; for a hunter also Feed Pet, Mend Pet and pet care (Manners: Pets).
+
+### Achievements
+Quiet achievements for good manners (Manners: Achievements).
 
 ## Commands
 

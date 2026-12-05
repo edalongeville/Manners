@@ -62,7 +62,7 @@ do
 			end
 		end
 		if #QUIET ~= 18 then fail(scenario, "the scenario lists " .. #QUIET .. " controls, not 18") end
-		if ns.OptionsPage.TAB.quiet ~= ns.L["Quiet times"] then
+		if ns.OptionsPage.TAB.quiet ~= ns.L["Places"] then
 			fail(scenario, "the page's name is " .. tostring(ns.OptionsPage.TAB.quiet))
 		end
 		ns.OpenOptions("quiet")
@@ -81,7 +81,7 @@ do
 		for _, group in ipairs(ns.WindowLayout.groups) do
 			for _, id in ipairs(group) do sidebar[#sidebar + 1] = id end
 		end
-		if not table.concat(sidebar, " "):find("when click quiet fight appearance modules ", 1, true) then
+		if not table.concat(sidebar, " "):find("who people when quiet click appearance self ", 1, true) then
 			fail(scenario, "the sidebar is " .. table.concat(sidebar, " "))
 		end
 	end)
@@ -167,7 +167,7 @@ do
 				if not row.off then fail(scenario, path .. " is live with Say a line off") end
 				local note = W.OffNote(row) or ""
 				if not note:find(say, 1, true) then fail(scenario, path .. "'s note names no switch: " .. note) end
-				if not note:find(ns.L["What I say"], 1, true) then fail(scenario, path .. "'s note names no page: " .. note) end
+				if not note:find(ns.L["Words and emotes"], 1, true) then fail(scenario, path .. "'s note names no page: " .. note) end
 			end
 		end
 		local row = UI.RowFor("click.thankNotInGroup")
@@ -177,7 +177,7 @@ do
 			local note = W.OffNote(row) or ""
 			local emote = B.Text(B.Item("click.thankEmote"), "name")
 			local whisper = B.Text(B.Item("click.thankWhisper"), "name")
-			if not (note:find(emote, 1, true) and note:find(whisper, 1, true) and note:find(ns.L["What I say"], 1, true)) then
+			if not (note:find(emote, 1, true) and note:find(whisper, 1, true) and note:find(ns.L["Words and emotes"], 1, true)) then
 				fail(scenario, "the thank switch's note is " .. note)
 			end
 		end

@@ -8,8 +8,8 @@ S = "runscenarios.py"
 
 # Who to buff's dot blind to the nameplates.
 mutate("Options/Shared.lua",
-       "\t\t\tor (Page.PlatesWanted ~= nil and Page.PlatesWanted())\n",
-       "\t\t\tor false\n",
+       "\t\treturn NoSources() or (Page.PlatesWanted ~= nil and Page.PlatesWanted())\n",
+       "\t\treturn NoSources()\n",
        "plates-cta: no red dot for the nameplates",
        expect="Who to buff has no red dot", script=S)
 

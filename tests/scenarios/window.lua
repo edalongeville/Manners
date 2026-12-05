@@ -244,9 +244,8 @@ do
 		for _, group in ipairs(ns.WindowLayout.groups) do
 			for _, id in ipairs(group) do ids[#ids + 1] = id end
 		end
-		local journal = _G.C_PetJournal
-		local pet = (type(journal) == "table" and type(journal.GetSummonedPetGUID) == "function") and "pet " or ""
-		if table.concat(ids, " ") ~= "general who skip when click quiet fight appearance modules combat self services " .. pet .. "achievements profiles diagnostics" then
+		-- Every module has its page, loaded or not (Layout.lua, ModuleLead).
+		if table.concat(ids, " ") ~= "general who people when quiet click appearance self combat services pet achievements profiles diagnostics" then
 			fail(scenario, "the page ids are " .. table.concat(ids, " "))
 		end
 
@@ -484,7 +483,7 @@ end
 do
 	local scenario = "window: a fold's gold dot shows only while something in it differs from default"
 	with(scenario, {}, function(ns, UI)
-		ns.OpenOptions("who")
+		ns.OpenOptions("people")
 		local w = UI.Where("who.friends")
 		if not (w and w.sec.fold and w.sec.button) then
 			fail(scenario, "SKIPPED -- Friends and guildmates first is not in a fold")
@@ -595,19 +594,13 @@ end
 do
 	local scenario = "window: the reset button is hidden on Start here, Profiles and Diagnostics"
 	with(scenario, {}, function(ns, UI)
-		local want = { general = false, who = true, skip = true, when = true, click = true, quiet = true, fight = true, appearance = true,
-			modules = false, combat = true, achievements = false, self = true, pet = true, services = true,
+		local want = { general = false, who = true, people = true, when = true, click = true, quiet = true, appearance = true,
+			combat = true, achievements = false, self = true, pet = true, services = true,
 			profiles = false, diagnostics = false }
 		for _, group in ipairs(ns.WindowLayout.groups) do
 			for _, id in ipairs(group) do
 				ns.OpenOptions(id)
-				if id == "fight" and ns.OptionsTab() ~= id then
-					-- With Manners: Combat on, everything In a fight held is on Combat.
-					if UI.visiblePages.fight then fail(scenario, "In a fight stays in the sidebar with nothing on it") end
-				elseif id == "pet" and ns.OptionsTab() ~= id then
-					-- Only a hunter has My pet: a mage's sidebar leaves it out.
-					if UI.visiblePages.pet then fail(scenario, "a mage's sidebar lists My pet") end
-				elseif ns.OptionsTab() ~= id then
+				if ns.OptionsTab() ~= id then
 					fail(scenario, "SKIPPED -- a mage cannot open " .. id)
 				elseif shown(UI.footer.reset) ~= want[id] then
 					fail(scenario, ("the reset button is %s on %s"):format(shown(UI.footer.reset) and "shown" or "hidden", id))

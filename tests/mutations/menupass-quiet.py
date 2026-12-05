@@ -18,7 +18,7 @@ mutate("Options/Window/Layout.lua",
        expect="menupass-quiet: with only the whisper on", script=S)
 
 mutate("Options/Advanced.lua",
-       "\tkeep = function(path) return (path == \"speech.quietInParty\" or path == \"speech.quietInRaid\") and not HasClassBuffs() end,\n",
-       "",
+       "\t\treturn (path == \"speech.quietInParty\" or path == \"speech.quietInRaid\") and not HasClassBuffs()\n",
+       "\t\treturn false\n",
        "menupass-quiet: Quiet times' reset puts back a rogue's speech",
        expect="menupass-quiet: Quiet times' reset", script=S)

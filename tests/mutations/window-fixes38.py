@@ -50,7 +50,7 @@ mutate("Options/Start.lua",
 
 mutate("Options/Start.lua",
        "\t\t\t\tdesc = L[\"Leaves every setting as it is. You can make the same choices later on %s and %s.\"]\n"
-       "\t\t\t\t\t:format(TAB.who, TAB.click),\n",
+       "\t\t\t\t\t:format(TAB.people, TAB.click),\n",
        "\t\t\t\tdesc = L[\"Leaves every setting as it is. The same choices are below and on the other tabs.\"],\n",
        "window-fixes38: Not now promises the choices below",
        expect="window-fixes38: Quick setup is step 1 while it asks", script=S)

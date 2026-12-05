@@ -102,19 +102,19 @@ do
 	local scenario = "model: Who to buff's red dot is nothing to offer"
 	with(scenario, nil, nil, function(ns)
 		local empty = findOption(ns.optionsTable, "emptyWarning")
-		if warn(ns, "who") ~= false then
+		if warn(ns, "people") ~= false then
 			fail(scenario, "a mage offering to everybody has a red dot on Who to buff")
 		end
 		local s = ns.db.profile.sources
 		s.owed, s.group, s.strangers, s.asked, s.self = false, false, false, false, false
-		if warn(ns, "who") ~= true then
+		if warn(ns, "people") ~= true then
 			fail(scenario, "every source is off and Who to buff has no red dot")
 		end
 		if not shown(empty) then
 			fail(scenario, "the red dot shows over no warning: emptyWarning is hidden")
 		end
 		s.self = true
-		if warn(ns, "who") ~= false or shown(empty) then
+		if warn(ns, "people") ~= false or shown(empty) then
 			fail(scenario, "Myself alone still offers something, and Who to buff reads as empty")
 		end
 		s.owed, s.group, s.strangers = true, true, true
@@ -426,7 +426,9 @@ local EXPECTED = {
 		"sources.courtesyRefresh", "sources.courtesyPortals", "sources.courtesyHealthstones", "sources.courtesySummons",
 		"sources.courtesyTarget", "sources.courtesyAmount",
 	},
-	skip = { "filters.skipPvP", "filters.skipFighting", "filters.skipSameClass", "filters.skipGuilds", "filters.skipMuted", "filters.skipNearbyClasses", "filters.requireInRange", "filters.minLevel",
+	people = { "sources.owed", "sources.group", "sources.pets", "sources.share", "sources.strangers", "sources.strangerPets", "sources.asked",
+		"filters.proximity", "filters.skipRaidGroups", "priority.target", "priority.friends", "priority.readyCheck", "priority.revived", "priority.self",
+		"filters.skipPvP", "filters.skipFighting", "filters.skipSameClass", "filters.skipGuilds", "filters.skipMuted", "filters.skipNearbyClasses", "filters.requireInRange", "filters.minLevel",
 		"timing.skipSeconds", "timing.ownSkipMinutes", "timing.ownSkipChoices" },
 	when = {
 		"filters.whenBuffed", "filters.refreshUnder", "filters.refreshRaid",
@@ -442,6 +444,9 @@ local EXPECTED = {
 		-- In battlegrounds and arenas.
 		"battle.team", "battle.speak", "battle.thank", "battle.items",
 		"speech.quietInParty", "speech.quietInRaid", "prompt.thankNotInGroup",
+		-- Places also holds passers-by only while resting, asking in a city and the
+		-- own-buff reminders' places (their switches moved here from other pages).
+		"filters.restingOnly", "ask.inTowns", "ownBuffs.inCities", "ownBuffs.itemsInDungeons", "ownBuffs.foodOutside",
 	},
 	click = { "prompt.thankEmote", "prompt.thankEmoteToken", "prompt.thankEmoteMore", "prompt.thankOdd", "speech.enabled", "speech.channel",
 		"speech.onlyWhenReturning", "speech.firstNameOnly", "speech.mixedShare", "speech.lineEvery", "prompt.thankWhisper", "prompt.thankDelay",
@@ -463,7 +468,7 @@ local EXPECTED = {
 		"prompt.classLook", "prompt.classStyles",
 	},
 	-- In a fight: what the prompt does when a fight starts, and the buttons made for one.
-	fight = {
+	combat = {
 		"prompt.hideInFight", "prompt.fightRota",
 		"prompt.breakFree", "beast.fightMend", "prompt.cureFight", "prompt.cureFightEach",
 		"prompt.cureFightMods", "prompt.reactiveWards", "prompt.fightButtons",
@@ -485,7 +490,7 @@ local EXPECTED = {
 -- What each page's reset must leave alone, set to something of its own.
 local KEPT = {
 	who = { { "enabled", false } },
-	skip = { { "never", { ["Petra Stonewell"] = true } } },
+	people = { { "never", { ["Petra Stonewell"] = true } } },
 	when = { { "prompt.scale", 1.25 } },
 	self = { { "enabled", false } },
 	pet = { { "enabled", false } },
@@ -494,14 +499,14 @@ local KEPT = {
 	click = { { "speech.phrases", "my very own line" }, { "speech.presetChoice", "polite" } },
 	appearance = { { "prompt.x", 41 }, { "prompt.y", 123 }, { "prompt.point", "TOP" },
 		{ "prompt.relPoint", "TOP" }, { "prompt.locked", false } },
-	fight = { { "prompt.x", 41 }, { "prompt.locked", false } },
+	combat = { { "prompt.x", 41 }, { "prompt.locked", false } },
 	advanced = { { "prompt.x", 41 }, { "prompt.y", 123 }, { "prompt.point", "TOP" },
 		{ "prompt.relPoint", "TOP" }, { "prompt.scale", 1.25 }, { "filters.whenBuffed", "always" } },
 }
 -- The hooks each page's fields' own setters run, which its reset must run too.
 local HOOKS = {
 	who = { "style", "macro", "refresh", "broker" },
-	skip = { "scan" },
+	people = { "scan", "style", "macro", "refresh", "broker" },
 	when = { "save", "scan", "style", "macro" },
 	self = { "style", "macro", "refresh", "broker" },
 	pet = { "style", "macro", "refresh" },
@@ -509,7 +514,7 @@ local HOOKS = {
 	quiet = { "scan", "style", "macro", "refresh" },
 	click = { "macro", "broker", "refresh" },
 	appearance = { "clamp", "style", "macro" },
-	fight = { "style", "macro", "refresh" },
+	combat = { "style", "macro", "refresh" },
 	advanced = { "save", "scan", "style", "macro" },
 }
 
@@ -519,7 +524,7 @@ local function field(profile, path)
 	return profile, path
 end
 
-for _, pageId in ipairs({ "who", "skip", "when", "self", "pet", "services", "quiet", "click", "fight", "appearance", "advanced" }) do
+for _, pageId in ipairs({ "who", "people", "when", "self", "pet", "services", "quiet", "click", "combat", "appearance", "advanced" }) do
 	local scenario = "model: the reset puts " .. pageId .. " back"
 	with(scenario, nil, nil, function(ns)
 		local Page = ns.OptionsPage
@@ -527,6 +532,15 @@ for _, pageId in ipairs({ "who", "skip", "when", "self", "pet", "services", "qui
 		if type(list) ~= "table" or #list == 0 then
 			fail(scenario, pageId .. " has nothing on its reset list")
 			return
+		end
+		-- With Manners: Combat loaded its own list (the combat actions, tests/scenarios/
+		-- combat-reset) adds to the fight's; this checks the fight's part.
+		if pageId == "combat" then
+			local fights = { after = list.after, keep = list.keep }
+			for _, path in ipairs(list) do
+				if not path:find("^moments%.") then fights[#fights + 1] = path end
+			end
+			list = fights
 		end
 		local listed = {}
 		for _, path in ipairs(list) do listed[path] = true end

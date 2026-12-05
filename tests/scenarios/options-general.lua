@@ -58,7 +58,7 @@ do
 	if ns then
 		-- Set up already: while Quick setup asks, step 1 gives way to it.
 		ns.db.profile.firstRun = "answered"
-		if text(general.name) ~= "Start here" or general.order ~= 1 then
+		if text(general.name) ~= "Home" or general.order ~= 1 then
 			fail(scenario, "the tab is " .. text(general.name) .. " at order " .. tostring(general.order))
 		end
 		local steps = {
@@ -126,12 +126,11 @@ end
 -- them all but the lead, a new profile's two questions
 -- (tests/scenarios/quick-setup.lua).
 local START_PAGE = {
-	"general.noBuffs", "general.howItWorks",
+	-- Home: the Right now line leads; the quick choice about who is on People.
+	"who.rightNow", "general.noBuffs", "general.howItWorks",
 	-- Asking for buffs, for a class with nothing to give (tests/scenarios/ask.lua).
 	"general.startAsk",
-	"general.firstWho", "general.firstVoice", "general.firstDone", "general.firstSkip", "general.quickWho", "general.quickWhoSummary",
-	-- Passers-by on and the friendly nameplates off (tests/scenarios/plates-cta.lua).
-	"general.startPlatesNote", "general.startShowPlates",
+	"general.firstWho", "general.firstVoice", "general.firstDone", "general.firstSkip",
 	-- Step 2: where the key stands first, then the box that sets it, and the
 	-- switch of the reminder that says how (tests/scenarios/menu.lua).
 	"general.bindStatus", "general.bindKey", "general.makeMacro", "general.openBindings", "general.keyReminder",
@@ -139,7 +138,10 @@ local START_PAGE = {
 	"general.minimap", "general.verbose", "general.silentChat",
 	-- Which chat window the lines go to (tests/scenarios/chatframe.lua).
 	"general.chatFrame",
-	"general.welcomeAgain",
+	-- Passers-by on and the friendly nameplates off (tests/scenarios/plates-cta.lua).
+	"general.startPlatesNote", "general.startShowPlates",
+	-- Release notes and support: the welcome again, the modules' one-time welcome and reload.
+	"general.welcomeAgain", "general.modulesWelcome", "general.modulesWelcomeDone", "general.modulesReload",
 	-- What's new, folded (tests/scenarios/whatsnew.lua).
 	"general.newsHead1", "general.newsNote1", "general.newsHead2", "general.newsNote2", "general.newsHead3", "general.newsNote3", "general.newsHead4", "general.newsNote4", "general.newsHead5", "general.newsNote5", "general.newsHead6", "general.newsNote6", "general.newsHead7", "general.newsNote7", "general.newsHead8", "general.newsNote8", "general.newsHead9", "general.newsNote9", "general.newsHead10", "general.newsNote10", "general.newsHead11", "general.newsNote11", "general.newsHead12", "general.newsNote12", "general.newsHead13", "general.newsNote13", "general.newsHead14", "general.newsNote14", "general.newsHead15", "general.newsNote15", "general.newsHead16", "general.newsNote16",
 }

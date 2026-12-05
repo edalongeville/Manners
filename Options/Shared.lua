@@ -240,20 +240,19 @@ Page.shareOpen = false
 -- Each page's name, used for its own title and wherever text on another page
 -- points at it, so renaming a page cannot leave a sentence naming the old one.
 -- The keys are the page ids, which never change: Ledger.lua repaints by
--- "general", and the tests and bug reports name pages by them. Who to skip is
--- a page of the window built from Who to buff's controls, not a group.
+-- "general", and the tests and bug reports name pages by them. People is a page
+-- of the window built from Who to buff's controls, not a group.
 local TAB = {
-	general = L["Start here"],
-	who = L["Who to buff"],
+	general = L["Home"],
+	who = L["Buffs I give"],
+	people = L["People"],
 	self = L["My own buffs"],
-	pet = L["My pet"],
-	skip = L["Who to skip"],
-	when = L["When to offer"],
-	click = L["What I say"],
-	quiet = L["Quiet times"],
-	fight = L["In a fight"],
-	appearance = L["Look"],
-	modules = L["Choose modules"],
+	pet = L["Pets"],
+	when = L["Favours and top-ups"],
+	click = L["Words and emotes"],
+	quiet = L["Places"],
+	combat = L["In a fight"],
+	appearance = L["Prompt look"],
 	diagnostics = L["Diagnostics"],
 }
 
@@ -268,17 +267,16 @@ Page.TAB, Page.Ref = TAB, Ref
 
 -- The page's name by page id, read when asked so a translation is followed. A page not listed here is read by its layout title.
 local TITLE = {
-	general = function() return L["Start here"] end,
-	who = function() return L["Who to buff"] end,
+	general = function() return L["Home"] end,
+	who = function() return L["Buffs I give"] end,
+	people = function() return L["People"] end,
 	self = function() return L["My own buffs"] end,
-	pet = function() return L["My pet"] end,
-	skip = function() return L["Who to skip"] end,
-	when = function() return L["When to offer"] end,
-	click = function() return L["What I say"] end,
-	quiet = function() return L["Quiet times"] end,
-	fight = function() return L["In a fight"] end,
-	appearance = function() return L["Look"] end,
-	modules = function() return L["Choose modules"] end,
+	pet = function() return L["Pets"] end,
+	when = function() return L["Favours and top-ups"] end,
+	click = function() return L["Words and emotes"] end,
+	quiet = function() return L["Places"] end,
+	combat = function() return L["In a fight"] end,
+	appearance = function() return L["Prompt look"] end,
 	profiles = function() return L["Profiles"] end,
 	diagnostics = function() return L["Diagnostics"] end,
 }
@@ -449,12 +447,16 @@ end
 -- Start here has none: a key is optional (clicking the prompt works), so no
 -- key is said in gold under step 2, never as a fault.
 Page.Warn = {
-	-- emptyWarning, pinNote, autoNote; strangersPlatesNote (Who.lua,
-	-- Page.PlatesWanted: passers-by on and the friendly nameplates off).
+	-- pinNote, autoNote.
 	who = function()
 		if not HasClassBuffs() then return false end
-		return NoSources() or PinUnlearned() or NothingCastable()
-			or (Page.PlatesWanted ~= nil and Page.PlatesWanted())
+		return PinUnlearned() or NothingCastable()
+	end,
+	-- emptyWarning; strangersPlatesNote (Who.lua, Page.PlatesWanted: passers-by
+	-- on and the friendly nameplates off).
+	people = function()
+		if not HasClassBuffs() then return false end
+		return NoSources() or (Page.PlatesWanted ~= nil and Page.PlatesWanted())
 	end,
 	-- when.alwaysNote.
 	when = function()

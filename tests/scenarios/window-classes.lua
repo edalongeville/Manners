@@ -86,7 +86,7 @@ local function unfold(ns, path)
 	ns.RefreshOptionsDisplay()
 end
 
-local ALL = "general who skip when click quiet appearance modules combat self services achievements profiles diagnostics"
+local ALL = "general who people when quiet click appearance self combat services pet achievements profiles diagnostics"
 
 -- ------------------------------------------------------------ class table
 local TABLE = {
@@ -125,6 +125,7 @@ local TABLE = {
 		-- The note stands in: What to cast is the sentence alone.
 		if not UI.RowShown("who.autoNote") then fail(scenario, "a warrior's What to cast is gone") end
 		if UI.RowShown("who.choice") then fail(scenario, "a warrior with one buff is offered a choice") end
+		ns.OpenOptions("people")
 		if UI.RowShown("who.strangers") or not UI.RowShown("who.strangersNote") then
 			fail(scenario, "a warrior has the passer-by rows instead of the note")
 		end
@@ -137,8 +138,8 @@ local TABLE = {
 	end },
 	-- A hunter and a rogue have What I say for the /thank alone (Options/Say.lua,
 	-- THANKS_ONLY): somebody buffing them is thanked like anybody.
-	{ "HUNTER", "general skip when click quiet appearance modules combat self services pet achievements profiles diagnostics", function(scenario, ns, UI)
-		ns.OpenOptions("general")
+	{ "HUNTER", "general people when quiet click appearance self combat services pet achievements profiles diagnostics", function(scenario, ns, UI)
+		ns.OpenOptions("people")
 		if UI.RowShown("general.quickWho") or not UI.RowShown("general.quickWhoSummary") then
 			fail(scenario, "a hunter's step 1 is not the own-buff sentence standing in")
 		end
@@ -152,7 +153,7 @@ local TABLE = {
 			fail(scenario, "a hunter's header lacks the preview or Snooze")
 		end
 	end },
-	{ "ROGUE", "general click quiet modules achievements profiles diagnostics", function(scenario, ns, UI)
+	{ "ROGUE", "general quiet click self combat services pet achievements profiles diagnostics", function(scenario, ns, UI)
 		ns.OpenOptions("general")
 		if not UI.RowShown("general.noBuffs") then fail(scenario, "a rogue's Start here does not lead with noBuffs") end
 		if shown(UI.header.preview) or shown(UI.header.snooze) then fail(scenario, "a rogue has a preview or Snooze") end
@@ -197,14 +198,14 @@ do
 		-- Start here's lead holds no controls, so its notes keep it; Who to
 		-- skip's PvP lines are attached: a hunter's Who to skip is After a
 		-- right-click alone, and no section is kept by a note.
-		ns.OpenOptions("skip")
-		for _, sec in ipairs(UI.Model("skip").sections) do
-			if sec.visible and sec.key ~= "skip.rightClick" then
+		ns.OpenOptions("people")
+		for _, sec in ipairs(UI.Model("people").sections) do
+			if sec.visible and sec.key ~= "people.rightClick" and sec.key ~= "people.sources" then
 				fail(scenario, "a hunter's Who to skip is kept by " .. tostring(sec.key))
 			end
 		end
 		local lengths = UI.Where("advanced.skipSeconds")
-		if not (lengths and lengths.sec.visible and lengths.sec.key == "skip.rightClick") then
+		if not (lengths and lengths.sec.visible and lengths.sec.key == "people.rightClick") then
 			fail(scenario, "a hunter's Who to skip does not show After a right-click")
 		end
 		ns.OpenOptions("general")

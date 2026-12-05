@@ -102,7 +102,7 @@ do
 	session(scenario, {}, function(ns)
 		local control = H.findOption(ns.optionsTable, "selfFirst")
 		local page = H.placedOn(ns, "who.selfFirst")
-		if not control or page ~= "who" then fail(scenario, "Myself first is not on Who to buff") return end
+		if not control or page ~= "people" then fail(scenario, "Myself first is not on People") return end
 		control.set(nil, true)
 		if ns.db.profile.priority.self ~= true or control.get() ~= true then
 			fail(scenario, "switching it on does not write priority.self")

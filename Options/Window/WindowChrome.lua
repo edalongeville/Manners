@@ -19,7 +19,7 @@ local STRIP_KINDS = { off = true, broken = true, unlocked = true, snoozed = true
 -- the same button as Start here and Who to buff, which say it themselves with
 -- that button under their passers-by, so the strip leaves those two pages be.
 local PLATES_BUTTON = "general.startShowPlates"
-local PLATES_SAID_ON = { general = true, who = true }
+local PLATES_SAID_ON = { general = true, people = true }
 
 -- When to offer's combat line is about Hand my target back afterwards, so it
 -- shows only while that is on screen, the Targeting fold open.
@@ -668,6 +668,78 @@ local function PageTip(button)
 	GameTooltip:Show()
 end
 
+-- An optional module's row carries its own switch at the right (Layout.lua,
+-- `modules`): the same switch as on the module's page, which asks for the
+-- change and marks Reload pending and never reloads by itself. While a change
+-- waits, a press takes it back; a loaded module waits for a fight to end.
+local function ModuleTip(sw)
+	local page = UI.Layout().pages[sw.page]
+	local name = page and page.title or sw.page
+	GameTooltip:SetOwner(sw, "ANCHOR_RIGHT")
+	local item = UI.Item(sw.switch)
+	if sw.pending then
+		GameTooltip:AddLine(L["Undo: %s changes at the next reload"]:format(name), 1, 1, 1, true)
+	elseif sw.on then
+		GameTooltip:AddLine(L["Turn off %s"]:format(name), 1, 1, 1, true)
+	else
+		GameTooltip:AddLine(L["Turn on %s"]:format(name), 1, 1, 1, true)
+	end
+	if item and UI.Disabled(item) then
+		GameTooltip:AddLine(L["Available after the fight."], 0.8, 0.8, 0.8, true)
+	end
+	GameTooltip:Show()
+end
+
+local function ModuleSwitch(b, id, module)
+	local sw = CreateFrame("Button", nil, b)
+	sw.page, sw.switch, sw.module = id, module.switch, module.id
+	sw:SetSize(30, 16)
+	sw:SetHitRectInsets(-6, -6, -6, -6)
+	sw:SetPoint("TOPRIGHT", b, "TOPRIGHT", -7, -6)
+	sw.track = UI.Solid(sw, "BACKGROUND", C.fieldEdge)
+	sw.track:SetAllPoints()
+	sw.knob = UI.Solid(sw, "ARTWORK", C.ink)
+	sw.knob:SetSize(12, 12)
+	sw.state = UI.Text(sw, GameFontDisableSmall, C.ink)
+	sw.state:SetPoint("RIGHT", sw, "LEFT", -6, 0)
+	sw.state:SetText(L["Reload"])
+	sw:SetScript("OnClick", UI.Guarded(function(self)
+		local api, B = _G.MannersAPI, ns.WindowBind
+		local item = UI.Item(self.switch)
+		if not (api and item) or UI.Disabled(item) then return end
+		if api:ModulePending(self.module) then
+			api:CancelModuleChange(self.module)
+		else
+			B.Commit(item, B.Value(item) ~= true)
+		end
+		UI.Refresh()
+	end))
+	sw:SetScript("OnEnter", UI.Guarded(function(self) ModuleTip(self) end))
+	sw:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	b.moduleSwitch = sw
+	return sw
+end
+
+-- The switch as it stands: on is gold, off is a plain track, and a change that
+-- waits for the reload says so beside it (a quiet label, in full ink).
+local function PaintModuleSwitch(b)
+	local sw = b.moduleSwitch
+	local api = _G.MannersAPI
+	local item = UI.Item(sw.switch)
+	local B = ns.WindowBind
+	sw.on = item ~= nil and B.Value(item) == true
+	sw.pending = api ~= nil and api:ModulePending(sw.module) == true
+	local colour = sw.on and C.gold or C.fieldEdge
+	sw.track:SetColorTexture(colour[1], colour[2], colour[3], sw.pending and 0.55 or 1)
+	local dark = sw.on and C.field or C.ink
+	sw.knob:SetColorTexture(dark[1], dark[2], dark[3], 1)
+	sw.knob:ClearAllPoints()
+	sw.knob:SetPoint(sw.on and "RIGHT" or "LEFT", sw, sw.on and "RIGHT" or "LEFT", sw.on and -2 or 2, 0)
+	sw.state:SetShown(sw.pending)
+	sw:SetEnabled(not (item and UI.Disabled(item)))
+	sw:SetAlpha(sw:IsEnabled() and 1 or 0.55)
+end
+
 local function PageButton(id)
 	local side = UI.side
 	local b = CreateFrame("Button", nil, side.frame)
@@ -694,6 +766,12 @@ local function PageButton(id)
 	b.sub:SetWordWrap(false)
 	b.dot = UI.Dot(b, C.dot)
 	b.dot:SetPoint("TOPRIGHT", b, "TOPRIGHT", -6, -12)
+	local module = (UI.Layout().modules or {})[id]
+	if module then
+		ModuleSwitch(b, id, module)
+		-- The name leaves room for the switch and its word.
+		b.name:SetWidth(UI.SIDEBAR - 8 - 36 - 16 - 38)
+	end
 	b:SetScript("OnClick", UI.Guarded(function() UI.ShowPage(id) end))
 	b:SetScript("OnEnter", UI.Guarded(function(self)
 		self.hover:Show()
@@ -770,6 +848,7 @@ local function PaintPageButton(b, page, y, compact)
 	UI.Dress.PageSelected(b, selected)
 	b.name:SetTextColor(selected and 1 or C.nav[1], selected and 1 or C.nav[2], selected and 1 or C.nav[3], 1)
 	b.dot:SetShown(Warned(b.id))
+	if b.moduleSwitch then PaintModuleSwitch(b) end
 	b.compact = compact or nil
 	b.icon:ClearAllPoints()
 	b.name:ClearAllPoints()
@@ -817,50 +896,74 @@ local function PaintView(side)
 	return height + 8
 end
 
--- The page buttons and the hairlines between the groups, top to bottom, at the
--- usual size or `compact`; answers the y under the last button.
-local function LaySidebar(side, layout, compact)
-	local y, placed = side.top + PaintView(side) + 4, false
+-- One group's hairline, label and page buttons from `y`; answers the y under
+-- the last button, and whether the group had a page to show. `placed`: a group
+-- above it showed, so a hairline goes between them.
+local function LayGroup(side, layout, gi, y, placed, compact)
 	local gap, lineAt = compact and 7 or 11, compact and 3 or 5
+	local group = layout.groups[gi]
+	local line, label, any = side.lines[gi], side.labels[gi], false
+	local shown = {}
+	for _, id in ipairs(group) do
+		local b, page = side.buttons[id], layout.pages[id]
+		if page and UI.PageListed(id) then
+			any = true
+			UI.visiblePages[id] = true
+			shown[#shown + 1] = id
+		elseif b then
+			b:Hide()
+		end
+	end
+	if not any then
+		if line then line:Hide() end
+		if label then label:Hide() end
+		return y, false
+	end
+	if placed and line then
+		line:ClearAllPoints()
+		line:SetPoint("TOPLEFT", side.frame, "TOPLEFT", 8, -(y + lineAt))
+		line:SetPoint("TOPRIGHT", side.frame, "TOPRIGHT", -8, -(y + lineAt))
+		line:Show()
+		y = y + gap
+	elseif line then
+		line:Hide()
+	end
+	if label then
+		label:SetText((layout.groupLabels or {})[gi] or "")
+		label:ClearAllPoints()
+		label:SetPoint("TOPLEFT", side.frame, "TOPLEFT", 10, -y)
+		label:Show()
+		y = y + 15
+	end
+	for _, id in ipairs(shown) do
+		y = y + PaintPageButton(side.buttons[id], layout.pages[id], y, compact) + 1
+	end
+	return y, true
+end
+
+-- The page buttons and the hairlines between the groups, top to bottom, at the
+-- usual size or `compact`; answers the y under the last button. The fixed
+-- group (Profiles and Diagnostics) goes to the foot of the sidebar when there
+-- is room (`room`: the sidebar's height), else follows the list.
+local function LaySidebar(side, layout, compact, room)
+	local y, placed = side.top + PaintView(side) + 4, false
 	UI.visiblePages = {}
-	for gi, group in ipairs(layout.groups) do
-		local line, label, any = side.lines[gi], side.labels[gi], false
-		local shown = {}
-		for _, id in ipairs(group) do
-			local b, page = side.buttons[id], layout.pages[id]
-			if page and UI.PageListed(id) then
-				any = true
-				UI.visiblePages[id] = true
-				shown[#shown + 1] = id
-			elseif b then
-				b:Hide()
-			end
+	local fixed = layout.fixedGroup
+	for gi in ipairs(layout.groups) do
+		if gi ~= fixed then
+			local any
+			y, any = LayGroup(side, layout, gi, y, placed, compact)
+			placed = placed or any
 		end
-		if not any then
-			if line then line:Hide() end
-			if label then label:Hide() end
+	end
+	if fixed and layout.groups[fixed] then
+		local from = y
+		local after, any = LayGroup(side, layout, fixed, y, placed, compact)
+		if any and room and after < room then
+			y = LayGroup(side, layout, fixed, room - (after - from), placed, compact)
 		else
-			if placed and line then
-				line:ClearAllPoints()
-				line:SetPoint("TOPLEFT", side.frame, "TOPLEFT", 8, -(y + lineAt))
-				line:SetPoint("TOPRIGHT", side.frame, "TOPRIGHT", -8, -(y + lineAt))
-				line:Show()
-				y = y + gap
-			elseif line then
-				line:Hide()
-			end
-			if label then
-				label:SetText((layout.groupLabels or {})[gi] or "")
-				label:ClearAllPoints()
-				label:SetPoint("TOPLEFT", side.frame, "TOPLEFT", 10, -y)
-				label:Show()
-				y = y + 15
-			end
-			for _, id in ipairs(shown) do
-				y = y + PaintPageButton(side.buttons[id], layout.pages[id], y, compact) + 1
-			end
+			y = after
 		end
-		placed = placed or any
 	end
 	return y
 end
@@ -884,7 +987,11 @@ function UI.FitSidebar(top)
 	-- measures must not push the last page under the footer.
 	local room = UI.HEIGHT - UI.FOOTER - top - 8
 	if side.bottom and side.bottom > room then
-		side.bottom = LaySidebar(side, UI.Layout(), true) - 1
+		side.bottom = LaySidebar(side, UI.Layout(), true, room) - 1
+	elseif UI.Layout().fixedGroup then
+		-- Laid out again now that the room is known: the fixed group drops to
+		-- the foot of the sidebar.
+		LaySidebar(side, UI.Layout(), false, room)
 	end
 end
 

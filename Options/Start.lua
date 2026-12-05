@@ -593,7 +593,7 @@ function Quick.Confirm(list, key)
 	if not entry then return false end
 	if list == Quick.WHO then
 		if Quick.Match(list) == "custom" then
-			return L["This replaces your own choices on Who to buff and When to offer. Continue?"]
+			return L["This replaces your own choices on People and Favours and top-ups. Continue?"]
 		end
 		return false
 	end
@@ -969,6 +969,70 @@ function News.Text(i)
 	return block and block.body or ""
 end
 
+-- What an optional module's own page leads with (Layout.lua, ModuleLead): the
+-- state it is in, and while a change waits for Reload UI, Cancel change and
+-- Reload now. The switch itself is the module's own (modulesCombat and its
+-- kin, above). `id` is Modules.lua's, `name` the key's tail.
+local MODULE_CONTROLS = {
+	{ id = "combat", name = "Combat", order = 68.22 },
+	{ id = "mybuffs", name = "MyBuffs", order = 68.32 },
+	{ id = "services", name = "Services", order = 68.42 },
+	{ id = "pets", name = "Pets", order = 68.52 },
+	{ id = "achievements", name = "Achievements", order = 68.62 },
+}
+
+local function ModuleState(id)
+	local api = _G.MannersAPI
+	local state = api and api:ModuleState(id) or "off"
+	if state == "enabling" then
+		return L["Reload pending: this module turns on at the next Reload UI."]
+	elseif state == "disabling" then
+		return L["Reload pending: this module turns off at the next Reload UI."]
+	elseif state == "on" then
+		return L["Module on"]
+	end
+	return L["Module off. Your choices are kept; it runs again once you turn it on and reload."]
+end
+
+local function ModuleControls(args)
+	for _, module in ipairs(MODULE_CONTROLS) do
+		local id = module.id
+		local function pending()
+			local api = _G.MannersAPI
+			return api ~= nil and api:ModulePending(id) == true
+		end
+		-- A module that is on says so by its switch; the state and what it does
+		-- are written while it is off or waits for a reload, which is when the
+		-- page needs them (and keeps a loaded module's page short).
+		local function isOn()
+			local api = _G.MannersAPI
+			return api ~= nil and api:ModuleState(id) == "on"
+		end
+		args["modules" .. module.name .. "State"] = {
+			type = "description", order = module.order, fontSize = "medium",
+			hidden = isOn,
+			name = function() return ModuleState(id) end,
+		}
+		local help = args["modules" .. module.name .. "Help"]
+		if help then help.hidden = isOn end
+		args["modules" .. module.name .. "Cancel"] = {
+			type = "execute", name = L["Cancel change"], order = module.order + 0.01,
+			hidden = function() return not pending() end,
+			disabled = function() local api = _G.MannersAPI return not (api and api:CanToggleModule(id)) end,
+			func = function() local api = _G.MannersAPI if api then api:CancelModuleChange(id) end end,
+		}
+		args["modules" .. module.name .. "Reload"] = {
+			type = "execute", name = L["Reload now"], order = module.order + 0.02,
+			desc = L["Load or unload the optional modules after they are changed above."],
+			hidden = function() return not pending() end,
+			disabled = function() return InCombatLockdown() end,
+			func = function()
+				if not InCombatLockdown() and type(ReloadUI) == "function" then ReloadUI() end
+			end,
+		}
+	end
+end
+
 function Page.BuildStartTab()
 	-- The steps and the snooze are about a prompt; a class with nothing to
 	-- cast gets the noBuffs text instead.
@@ -987,7 +1051,7 @@ function Page.BuildStartTab()
 		return Quick.Asking() and not Quick.FirstPassersBy()
 	end
 
-	return {
+	local tab = {
 		type = "group",
 		name = TAB.general,
 		order = 1,
@@ -1037,7 +1101,7 @@ function Page.BuildStartTab()
 				-- Not "below": step 1 is away while these ask, and the voice
 				-- choice leads What I say in the window.
 				desc = L["Leaves every setting as it is. You can make the same choices later on %s and %s."]
-					:format(TAB.who, TAB.click),
+					:format(TAB.people, TAB.click),
 				order = 0.5,
 				hidden = notAsking,
 				func = function() Quick.FinishFirstRun(false) end,
@@ -1193,7 +1257,7 @@ function Page.BuildStartTab()
 			quickWho = {
 				type = "select",
 				name = L["Offer my buff to"],
-				desc = L["A starting point; fine-tune it on Who to buff."],
+				desc = L["A starting point; fine-tune it on People."],
 				order = 11,
 				width = "full",
 				hidden = function() return noClassBuffs() or Quick.Asking() end,
@@ -1916,4 +1980,6 @@ function Page.BuildStartTab()
 			},
 		},
 	}
+	ModuleControls(tab.args)
+	return tab
 end

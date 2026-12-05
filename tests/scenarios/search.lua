@@ -154,13 +154,16 @@ elseif Search then
 	local entries = {}
 	for _, group in ipairs(layout.groups) do
 		for _, pageId in ipairs(group) do
-			entries[#entries + 1] = { label = layout.pages[pageId].title, ref = pageId }
+			-- The page's old names stay search words (Layout.lua, pageNames).
+			local names = layout.pageNames and layout.pageNames[pageId]
+			entries[#entries + 1] = { label = layout.pages[pageId].title, ref = pageId,
+				aliases = names and table.concat(names, " ") or nil }
 		end
 	end
-	if layout.pages.skip.title == "Who to skip" then
+	if layout.pages.people.title == "People" then
 		fail(scenario, "SKIPPED -- the page names came back in English on a German client")
 	else
-		for query, pageId in pairs({ ["WEN \195\156BERSPRINGEN"] = "skip", ["ST\195\132RKEN"] = "who" }) do
+		for query, pageId in pairs({ ["WEN \195\156BERSPRINGEN"] = "people", ["ST\195\132RKEN"] = "who" }) do
 			local got = Search.Find(query, entries)
 			if not (got[1] and got[1].ref == pageId) then
 				fail(scenario, show(query) .. " did not find " .. pageId .. " (" .. show(layout.pages[pageId].title)

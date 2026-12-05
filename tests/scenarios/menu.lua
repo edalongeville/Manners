@@ -265,10 +265,10 @@ end
 
 do
 	local scenario = "menu: the line a page opens with runs across the columns"
-	with(scenario, { page = "who", class = "PRIEST" }, function(ns, UI)
+	with(scenario, { page = "general", class = "PRIEST" }, function(ns, UI)
 		UI.SetWindowSize(1320, 720)
 		local w = UI.Where("who.rightNow")
-		if not (w and w.e.row) then fail(scenario, "no Right now line on Who to buff") return end
+		if not (w and w.e.row) then fail(scenario, "no Right now line on Home") return end
 		if not near(w.e.row.frame:GetWidth(), contentWidth(UI)) then
 			fail(scenario, ("Right now is %s wide in a page of %s"):format(tostring(w.e.row.frame:GetWidth()), tostring(contentWidth(UI))))
 		end
@@ -475,15 +475,22 @@ end
 do
 	local scenario = "menu: Who to buff asks who before what, and every section has a heading"
 	with(scenario, { page = "who", class = "PRIEST" }, function(ns, UI)
-		local at = {}
-		for i, sec in ipairs(UI.Model("who").sections) do at[sec.key] = i end
-		local order = { "who.now", "who.sources", "who.cast", "who.order", "who.group", "who.beyond", "who.first" }
-		for i = 2, #order do
-			local a, b = at[order[i - 1]], at[order[i]]
-			if not (a and b) then
-				fail(scenario, "Who to buff has no section " .. (a and order[i] or order[i - 1]))
-			elseif a > b then
-				fail(scenario, order[i] .. " comes before " .. order[i - 1] .. " on Who to buff")
+		-- People says who first (the sources, the raid's groups, who comes first,
+		-- who is skipped); Buffs I give says what: the buff, its order, the group's casts.
+		for _, pair in ipairs({
+			{ "people", { "people.sources", "people.raid", "people.first", "people.rightClick", "people.skip", "people.never" } },
+			{ "who", { "who.cast", "who.order", "who.group", "who.beyond" } },
+		}) do
+			local at = {}
+			for i, sec in ipairs(UI.Model(pair[1]).sections) do at[sec.key] = i end
+			local order = pair[2]
+			for i = 2, #order do
+				local a, b = at[order[i - 1]], at[order[i]]
+				if not (a and b) then
+					fail(scenario, pair[1] .. " has no section " .. (a and order[i] or order[i - 1]))
+				elseif a > b then
+					fail(scenario, order[i] .. " comes before " .. order[i - 1] .. " on " .. pair[1])
+				end
 			end
 		end
 		-- My own buffs: who the buffs are for, when they come up, how early, then
@@ -500,7 +507,8 @@ do
 		-- A heading on every section; the one a page opens with may go without.
 		for id, page in pairs(ns.WindowLayout.pages) do
 			for i, section in ipairs(page.sections) do
-				if i > 1 and section.title == nil and section.header == nil then
+				if i > 1 and section.title == nil and section.header == nil
+					and section.key ~= "general.lead" and section.key ~= "services.module" then
 					fail(scenario, ("%s, section %d (%s) has no heading"):format(id, i, tostring(section.key)))
 				end
 			end
@@ -629,7 +637,7 @@ local function shownRow(row) return row ~= nil and row.frame:IsShown() == true e
 
 do
 	local scenario = "menu: a new profile starts on the short list, and so does one that never chose"
-	with(scenario, { page = "who", newProfile = true }, function(ns, UI)
+	with(scenario, { page = "people", newProfile = true }, function(ns, UI)
 		if Mock.sv.profile.menuView ~= "simple" or ns.MenuView() ~= "simple" then
 			fail(scenario, "a new profile's view is " .. tostring(Mock.sv.profile.menuView) .. ", not the short list")
 		end
@@ -716,15 +724,15 @@ do
 			end
 			-- The sidebar as drawn: the pages left with nothing are not on it.
 			ns.OpenOptions("who")
-			for _, gone in ipairs({ "when", "fight", "profiles" }) do
+			for _, gone in ipairs({ "when", "profiles" }) do
 				if UI.PageListed(gone) or (UI.visiblePages or {})[gone] then
 					fail(scenario, class .. ": " .. gone .. " is in the sidebar of the simple view")
 				end
 			end
 			if not (UI.visiblePages or {}).who then fail(scenario, class .. ": Who to buff is not in the sidebar") end
 			-- What it keeps.
-			for page, paths in pairs({ general = { "general.bindKey" }, who = { "who.owed", "who.group", "who.strangers" },
-				self = { "who.self" }, skip = { "who.neverAdd" }, quiet = { "who.quietInTowns", "who.quietInInstances" },
+			for page, paths in pairs({ general = { "general.bindKey" }, people = { "who.owed", "who.group", "who.strangers", "who.neverAdd" },
+				self = { "who.self" }, quiet = { "who.quietInTowns", "who.quietInInstances" },
 				click = { "click.thankEmote", "general.quickVoice" }, appearance = { "appearance.style", "appearance.scale" },
 				diagnostics = { "diagnostics.reportBug" } }) do
 				ns.OpenOptions(page)
@@ -863,7 +871,7 @@ do
 			for _, text in ipairs(Mock.printed) do
 				if tostring(text):find(NO_KEY, 1, true) then line = tostring(text) end
 			end
-			if line and not (line:find("/manners", 1, true) and line:find("Start here", 1, true)
+			if line and not (line:find("/manners", 1, true) and line:find("Home", 1, true)
 				and line:find(("%d of 3"):format(n), 1, true)) then
 				fail(scenario, "the line does not say where the key is set, or which of the three it is: " .. line)
 			end

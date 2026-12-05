@@ -55,6 +55,10 @@ local RESET_MODULE_PATH = {
 	["prompt.reactiveWards"] = "combat",
 	["prompt.fightButtons"] = "combat",
 	["supplies.size"] = "mybuffs",
+	-- Where reminders come up: on Places, whose reset puts them back too.
+	["ownBuffs.inCities"] = "mybuffs",
+	["ownBuffs.itemsInDungeons"] = "mybuffs",
+	["ownBuffs.foodOutside"] = "mybuffs",
 }
 
 local function ModuleActive(id)
@@ -103,13 +107,19 @@ Page.RESET = {
 			RefreshBroker()
 		end,
 	},
-	-- The never-offer list is kept: every name on it was put there by hand.
-	skip = {
+	-- People: who the prompt is on, who comes first and who is left alone. The
+	-- fields are the old Who to buff's and Who to skip's lists, which this page
+	-- drew (Who to buff's reset still puts the first back, as it did). The
+	-- never-offer list is kept: every name on it was put there by hand.
+	people = {
+		"sources.owed", "sources.group", "sources.pets", "sources.share", "sources.strangers", "sources.strangerPets", "sources.asked",
+		"filters.proximity", "filters.skipRaidGroups",
+		"priority.target", "priority.friends", "priority.readyCheck", "priority.revived", "priority.self",
 		"filters.skipPvP", "filters.skipFighting", "filters.skipSameClass", "filters.requireInRange", "filters.minLevel",
 		"filters.skipGuilds",
 		"filters.skipMuted",
 		"filters.skipNearbyClasses",
-		-- How long a right-click skips (Who to skip > After a right-click).
+		-- How long a right-click skips (People > After a right-click).
 		"timing.skipSeconds", "timing.ownSkipMinutes", "timing.ownSkipChoices",
 		after = function() rescan() end,
 	},
@@ -191,6 +201,16 @@ Page.RESET = {
 	},
 }
 
+-- People's reset does what Buffs I give's does for the fields it shares, and
+-- rescans for the skips.
+do
+	local people, who = Page.RESET.people, Page.RESET.who
+	people.after = function()
+		rescan()
+		who.after()
+	end
+end
+
 -- My own buffs: what Manners reminds you of for yourself, when, and how early.
 -- The picks and the lists of what to leave out go back too: Who to buff's reset
 -- no longer reaches them. Your own spells (db.char) are kept.
@@ -244,7 +264,14 @@ Page.RESET.quiet = {
 	"filters.quietShortInTowns", "filters.quietShortMinutes", "filters.hideMounted", "filters.hideFishing", "filters.hideCrafting", "filters.manaFloor", "filters.manaFloorKeeps",
 	"battle.team", "battle.speak", "battle.thank", "battle.items",
 	"speech.quietInParty", "speech.quietInRaid", "prompt.thankNotInGroup",
-	keep = function(path) return (path == "speech.quietInParty" or path == "speech.quietInRaid") and not HasClassBuffs() end,
+	-- What Places also holds from other pages: passers-by only while resting,
+	-- asking in a city, and the reminders and consumables of My own buffs.
+	"filters.restingOnly", "ask.inTowns",
+	"ownBuffs.inCities", "ownBuffs.itemsInDungeons", "ownBuffs.foodOutside",
+	keep = function(path)
+		if ModuleKeeps(path) then return true end
+		return (path == "speech.quietInParty" or path == "speech.quietInRaid") and not HasClassBuffs()
+	end,
 	after = function()
 		rescan()
 		restyleAndMacro()
@@ -273,9 +300,9 @@ Page.RESET.services = {
 }
 
 -- In a fight: the prompt's fight behaviour and the buttons made for a fight.
--- The cure in a fight is also on Who to buff's list (the same field, drawn
+-- The cure in a fight is also on Buffs I give's list (the same field, drawn
 -- twice on purpose), so that page's reset puts it back too.
-Page.RESET.fight = {
+Page.RESET.combat = {
 	"prompt.hideInFight", "prompt.fightRota",
 	"prompt.breakFree", "beast.fightMend", "prompt.cureFight", "prompt.cureFightEach",
 	"prompt.cureFightMods", "prompt.reactiveWards", "prompt.fightButtons",
@@ -352,6 +379,9 @@ end
 -- own confirm has asked it), and repaint. Answers false for a page with no
 -- list.
 function Page.ResetPage(pageId)
+	-- A page that has gone (Layout.lua, pageAliases) resets as the one that has its controls now.
+	local alias = ns.WindowLayout and ns.WindowLayout.pageAliases
+	pageId = alias and alias[pageId] or pageId
 	local list = Page.RESET[pageId]
 	if not list then return false end
 	return ns.Guard("reset page", function()

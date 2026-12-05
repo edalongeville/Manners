@@ -197,9 +197,9 @@ end
 		api:RegisterOptionsPage("pet", function()
 			return { type = "group", name = L["My companion"], args = {} }
 		end, {
-			title = L["My companion"],
+			title = L["Pets"],
 			blurb = L["Now and then, a moment with the companion pet that follows you."],
-			icon = "Interface\\Icons\\INV_Box_PetCarrier_01",
+			icon = "Interface\\AddOns\\Manners\\Textures\\Menu\\Pet",
 			sections = { COMPANION_SECTION },
 		}, "modules")
 		ns.WindowLayout.keywords["who.beastCompanion"] = L["companion pet critter emote moment"]
@@ -212,9 +212,9 @@ end
 			AddCompanionControls(args)
 		end)
 		local layout = {
-			title = L["My pet"],
+			title = L["Pets"],
 			blurb = L["Looking after your pet, and the moments you share with it."],
-			icon = "Interface\\Icons\\Ability_Hunter_BeastTaming",
+			icon = "Interface\\AddOns\\Manners\\Textures\\Menu\\Pet",
 			sections = {
 				{ key = "pet.care", title = L["Looking after my pet"], items = {
 					"who.beastAll",

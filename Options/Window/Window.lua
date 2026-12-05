@@ -726,8 +726,13 @@ end
 -- A page id that can be shown: the one asked for, the last one, Start here.
 local function PageToOpen(id)
 	local pages = UI.Layout().pages
+	-- A page that has gone (Layout.lua, pageAliases) opens as the one that has
+	-- its controls now: a link, a bug report or a page remembered by an older version.
+	local alias = UI.Layout().pageAliases or {}
+	id = alias[id] or id
 	if id and pages[id] and UI.PageVisible(id) then return id end
 	local last = UI.State().page
+	last = alias[last] or last
 	if last and pages[last] and UI.PageVisible(last) then return last end
 	return "general"
 end
@@ -764,6 +769,7 @@ end
 
 -- The page in view: its rows built the first time, the others' rows put away.
 function UI.ShowPage(id)
+	id = (UI.Layout().pageAliases or {})[id] or id
 	if not UI.Layout().pages[id] then return end
 	-- Whatever asked for the page, the search's drop-down is not over it.
 	if UI.LeaveSearch then UI.LeaveSearch() end
@@ -783,7 +789,7 @@ function UI.ShowPage(id)
 end
 
 -- The pages led by the Right now line (Page.RightNowNote).
-local RIGHT_NOW_PAGES = { who = true, skip = true, when = true }
+local RIGHT_NOW_PAGES = { general = true }
 
 -- Everything on screen from the values as they stand. Re-entered from a
 -- repaint a model function asks for while this one runs: that one is
@@ -865,7 +871,7 @@ do
 	end
 end
 
--- The Right now line of Who to buff, Who to skip and When to offer follows
+-- The Right now line of Home follows
 -- the prompt: every scan ends in the prompt's repaint, and after it the open
 -- page is painted again when its line would now read otherwise (somebody
 -- else picked, the count behind them, a snooze, the lock). Nothing is asked

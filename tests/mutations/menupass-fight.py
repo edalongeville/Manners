@@ -6,16 +6,14 @@
 S = "runscenarios.py"
 
 mutate("Options/Window/Layout.lua",
-       "fight = \"appearance.fightCombatNotice\", ",
+       "combat = \"appearance.fightCombatNotice\", ",
        "",
        "menupass-fight: strip.combat has no line for In a fight",
        expect="menupass-fight: in combat the page says", script=S)
 
-mutate("Options/Advanced.lua",
-       "\t\"prompt.breakFree\", \"beast.fightMend\", \"prompt.cureFight\", \"prompt.cureFightEach\",\n"
-       "\t\"prompt.cureFightMods\", \"prompt.reactiveWards\", \"prompt.fightButtons\",\n",
-       "\t\"beast.fightMend\", \"prompt.cureFight\", \"prompt.cureFightEach\",\n"
-       "\t\"prompt.cureFightMods\", \"prompt.reactiveWards\", \"prompt.fightButtons\",\n",
+mutate("Modules/Combat/Options.lua",
+       "\"prompt.hideInFight\", \"prompt.fightRota\", \"prompt.breakFree\", \"beast.fightMend\", \"prompt.cureFight\",",
+       "\"prompt.hideInFight\", \"prompt.fightRota\", \"beast.fightMend\", \"prompt.cureFight\",",
        "menupass-fight: RESET.fight loses prompt.breakFree",
        expect="menupass-fight: In a fight's reset", script=S)
 

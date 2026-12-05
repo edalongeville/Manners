@@ -542,7 +542,7 @@ do
 			fail(scenario, "SKIPPED -- a string with asking on was refused: " .. message)
 		elseif db.sources.ask ~= false then
 			fail(scenario, "an imported string switched on asking other players for buffs")
-		elseif not message:find(ns.L["The string had asking people for a buff switched on. That is left off, because it talks to other players: switch it on under Who to buff if you want it."], 1, true) then
+		elseif not message:find(ns.L["The string had asking people for a buff switched on. That is left off, because it talks to other players: switch it on under Words and emotes if you want it."], 1, true) then
 			fail(scenario, "the import left asking off without saying so: " .. message)
 		end
 		noErrors(scenario, ns)
@@ -773,7 +773,7 @@ do
 		local showing = ns.Prompt:Showing()
 		if not (showing and showing.ask) then fail(scenario, "the prompt is not on the person to ask") end
 		-- What I say has the switch and how it is said, for this class too.
-		for _, key in ipairs({ "ask", "askChannel", "askLine", "askInTowns" }) do
+		for _, key in ipairs({ "ask", "askChannel", "askLine" }) do
 			local control = findOption(ns.optionsTable, key)
 			if not control then
 				fail(scenario, "Who to buff has no control " .. key)
@@ -825,7 +825,7 @@ do
 		else
 			if type(ask.hidden) == "function" and ask.hidden() then fail(scenario, "the switch is hidden from a mage") end
 			if ask.get() ~= false then fail(scenario, "the switch reads on out of the box") end
-			for _, key in ipairs({ "askChannel", "askLine", "askInTowns" }) do
+			for _, key in ipairs({ "askChannel", "askLine" }) do
 				local control = findOption(ns.optionsTable, key)
 				if control and not control.hidden() then fail(scenario, key .. " is shown while asking is off") end
 			end

@@ -4,7 +4,7 @@
 -- now, with its name, tooltip and choices asked then) and draws the results;
 -- this is only the matching, so it can be tested without a frame in sight.
 --
---   entries = { { label = s, choices = { s, ... }, desc = s, section = s, page = s, ref = any }, ... }
+--   entries = { { label = s, choices = { s, ... }, desc = s, section = s, page = s, aliases = s, ref = any }, ... }
 --   Search.Find(query, entries, limit) -> the matching entries, best first
 
 local _, ns = ...
@@ -131,7 +131,7 @@ local function Rank(entry, query)
 	end
 	if entry.keywords and AtWordStart(entry.keywords, query) then return 1 end
 	if AtWordStart(entry.desc, query) then return 2 end
-	if Has(entry.section, query) or Has(entry.page, query) then return 3 end
+	if Has(entry.section, query) or Has(entry.page, query) or Has(entry.aliases, query) then return 3 end
 	return nil
 end
 

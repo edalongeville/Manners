@@ -1038,10 +1038,10 @@ do
 			local groupPage, groupSection, groupIndex = H.placedOn(ns, "who.group")
 			if not page then
 				fail(scenario, "the switch is on no page of the window")
-			elseif page ~= groupPage or section.key ~= "who.group" then
+			elseif page ~= groupPage or section.key ~= "people.raid" then
 				-- The menu's home for it: the group's own section on Who to buff,
 				-- with the group casts and the raid groups, not the list of sources.
-				fail(scenario, "the switch is not in the group's own section on Who to buff")
+				fail(scenario, "the switch is not in the raid groups' own section on People")
 			else
 				-- Level with the rows there: none of them is its switch.
 				local item = section.items[index]

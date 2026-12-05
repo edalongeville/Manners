@@ -59,7 +59,7 @@ do
 	if not target or ns.defaults.profile.sources.courtesyTarget ~= false then fail(scenario, "target refreshments are missing or on") end
 	if not (ns.WindowLayout.pages and ns.WindowLayout.pages.services) then fail(scenario, "Services has no options page") end
 	local inModules = false
-	for _, page in ipairs(ns.WindowLayout.groups[5] or {}) do
+	for _, page in ipairs(ns.WindowLayout.groups[4] or {}) do
 		if page == "services" then inModules = true end
 	end
 	if not inModules then fail(scenario, "Services is outside the Optional modules group") end

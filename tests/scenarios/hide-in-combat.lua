@@ -417,10 +417,10 @@ with("hide-in-combat: a saved profile keeps the switch on", function(ns, scenari
 	if ns.db.profile.prompt.hideInFight ~= true then fail(scenario, "ClampSettings let the saved switch go") end
 end, { off = true })
 
--- Both resets that cover the fight put it back: In a fight's, and Combat's
--- where the switch sits with Manners: Combat on.
+-- The reset of In a fight puts it back, with Manners: Combat on or off (the
+-- page's list is the core's until the module takes it over).
 with("hide-in-combat: Combat's reset puts it back", function(ns, scenario)
-	for _, page in ipairs({ "fight", "combat" }) do
+	for _, page in ipairs({ "combat" }) do
 		local list = ns.OptionsPage.RESET[page]
 		local found = false
 		for _, path in ipairs(list or {}) do

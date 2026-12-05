@@ -196,11 +196,10 @@ do
 		elseif cast.label ~= ns.L["What to cast"] then fail(scenario, "What to cast reads " .. tostring(cast.label)) end
 		for _, id in ipairs({ "general", "when", "self", "appearance", "click" }) do CheckBar(scenario, ns, UI, id) end
 		-- A page of few sections has no bar, and the page sits under the strip.
-		-- (In a fight, emptied onto Combat while Manners: Combat is on, leaves the
-		-- sidebar: Choose modules is the page of few sections now.)
-		ns.OpenOptions("modules")
-		if UI.page ~= "modules" then fail(scenario, "Choose modules did not open") end
-		if UI.subbar.frame:IsShown() or UI.subbar.height ~= 0 then fail(scenario, "Choose modules has a sub-divisions bar") end
+		-- (Services, with its module off, is a page of its module's lead alone.)
+		ns.OpenOptions("pet")
+		if UI.page ~= "pet" then fail(scenario, "Pets did not open") end
+		if UI.subbar.frame:IsShown() or UI.subbar.height ~= 0 then fail(scenario, "Pets has a sub-divisions bar") end
 	end)
 end
 
@@ -268,27 +267,27 @@ do
 		if not (self.y and self.y < 120) then fail(scenario, "Myself's first row is " .. tostring(self.y) .. " down the page") end
 		-- A fold of fine print, chosen: its rows drawn with the fold never
 		-- opened, under its title, with no fold button and no caption.
-		ns.OpenOptions("who")
-		UI.State().open["who.first"] = nil
-		if not choose(UI, "who.first") then fail(scenario, "no Who comes first chip") return end
+		ns.OpenOptions("people")
+		UI.State().open["people.first"] = nil
+		if not choose(UI, "people.first") then fail(scenario, "no Who comes first chip") return end
 		if not UI.RowShown("who.target") then fail(scenario, "Who comes first chosen, its rows are not drawn") end
 		local first = UI.Where("who.target").sec
 		if first.button and first.button:IsShown() then fail(scenario, "Who comes first is drawn as a shut fold's button") end
 		if not (first.title and first.title:IsShown()) then fail(scenario, "Who comes first has no title over it") end
 		if UI.Model("who").caption.text:IsShown() then fail(scenario, "the fine print's caption is drawn over one sub-division") end
-		if UI.State().open["who.first"] then fail(scenario, "choosing Who comes first opened its fold for the whole page") end
+		if UI.State().open["people.first"] then fail(scenario, "choosing Who comes first opened its fold for the whole page") end
 	end)
 end
 
 do
 	local scenario = "subpages: All draws the whole page again, its folds as they were"
-	with(scenario, { class = "PALADIN" }, function(ns, UI)
+	with(scenario, { class = "PALADIN", page = "people" }, function(ns, UI)
 		local before = {}
 		for key in pairs(drawnSections(UI)) do before[#before + 1] = key end
 		table.sort(before)
-		choose(UI, "who.first")
+		choose(UI, "people.first")
 		if not choose(UI, nil) then fail(scenario, "no All chip") return end
-		if UI.SubInView("who") ~= nil then fail(scenario, "All chosen, a sub-division is still in view") end
+		if UI.SubInView("people") ~= nil then fail(scenario, "All chosen, a sub-division is still in view") end
 		local after = {}
 		for key in pairs(drawnSections(UI)) do after[#after + 1] = key end
 		table.sort(after)
@@ -341,13 +340,13 @@ do
 	with(scenario, { class = "PALADIN" }, function(ns, UI)
 		ns.OpenOptions("self")
 		choose(UI, "self.myself")
-		ns.OpenOptions("who")
-		choose(UI, "who.cast")
+		ns.OpenOptions("people")
+		choose(UI, "people.raid")
 		-- On another sub-division of the same page.
-		local e = UI.Choose({ path = "who.owed", page = "who" })
+		local e = UI.Choose({ path = "who.owed", page = "people" })
 		if not (e and UI.RowShown("who.owed")) then fail(scenario, "searched for People who buff me from Myself, it is not drawn") end
-		local sub = UI.SubInView("who")
-		if not (sub and sub.key == "who.sources") then fail(scenario, "People who buff me opened " .. tostring(sub and sub.key)) end
+		local sub = UI.SubInView("people")
+		if not (sub and sub.key == "people.sources") then fail(scenario, "People who buff me opened " .. tostring(sub and sub.key)) end
 		-- Every setting search finds, on every page: drawn once chosen.
 		-- (The header's buttons, ref.header, lead no page: menupass-snooze.lua.)
 		for _, entry in ipairs(UI.SearchEntries()) do
@@ -369,13 +368,13 @@ end
 
 do
 	local scenario = "subpages: the simple view lists no sub-division with nothing to show"
-	with(scenario, { class = "PALADIN" }, function(ns, UI)
-		choose(UI, "who.first")
+	with(scenario, { class = "PALADIN", page = "people" }, function(ns, UI)
+		choose(UI, "people.first")
 		ns.SetMenuView("simple")
 		for _, c in ipairs(chips(UI)) do
 			if c.key then
 				local any = false
-				for _, sub in ipairs(UI.SubsShown("who")) do
+				for _, sub in ipairs(UI.SubsShown("people")) do
 					if sub.key == c.key then
 						for _, s in ipairs(sub.secs) do any = any or s.visible end
 					end
@@ -384,23 +383,23 @@ do
 			end
 		end
 		for _, c in ipairs(chips(UI)) do
-			if c.key == "who.first" then fail(scenario, "the simple view lists Who comes first, none of it on the short list") end
+			if c.key == "people.first" then fail(scenario, "the simple view lists Who comes first, none of it on the short list") end
 		end
 		-- The one chosen has nothing now: the page is drawn whole, All marked.
-		if UI.SubInView("who") ~= nil then fail(scenario, "the simple view keeps an empty sub-division in view") end
+		if UI.SubInView("people") ~= nil then fail(scenario, "the simple view keeps an empty sub-division in view") end
 		local all = chips(UI)[1]
 		if not (all and all.key == nil and all.chip.mark:IsShown()) then fail(scenario, "All is not marked in the simple view") end
 		-- Back to the full view, the sub-division chosen first returns.
 		ns.SetMenuView("full")
-		choose(UI, "who.first")
-		local sub = UI.SubInView("who")
-		if not (sub and sub.key == "who.first") then fail(scenario, "the full view does not offer Who comes first again") end
+		choose(UI, "people.first")
+		local sub = UI.SubInView("people")
+		if not (sub and sub.key == "people.first") then fail(scenario, "the full view does not offer Who comes first again") end
 	end)
 end
 
 do
 	local scenario = "subpages: the red dot marks the sub-division that holds the warning"
-	with(scenario, { class = "PALADIN" }, function(ns, UI)
+	with(scenario, { class = "PALADIN", page = "people" }, function(ns, UI)
 		local Page = ns.OptionsPage
 		-- The page's dot and its sub-divisions' never disagree.
 		local function Consistent(id)
@@ -423,8 +422,8 @@ do
 		local src = ns.db.profile.sources
 		src.owed, src.group, src.strangers, src.asked, src.self = false, false, false, false, false
 		ns.RefreshOptionsDisplay()
-		Consistent("who")
-		if Dotted() ~= "who.sources" then
+		Consistent("people")
+		if Dotted() ~= "people.sources" then
 			fail(scenario, "nobody to offer to, the red dots are on " .. Dotted() .. ", not Offer my buff to")
 		end
 		src.owed, src.group, src.self = true, true, true

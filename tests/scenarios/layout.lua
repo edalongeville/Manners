@@ -74,16 +74,11 @@ local STAND_IN = {
 }
 
 local function ExpectedGroups()
-	local modules = { "modules", "combat", "self", "services" }
-	-- My pet for a hunter; My companion for anybody else on a client with a pet journal.
-	local journal = _G.C_PetJournal
-	if Mock.class == "HUNTER" or (type(journal) == "table" and type(journal.GetSummonedPetGUID) == "function") then
-		modules[#modules + 1] = "pet"
-	end
-	modules[#modules + 1] = "achievements"
+	-- Every optional module has its page in the sidebar, loaded or not: it
+	-- leads with the module's own switch (Layout.lua, ModuleLead).
 	return {
-		{ "general" }, { "who", "skip", "when" }, { "click", "quiet" },
-		{ "fight", "appearance" }, modules, { "profiles", "diagnostics" },
+		{ "general" }, { "who", "people", "when", "quiet" }, { "click", "appearance" },
+		{ "self", "combat", "services", "pet", "achievements" }, { "profiles", "diagnostics" },
 	}
 end
 local FLAGS = { indent = true, pair = true, standIn = true, lead = true, columns = true, widget = true, big = true,

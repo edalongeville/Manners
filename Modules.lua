@@ -293,6 +293,16 @@ local MODULE_PAGE_ORDER = { modules = 0, combat = 1, self = 2, services = 3, pet
 function api:RegisterOptionsPage(id, build, layout, sidebarGroup)
 	if type(id) ~= "string" or id == "" or type(build) ~= "function"
 		or type(layout) ~= "table" then return false end
+	-- Every module page leads with the module's own switch and state
+	-- (Layout.lua, ModuleLead), whatever the module's own sections are; a page
+	-- of tabs that has no All keeps it in its first.
+	local make = ns.WindowLayout and ns.WindowLayout.ModuleLead
+	local lead = type(make) == "function" and make(id) or nil
+	if lead and type(layout.sections) == "table" and layout.sections[1] and layout.sections[1].key ~= lead.key then
+		table.insert(layout.sections, 1, lead)
+		local first = layout.noAll and type(layout.subpages) == "table" and layout.subpages[1]
+		if first then table.insert(first, 2, lead.key) end
+	end
 	local page = options[id]
 	if page then page.build, page.layout = build, layout
 	else page = { id = id, build = build, layout = layout } options[id] = page end
@@ -714,6 +724,28 @@ function api:SetModuleEnabled(id, enabled)
 	return true
 end
 
+-- Where a module stands: "on" and "off" as loaded this session, "enabling" and
+-- "disabling" while a choice waits for Reload UI.
+function api:ModuleState(id)
+	local wanted = pendingReload[id]
+	if wanted == true then return "enabling" end
+	if wanted == false then return "disabling" end
+	return loaded[id] ~= nil and "on" or "off"
+end
+
+function api:ModulePending(id)
+	return pendingReload[id] ~= nil
+end
+
+-- Puts a module back as this session has it: its switch back where it was,
+-- nothing left to reload. Never reloads by itself, and waits for the fight's
+-- end as a switch does (CanToggleModule).
+function api:CancelModuleChange(id)
+	if pendingReload[id] == nil or not api:CanToggleModule(id) then return false end
+	api:SetModuleEnabled(id, loaded[id] ~= nil)
+	return pendingReload[id] == nil
+end
+
 function api:ModuleReloadPending()
 	for id, enabled in pairs(pendingReload) do
 		if enabled ~= nil then return true end
@@ -776,7 +808,7 @@ do
 		if InCombatLockdown() then return false end
 		local opened = type(ns.OpenOptions) == "function"
 		moduleWelcomeOpen = true
-		opened = opened and ns.Guard("module chooser", ns.OpenOptions, "modules", true)
+		opened = opened and ns.Guard("module chooser", ns.OpenOptions, "general", true)
 		if not opened or not CurrentToken(token) then
 			moduleWelcomeOpen = false
 			return false

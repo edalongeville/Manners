@@ -364,12 +364,12 @@ do
 	with(scenario, { class = "MAGE", names = { [168] = "Frost Armor", [10193] = "Mana Shield", [1459] = "Arcane Intellect", [900701] = "Mana Shield" },
 		byName = { ["Mana Shield"] = 900701 }, known = { 168, 10193, 1459, 900701 } }, function(ns)
 		local line = add(ns, "Frost Armor")
-		if not (has(line, "Armor") and has(line, "Myself")) then fail(scenario, "Frost Armor: " .. tostring(line)) end
+		if not (has(line, "Armor") and has(line, "My reminders")) then fail(scenario, "Frost Armor: " .. tostring(line)) end
 		line = add(ns, "10193")
-		if not (has(line, "Mana Shield") and has(line, "Myself")) then fail(scenario, "Mana Shield: " .. tostring(line)) end
+		if not (has(line, "Mana Shield") and has(line, "My reminders")) then fail(scenario, "Mana Shield: " .. tostring(line)) end
 		-- Another id with a covered spell's name, as a rank of it the table lacks.
 		line = add(ns, "Mana Shield")
-		if not (has(line, "Mana Shield") and has(line, "Myself")) then fail(scenario, "Mana Shield by name: " .. tostring(line)) end
+		if not (has(line, "Mana Shield") and has(line, "My reminders")) then fail(scenario, "Mana Shield by name: " .. tostring(line)) end
 		line = add(ns, "Arcane Intellect")
 		if not has(line, "What to cast") then fail(scenario, "Arcane Intellect: " .. tostring(line)) end
 		if #list(ns) ~= 0 then fail(scenario, "the list is not empty") end

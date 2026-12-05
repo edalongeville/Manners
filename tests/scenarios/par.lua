@@ -109,7 +109,7 @@ do
 		if not line then
 			fail(scenario, "the greeting promises strangers and says nothing of the nameplates")
 		elseif not (line:find("|cffff8080", 1, true) and line:find("Show friendly nameplates", 1, true)
-			and line:find("Start here", 1, true)) then
+			and line:find("Home", 1, true)) then
 			fail(scenario, "the line is not red or does not name the button and its page: " .. line)
 		end
 	end, false)

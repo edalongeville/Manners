@@ -1236,7 +1236,7 @@ do
 				.. key(ns.Prompt:Showing()))
 			return
 		end
-		local off = "nothing is offered to anybody else: every spell you know is switched off under Who to buff."
+		local off = "nothing is offered to anybody else: every spell you know is switched off under Buffs I give."
 		local text = tooltip()
 		if not text:find("Watching your own buffs; " .. off, 1, true) then
 			fail(scenario, "the launcher tells a mage with her Intellect switched off " .. text)

@@ -1,6 +1,7 @@
--- The options menu's task-based hierarchy: overview, buffing, speech, prompt,
--- optional modules and support. The module pages join the Modules group, and
--- the short view still exposes the module switches with their explanations.
+-- The options menu's task-based hierarchy: Home, Buffing, The prompt, Optional
+-- modules, and Profiles and Diagnostics fixed at the foot. Each module has its
+-- page in the sidebar, loaded or not, leading with its own switch, and the
+-- short view still exposes the switches with their explanations.
 
 local dir, H = ...
 local fail, load, drive = H.fail, H.load, H.drive
@@ -24,81 +25,90 @@ do
 			for _, id in ipairs(group) do ids[#ids + 1] = id end
 		end
 		local got = table.concat(ids, " ")
-		local want = "general who skip when click quiet fight appearance modules combat self services pet achievements profiles diagnostics"
+		local want = "general who people when quiet click appearance self combat services pet achievements profiles diagnostics"
 		if got ~= want then fail(scenario, "the sidebar reads " .. got) end
 		local labels = ns.WindowLayout.groupLabels or {}
 		local expected = {
-			[2] = "Buffing", [3] = "Speech", [4] = "Prompt",
-			[5] = "Optional modules", [6] = "Support",
+			[2] = "Buffing", [3] = "The prompt", [4] = "Optional modules",
 		}
 		for group, text in pairs(expected) do
 			if labels[group] ~= text then
 				fail(scenario, ("group %d reads %s, not %s"):format(group, tostring(labels[group]), text))
 			end
 		end
-		local modules = ns.WindowLayout.groups[5] or {}
-		if table.concat(modules, " ") ~= "modules combat self services pet achievements" then
+		local modules = ns.WindowLayout.groups[4] or {}
+		if table.concat(modules, " ") ~= "self combat services pet achievements" then
 			fail(scenario, "module pages are outside the Optional modules group: " .. table.concat(modules, " "))
+		end
+		local fixed = ns.WindowLayout.groups[ns.WindowLayout.fixedGroup or 0] or {}
+		if table.concat(fixed, " ") ~= "profiles diagnostics" then
+			fail(scenario, "Profiles and Diagnostics are not the fixed group at the foot: " .. table.concat(fixed, " "))
 		end
 	end
 end
+
+local MODULE_PAGES = { combat = "Combat", self = "MyBuffs", services = "Services", pet = "Pets", achievements = "Achievements" }
 
 do
 	local scenario = "menu-overhaul: module switches live on their own page"
 	local ns = session(scenario)
 	if ns then
 		local UI = ns.WindowUI
-		ns.OpenOptions("modules")
-		if UI.PageOf("general.modulesCombat") ~= "modules"
-			or UI.PageOf("general.modulesServices") ~= "modules" then
-			fail(scenario, "module switches are not mapped to the Modules page")
-		end
-		for _, path in ipairs({
-			"general.modulesCombat", "general.modulesCombatHelp",
-			"general.modulesAchievements", "general.modulesAchievementsHelp",
-			"general.modulesPets", "general.modulesPetsHelp",
-			"general.modulesMyBuffs", "general.modulesMyBuffsHelp",
-			"general.modulesServices", "general.modulesServicesHelp",
-		}) do
-			if not UI.RowShown(path) then fail(scenario, path .. " is not visible on Modules") end
+		for page, name in pairs(MODULE_PAGES) do
+			local switch = "general.modules" .. name
+			ns.OpenOptions(page)
+			if UI.PageOf(switch) ~= page then
+				fail(scenario, switch .. " is not mapped to the " .. page .. " page")
+			end
+			if not UI.RowShown(switch) then fail(scenario, switch .. " is not visible on " .. page) end
+			local module = ns.WindowLayout.modules and ns.WindowLayout.modules[page]
+			if not (module and module.switch == switch) then
+				fail(scenario, page .. "'s sidebar row has no switch for " .. switch)
+			end
 		end
 		ns.OpenOptions("general")
 		if UI.RowShown("general.modulesCombat") or UI.RowShown("general.modulesServices") then
-			fail(scenario, "Start here still holds module switches")
+			fail(scenario, "Home still holds module switches")
 		end
 	end
 end
 
 do
-	local scenario = "menu-overhaul: module reload action comes before the switches"
+	local scenario = "menu-overhaul: a module's state, Cancel change and Reload now lead its own page"
 	local ns = session(scenario)
 	if ns then
-		local sections = ns.WindowLayout.pages.modules.sections
-		local reload, list
-		for i, section in ipairs(sections) do
-			if section.key == "modules.reload" then reload = i end
-			if section.key == "modules.list" then list = i end
+		for page in pairs(MODULE_PAGES) do
+			local sections = ns.WindowLayout.pages[page].sections
+			if not (sections[1] and sections[1].key == page .. ".switch") then
+				fail(scenario, page .. " does not lead with its module's own controls")
+			end
 		end
-		if not (reload and list and reload < list) then
-			fail(scenario, "Reload now is below the module list, out of view after a toggle")
+		local combat = ns.WindowLayout.pages.combat.sections[1].items
+		local joined = {}
+		for _, item in ipairs(combat) do joined[#joined + 1] = type(item) == "table" and item[1] or item end
+		if table.concat(joined, " ") ~= "general.modulesCombat general.modulesCombatState general.modulesCombatHelp general.modulesCombatCancel general.modulesCombatReload" then
+			fail(scenario, "the Combat page leads with " .. table.concat(joined, " "))
 		end
 	end
 end
 
 do
-	local scenario = "menu-overhaul: the Modules page stays available in Simple view"
+	local scenario = "menu-overhaul: the module pages stay available in Simple view"
 	local ns = session(scenario)
 	if ns then
 		local UI = ns.WindowUI
 		ns.db.profile.menuView = "simple"
-		ns.OpenOptions("modules")
+		ns.OpenOptions("combat")
 		UI.Refresh()
-		if not (UI.visiblePages or {}).modules then
-			fail(scenario, "Modules leaves the sidebar in Simple view")
+		for page in pairs(MODULE_PAGES) do
+			if not (UI.visiblePages or {})[page] then
+				fail(scenario, page .. " leaves the sidebar in Simple view")
+			end
 		end
-		if not UI.RowShown("general.modulesCombat") or not UI.RowShown("general.modulesCombatHelp") then
-			fail(scenario, "the Combat module and its explanation are hidden in Simple view")
+		if not UI.RowShown("general.modulesCombat") then
+			fail(scenario, "the Combat module's switch is hidden in Simple view")
 		end
+		ns.OpenOptions("services")
 		if not UI.RowShown("general.modulesServices") then
 			fail(scenario, "Services is hidden in Simple view")
 		end
@@ -111,9 +121,9 @@ do
 	if ns then
 		local UI = ns.WindowUI
 		ns.SetMenuView("full")
-		ns.OpenOptions("modules")
+		ns.OpenOptions("general")
 		local labels = UI.side and UI.side.labels or {}
-		for _, group in ipairs({ 2, 3, 4, 5, 6 }) do
+		for _, group in ipairs({ 2, 3, 4 }) do
 			local label = labels[group]
 			if not (label and label:IsShown() and (label:GetText() or "") ~= "") then
 				local visible = {}
@@ -136,12 +146,9 @@ do
 				drive(scenario, ns)
 				ns.Prompt:ExitTest()
 				local UI = ns.WindowUI
-				ns.OpenOptions("modules")
-				for _, path in ipairs({
-					"general.modulesCombatHelp", "general.modulesAchievementsHelp",
-					"general.modulesPetsHelp", "general.modulesMyBuffsHelp",
-					"general.modulesServicesHelp",
-				}) do
+				for page, name in pairs(MODULE_PAGES) do
+					ns.OpenOptions(page)
+					local path = "general.modules" .. name .. "Help"
 					if not UI.RowShown(path) then
 						fail(scenario, path .. " disappears when its module is off")
 					end

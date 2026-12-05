@@ -555,10 +555,10 @@ do
 		local buff = ns.FindBuff(caps.class, buffKey) or ns.FindOwnSpell(buffKey)
 		local label = buff and ns.BuffName(buff) or buffKey
 		if ns.IsPlayerName(name) then
-			addon:Print(L["|cffff8080the game refused %s on you twice running|r -- it is not offered to you for ten minutes, or until a buff on you changes. To try again now: Who to buff, Never offer, Offer held-back buffs again."]
+			addon:Print(L["|cffff8080the game refused %s on you twice running|r -- it is not offered to you for ten minutes, or until a buff on you changes. To try again now: People, Never buff, Offer held-back buffs again."]
 				:format(label))
 		else
-			addon:Print(L["|cffff8080the game refused %s on %s twice running|r, with nothing about them changed between -- it is not offered to them for ten minutes, or until a buff on them changes. To try again now: Who to buff, Never offer, Offer held-back buffs again."]
+			addon:Print(L["|cffff8080the game refused %s on %s twice running|r, with nothing about them changed between -- it is not offered to them for ten minutes, or until a buff on them changes. To try again now: People, Never buff, Offer held-back buffs again."]
 				:format(label, name))
 		end
 	end
