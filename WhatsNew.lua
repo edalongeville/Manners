@@ -5,6 +5,14 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.17", date = "4 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Interrupt cards know what can be interrupted|r (WoW Forever): Counterspell, Kick, Pummel and the other interrupt cards read the game's own spell data and stay dark for a cast no interrupt stops.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Counterspell lit for a thrown explosive:|r the Eastsea Bombardier's Throw Dynamite lit the card, though no interrupt stops it.",
+		} },
+	} },
 	{ version = "1.15.16", date = "4 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Toys and worn trinkets|r (Who to buff, Add a spell of my own): a toy counts while it is in your toy box, and an on-use trinket while you wear it, used from its slot (issue 107).",
@@ -57,18 +65,6 @@ ns.WhatsNew = {
 		} },
 		{ title = "WoW Forever", accent = "7cc4ff", entries = {
 			"|cff7cc4ffWell-Rested:|r the sleeping bag's reminder stays quiet while you lie in the bag.",
-		} },
-	} },
-	{ version = "1.15.13", date = "2 December 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Quiet while you craft:|r |cffffffffHide the prompt while I'm crafting|r (Quiet times, off) keeps every offer away while a profession window is open or something is being made.",
-		} },
-		{ title = "Battle Shout in a fight", accent = "7cc4ff", entries = {
-			"A shout held on the prompt in a fight now greys and reads \"already up\" once it is on you, and goes back to ready if it drops (issue 97).",
-			"|cffffffffMy own buffs|r (In a fight, off) now has a card for your class's shout, lit when it drops.",
-		} },
-		{ title = "WoW Forever", accent = "7cc4ff", entries = {
-			"|cff7cc4ffCampsite buffs seen through Camp Benefits:|r a campsite's Boosted Stamina, Intellect or Spirit is now found on you and on others, so your own Arcane Intellect, Fortitude or Divine Spirit isn't asked for while the camp covers it as well (issue 96).",
 		} },
 	} },
 }
