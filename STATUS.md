@@ -8,9 +8,10 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*5 December 2026. Last release: 1.15.17 (interrupt cards stay dark on Forever for a cast the client's spell data says no interrupt stops: Modules/Combat/UninterruptibleData.lua from tools/make_uninterruptible.py, read by a plain spell id or the English name). Installed in the game (`_forever_`).*
+*5 December 2026. Last release: 1.15.18 (How often I say a line, issue 109; the Start here key box, issue 106; the see-through looks' seams, issue 100). Installed in the game (`_forever_`).*
 
-- **In flight:** `feedback-lineevery` holds issue 109 (*How often I say a line*, `speech.lineEvery`), the nightly's issue 106 fix (the idle key box took every key) and issue 100 (see-through panes Ghost, Slate and Pill: pieces meet edge to edge, Looks/Painted.lua Place), for 1.15.18.
+- **In flight:** nothing; every branch is merged and released.
+- **Watch out:** tests/scenarios/autoprofile.lua is flaky (issue 110): it failed 1 run in 5 alone on 5 December. An empty file named `=` appeared twice in the live tree on 5 December (09:32, 09:44) from an unknown command; the release tool refuses an untidy tree, so delete it if it comes back.
 - **1.15.15 holds:** *Take my shout off the prompt* (`buff.shoutOffFight`), *Myself first* (`priority.self`,
   issue 102), interrupt cards learning a creature their interrupts did nothing to, per fight (`Sense.immune`,
   by GUID where plain), *Let my clicks through the combat prompt* (`moments.clickThrough`, in a fight only),
