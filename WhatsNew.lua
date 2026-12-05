@@ -5,6 +5,18 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.18", date = "5 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100How often I say a line|r (What I say): a line with every buff as before, or with one buff in two, three or five, for busy places; the others are cast quietly (issue 109).",
+		} },
+		{ title = "What I say", accent = "7cc4ff", entries = {
+			"A thank-you whisper and asking for a buff are never held back by it; only the line said with a cast.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Dark lines on Ghost, Slate and Pill:|r two thin dark lines showed down the see-through bar, one left of the count and one by the key's spot; the bar is now one even pane (issue 100).",
+			"|cffff9a52Keys eaten on the Start here page:|r while the options window showed the prompt's key box, the box took every key you typed even before you clicked it; it now takes keys only after a click, until the key is set or you press Escape (issue 106).",
+		} },
+	} },
 	{ version = "1.15.17", date = "4 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Interrupt cards know what can be interrupted|r (WoW Forever): Counterspell, Kick, Pummel and the other interrupt cards read the game's own spell data and stay dark for a cast no interrupt stops.",
@@ -47,24 +59,6 @@ ns.WhatsNew = {
 			"|cffff9a52Myself first:|r leaves battleground food and flasks where they were, and is hidden while My Buffs is off.",
 			"|cffff9a52Let my clicks through the combat prompt:|r only in a fight, so a card outside one (Slow Fall, the drink) can still be clicked.",
 			"|cffff9a52Take my shout off the prompt:|r works for Commanding Shout and Horn of Winter too, greys only when no shout of yours is left to let go of, and points at the right page for the shout's card.",
-		} },
-	} },
-	{ version = "1.15.14", date = "2 December 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Passers-by's pets:|r |cffffffffPassers-by's pets too|r (Who to buff, off) offers your buffs to a hunter's beast or a warlock's demon outside your group, when you target or focus it or its nameplate shows (issue 98).",
-			"|cffffd100Thorns and pets:|r |cffffffffNot to hunters and warlocks with their pet out|r (Who to buff, under Offer Thorns to; off) leaves a group's hunters and warlocks alone while their pet takes the hits (issue 98).",
-		} },
-		{ title = "New reminders, all off until ticked", accent = "7cc4ff", entries = {
-			"|cff7cc4ffMake a mana gem|r (My own buffs): a mage is reminded to conjure the best gem known when none is in the bags.",
-			"|cff7cc4ffMake a Soulstone|r (My own buffs): a warlock is reminded to make one when none is in the bags and a Soul Shard is.",
-			"|cff7cc4ffFear Ward|r (Who to buff): offered to one tank of your group at a time, never while it cools down.",
-			"|cff7cc4ffReagents|r (Who to buff): |cffffffffWarn when this many reagents are left|r sets the count (five, as before), and |cffffffffAlso remind me in a town or an inn|r says it where you can restock.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Well Fed:|r foods whose buff has its own name now count and are offered (Dragonbreath Chili, Blessed Sunfruit, Windblossom Berries, Dirge's Kickin' Chimaerok Chops; on Classic Era the fish and the Runn Tum Tuber too).",
-		} },
-		{ title = "WoW Forever", accent = "7cc4ff", entries = {
-			"|cff7cc4ffWell-Rested:|r the sleeping bag's reminder stays quiet while you lie in the bag.",
 		} },
 	} },
 }
