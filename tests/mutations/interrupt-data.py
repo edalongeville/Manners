@@ -7,6 +7,7 @@ NAME = P + "a hidden id falls back to the English name"
 LANGUAGE = P + "the name is not read on another language"
 PLAIN_ID = P + "a plain id the table lacks lights even under a listed name"
 PLAIN_FLAG = P + "a plain interruptible flag from the game is trusted"
+DAMAGE = P + "a cast that damage cancels is not listed and lights"
 CHANNEL = P + "a channel's spell id is read at its own place"
 
 mutate("Modules/Combat/MomentsSense.lua",
@@ -44,3 +45,8 @@ mutate("Modules/Combat/MomentsSense.lua",
        "rawName, _, _, _, _, _, rawId, rawNotInt = UnitChannelInfo(\"target\")",
        "interrupt-data: a channel's id is read at the flag's place",
        expect=CHANNEL, script=S)
+mutate("Modules/Combat/UninterruptibleData.lua",
+       "ns.UNINTERRUPTIBLE = ids or {}",
+       "if ids then ids[16045] = true end ns.UNINTERRUPTIBLE = ids or {}",
+       "interrupt-data: a damage-cancellable channel is listed",
+       expect=DAMAGE, script=S)

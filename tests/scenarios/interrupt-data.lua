@@ -231,6 +231,18 @@ do
 end
 
 do
+	local scenario = "interrupt-data: a cast that damage cancels is not listed and lights"
+	run(scenario, nil, function(ns, ctx)
+		for _, id in ipairs({ 16045, 746, 426633 }) do
+			if (ns.UNINTERRUPTIBLE or {})[id] then fail(scenario, "the table holds damage-cancellable " .. id) end
+		end
+		ctx.channel = true
+		ctx.cast(16045, "Encage")
+		lit(scenario, ctx, "a channel of Encage (16045)")
+	end)
+end
+
+do
 	local scenario = "interrupt-data: the table is Forever's alone"
 	local sets = {}
 	for _, flavour in ipairs({ "camelot", "vanilla", "tbc", "mists", "mainline" }) do
