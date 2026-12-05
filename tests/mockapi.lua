@@ -786,7 +786,17 @@ local function newFrame()
 		return Mock.screenHeight
 	end
 
-	f.SetScript = function(self, which, fn) self.scripts[which] = fn return self end
+	-- As the client does, giving a frame a key or wheel script turns that
+	-- input on for it: a frame that should take keys only some of the time
+	-- has to turn them off again itself (GitHub issue 106).
+	f.SetScript = function(self, which, fn)
+		self.scripts[which] = fn
+		if fn ~= nil then
+			if which == "OnKeyDown" or which == "OnKeyUp" or which == "OnChar" then self._keyboard = true end
+			if which == "OnMouseWheel" then self._wheel = true end
+		end
+		return self
+	end
 	f.GetScript = function(self, which) return self.scripts[which] end
 	-- Runs after whatever script is already there, as the client's does.
 	f.HookScript = function(self, which, fn)

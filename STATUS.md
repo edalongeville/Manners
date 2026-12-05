@@ -10,7 +10,12 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 *4 December 2026. Last release: 1.15.16 (toys and worn trinkets as spells of my own, issue 107; the Simple view note in gold, issue 108). Installed in the game (`_forever_`).*
 
-- **In flight:** `feedback-toys` (issue 107: toys and worn trinkets as spells of my own). Also item 108: the simple view's line over each page in gold on a gold-tinted well (`notice` layout flag). `feedback-shoutoff` is merged, released and its worktree removed.
+- **In flight:** `feedback-20261204` (nightly): issue 106, the options window's idle key box took every
+  key, because the client turns a frame's keyboard and wheel on when it is given a key or wheel script;
+  the box turns both off at build and takes them only while it waits. The mock's `SetScript` now does
+  the same (tests/mockapi.lua). Issue 100 (seams beside the count chip on Ghost, Slate and Pill at
+  3440x1440, default UI scale, check-up on the issue) is still open: two full-height dark lines left of
+  the count and left of the keycap place.
 - **1.15.15 holds:** *Take my shout off the prompt* (`buff.shoutOffFight`), *Myself first* (`priority.self`,
   issue 102), interrupt cards learning a creature their interrupts did nothing to, per fight (`Sense.immune`,
   by GUID where plain), *Let my clicks through the combat prompt* (`moments.clickThrough`, in a fight only),
