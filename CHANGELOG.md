@@ -2,8 +2,14 @@
 
 ## Unreleased
 
-### Say a line less often
-- **How often I say a line** (What I say): a line with every buff as before, or with one buff in two, three or five, for busy places; the others are cast quietly (issue 109).
+*5 December 2026*
+
+### Highlights
+- **How often I say a line** (What I say): a line with every buff as before, or with one buff in two,
+  three or five, for busy places; the others are cast quietly (issue 109).
+
+### What I say
+- A thank-you whisper and asking for a buff are never held back by it; only the line said with a cast.
 
 ## 1.15.17
 
