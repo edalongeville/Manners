@@ -1,5 +1,9 @@
 # Before a release: five minutes in the game
 
+> **Optional.** The owner does not test in the game (21 November 2026): releases go out once the
+> whole suite is green, and players' reports find what the simulator cannot. This list is for
+> whoever chooses to look in the game.
+
 Nothing in `tools/` or `tests/` talks to a running client. This is the part
 only the game can say. Not shipped (`.pkgmeta` ignores it).
 
@@ -36,7 +40,7 @@ caught.
    target comes back, the ledger (`/manners ledger`) has the line, and the
    spoken line, if on, is said once.
 2. **A fight** (step 5). Pull a mob with the prompt up: no "action blocked"
-   message, no error; with *Hide the prompt in combat* on it hides and comes
+   message, no error; with *Hide the prompt in a fight* on it hides and comes
    back after. The action bar's Manners macro, if you use it, still casts out
    of combat.
 3. **The options window** (step 22). Open every tab: no empty page, no

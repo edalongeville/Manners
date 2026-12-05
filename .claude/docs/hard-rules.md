@@ -44,7 +44,7 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   (`Prompt:FightRotaDone`). The pull arms none of it from a passer-by
   offered from memory alone (`ForFight`, Queue.lua's `remembered`). Lua
   still writes nothing on the button in a fight.
-  The break-free button (`Prompt/BreakFree.lua`, MannersBreakFree) casts
+  The break-free button (`Modules/Combat/BreakFree.lua`, MannersBreakFree) casts
   only Will of the Forsaken, from its own key or a left click: armed out of
   combat whenever it applies, shown and hidden by its own state driver for
   every fight, whatever Hide the prompt in a fight, a snooze or the prompt's place at the pull say, but at alpha 0 (no tooltip, its highlight a region so
@@ -65,7 +65,7 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   it is needed and from being pressed, and the prompt's own key keeps to
   buffs. Off by default since 1.12 (`prompt.breakFree`), as are the Mend Pet
   button (`beast.fightMend`) and the cure button (`prompt.cureFight`).
-  The cure button (`Prompt/CureFight.lua`, MannersCureFight) is the other
+  The cure button (`Modules/Combat/CureFight.lua`, MannersCureFight) is the other
   way round: nothing of it may be on the screen for nothing. It is armed out
   of combat and shown by its own state driver for every fight, but at alpha 0
   (no tooltip, its highlight a region so it takes the alpha); Lua paints only
@@ -149,7 +149,7 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   with none; a secret removed list is never read as a removal and `/manners debug`
   names each row's route and rank secrecy, and the Pack warning lights only on a plain read or kept record of your own Pack. A selfCast, partyOnly group buff (Battle Shout) gets the same card (`AddShouts`, OwnBuffs.lua). The held prompt of a shout paints greyed and "already up" on a plain read of the aura (`Prompt:PaintShoutDone`, regions only), and back to held when it is gone or secret.
   Gone in 1.12, when Manners went back to its essentials: the fight key (*In a
-  fight, my key casts*, `Prompt/FightKey.lua`), *No flashes in a fight* and
+  fight, my key casts*, `Modules/Combat/FightKey.lua`), *No flashes in a fight* and
   *Dim the prompt in combat*; ClampSettings lets their saved fields go (it
   keeps `hideInFight`, back after 1.14.0). Never hide
   the prompt by any route that leaves it, a row or the bar macro able to
@@ -172,7 +172,7 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   friendly target (Classic's stat scrolls, `STRATEGIES.allyscroll`) `/target
   <your name>`, `/use item:<id>` and the hand-back. No `[@player]` or any
   `[@unit]` conditional on Forever, where they do not resolve. The one
-  exception is the fight's cure button (`Prompt/CureFight.lua`), whose macro
+  exception is the fight's cure button (`Modules/Combat/CureFight.lua`), whose macro
   is `/cast [@mouseover,help,nodead][help,nodead][@player] <cure>` where
   `caps.conditionalTargeting` is true (every client but Forever) and a bare
   `/cast` on Forever; no `/target`, no spoken line, no hand-back. The

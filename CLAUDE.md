@@ -183,6 +183,27 @@ function, switch and test named. Change both together.
   never ask the owner to check something in the game, and let players' reports
   find what the simulator could not (ask the player for `/manners debug`).
 
+## Housekeeping
+
+Leave the folders and GitHub as you found them, or tidier. `python tools/housekeeping.py`
+(`--github` for the remote branches and the waiting issues) reports what is left lying
+around; it changes nothing.
+
+- **Worktrees** live at `D:/Projects/WOW_Addons/Manners-wt-<name>`, one per piece of work,
+  named for it. Never under the session scratchpad or `.claude/worktrees`. Remove one as
+  soon as its branch is merged (`git worktree remove`); commit what it holds first.
+- **Branches**: delete a branch once merged, here and on GitHub. One abandoned, or
+  untouched for two weeks, is tagged `archive/<name>` and then deleted, so nothing is lost.
+  Only `master` lives on GitHub, plus a branch with work under review.
+- **Scratch** (scripts, logs, renders, JSON for a tool) goes in the session scratchpad,
+  never in the repository or `D:/Projects/WOW_Addons`; nothing is left at the repository's
+  root but what the addon or the repository needs. A tool's own output that is not
+  committed belongs in `.gitignore`.
+- **Issues**: one labelled `waiting` with no word for seven days is closed with a comment
+  inviting the player back. A label nobody uses is removed.
+- **At the end of a session**: run `python tools/housekeeping.py --github` and act on it
+  (deleting a worktree with uncommitted work, or anything not in git, is asked first).
+
 ## Everyday commands
 
 - `python tools/lint.py`: every Lua (5.1) and Python file compiles and the
@@ -203,8 +224,10 @@ function, switch and test named. Change both together.
 
 1. Read `STATUS.md`'s *Where I left off*.
 2. `gh issue list --label player --state open`: what players are waiting on.
-3. `git worktree list`: the worktrees already out, and whose they are.
+3. `git worktree list`: the worktrees already out, and whose they are
+   (`AGENTS.md` says where each folder on this machine lives and what to keep).
 4. `git branch --list "feedback-*"`: feedback branches not yet merged.
+5. `python tools/housekeeping.py --github`: anything an earlier session left lying around.
 
 ## TOPICS
 
@@ -225,9 +248,9 @@ Under `.claude/docs/`, each standing alone. Open the one your task touches.
   adding or changing a line.
 - `data-sources.md`: the builds per client (the audits read them here), Wowhead,
   Blizzard's UI source, client strings. Before reading or citing client data.
-- `plan-modules.md`: the approved plan to split the extras into optional
-  addon folders that ship disabled (Combat, Achievements, Pets, own buffs,
-  Services), with the open decisions. The next big piece of work.
+- `plan-modules.md`: how the extras were split into optional addon folders
+  that ship disabled (Combat, Achievements, Pets, My Buffs, Services). Done;
+  read it before moving code between the core and a module.
 - `lessons.md`: what 21 to 24 November taught (the 1.11.41 rollback, what
   Forever hides, releasing fast, agents and budget, answering players, what
   is open). Read it first in a new session.

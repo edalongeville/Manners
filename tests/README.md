@@ -279,6 +279,8 @@ sub-second subset for the middle of an edit.
 
 ## Other files here
 
+- `release-gates.py` (fixtures in `fixtures/release-gates/`): focused regression checks for the
+  release tool's gates; `tests/mutations/release-gates.py` mutates them.
 - `baseline.py` / `baseline.lua`: a fingerprint of what Forever decides and
   arms. `python tests/baseline.py > before.txt`, make a change meant for
   another client, again to `after.txt`, and `diff`: it must be empty.

@@ -35,9 +35,8 @@ afterwards — pushing it again only says it already exists.
    anchors, the locales, the looks' previews and contrast, the known fault
    shapes, every scenario on Forever, the quick fuzzer on five clients and each
    other client's own files; one line per step and what to run to see a red
-   one, about ten minutes. Then `RELEASE-CHECK.md`: five minutes in the real
-   client, `/manners selftest launch` and five things to look at, which nothing
-   else here can do.
+   one, about ten minutes. `RELEASE-CHECK.md` (optional; the owner does not test in
+   the game) lists five minutes in the real client for whoever chooses to look.
 3. **The long tests run at night on GitHub**, and a release does not wait
    for them: `selftest.yml` (the full mutation suite, in sixteen parts) and
    `nightly.yml` (`python tools/check.py --release`: each other client's

@@ -28,8 +28,8 @@ while other agents share the machine rather than `--jobs` on every command.
 While building, prove each new mutation with `tools/prove.py`; before handing
 work back, `check.py --lint --flavours --anchors` and `selftest.py --changed`;
 the full selftest runs on GitHub (`selftest.yml`) and the release tool reads
-it. Before a release, `check.py --release` and `RELEASE-CHECK.md` (five
-minutes in the game, by the author).
+it. Before a release, `check.py --release`; `RELEASE-CHECK.md` (five
+minutes in the game) is optional.
 
 `tests/runscenarios.py` flags: `--scenario NAME` and `--file FILE`
 (`scenarios.lua` or a file in `tests/scenarios/`; both repeatable),
