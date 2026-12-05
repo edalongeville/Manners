@@ -27,7 +27,7 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## State
 
-- **Released:** 1.15.5 (29 November 2026), on all five clients through
+- **Released:** 1.15.17 (4 December 2026), on all five clients through
   CurseForge, Wago and GitHub. `CHANGELOG.md` says what each version brought.
 - **The owner does not test in the game** (21 November). The code is taken as
   working once the suites pass; players' reports find the rest, with

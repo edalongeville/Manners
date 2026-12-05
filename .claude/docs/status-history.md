@@ -1410,7 +1410,7 @@ for. Paste what does not match, and the report of step 1 every time.
     M milestones earned" with this character's M, nobody listed yet, the
     fold gone with *Milestones* off. With every milestone (or `/run` them
     earned on a test character): the code box, a click selects it all,
-    Ctrl+C copies it, and `python tools/hall.py check <code>` reads both
+    Ctrl+C copies it, and `python tools/hall.py check <code>` (removed in 1.12.1) reads both
     words of the name with accents, the class, client and day; *Show my
     certificate* opens the ledger on *Milestones* with it beside (on the
     left at the right edge of the screen), and a screenshot of it is legible

@@ -55,7 +55,7 @@ Rules that follow, the owner's:
 - Blizzard's `CustomAuraContainerTemplate` (Blizzard_AuraContainer on the
   `forever` branch of Gethe/wow-ui-source) may be created by an addon and draws
   auras under secrets: the route the cure fix used (branch `features-1.11.41`,
-  `Prompt/CureNeed.lua`).
+  `Modules/Combat/CureNeed.lua`).
 - Players who say "it can't find who buffed me" (issue 44, Lor3_404,
   ladysteph): the caster is hidden on the aura too; still waiting on a
   `/manners debug`.

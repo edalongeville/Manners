@@ -18,3 +18,7 @@ __pycache__/
 
 # Built by the release workflow from CHANGELOG.md; never committed.
 RELEASE_NOTES.md
+
+# Agents' local state: worktrees made under .claude and per-machine settings.
+.claude/worktrees/
+.claude/settings.local.json

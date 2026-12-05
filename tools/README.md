@@ -2067,3 +2067,19 @@ python tools/lua51_limits.py Core.lua Queue.lua Prompt/*.lua Options/*.lua   # t
 `tests/validate.py` uses it to fail any function in a shipped file over 55
 upvalues or 190 active locals, and `tests/selftest.py` uses the same parse to
 find which function a line of a scenario file sits in.
+
+## The other tools, in one line each
+
+- `audit_i18n_format.py`: a deeper format check of every translation than `tests/validate.py` makes.
+- `audit_i18n_gender.py`: spoken lines that give the speaker, or the person spoken to, a gender.
+- `audit_i18n_globals.py`: whether every client string the addon reads by name exists on every client.
+- `audit_i18n_lines.py`: the In character and fixed-set lines in each language, in bytes (the macro's budget).
+- `audit_i18n_refs.py`: a translated sentence that names a setting by another name than the setting has.
+- `audit_i18n_terms.py`: a translation that does not use the game's own word for a thing.
+- `audit_i18n_widths.py`: the widest translations of the labels the window and the prompt keep to one line.
+- `settings_audit.py` (with `settings_audit.lua`): what the options offer against what the addon keeps.
+- `release_notes.py`: prints one release's section of CHANGELOG.md for the packager to upload.
+- `make_arcane_textures.py`, `make_luxe_textures.py`, `make_toast_textures.py`: the art the Arcane, Luxe
+  and Toast looks draw the prompt with.
+- `make_menu_icons.py`: the options window's page icons, `Textures/Menu/<Name>.tga`, from the painted
+  sources in `art/menu-icons/`.

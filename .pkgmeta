@@ -73,6 +73,10 @@ ignore:
   # The paintings the painted looks are cut from (tools/make_painted_look.py):
   # source art, not shipped; the textures cut from them are, under Textures/Painted.
   - art
+  # No picture the addon draws is a JPG or PNG (its textures are TGA): one left at the
+  # root by mistake (art-urgent-r3.jpg, 29 November) shipped until 1.15.17.
+  - "*.jpg"
+  - "*.png"
 
 # Libraries are pulled at build time rather than committed, so the published
 # package always ships their current upstream copies under their own licences.

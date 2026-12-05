@@ -40,7 +40,7 @@ caught.
    target comes back, the ledger (`/manners ledger`) has the line, and the
    spoken line, if on, is said once.
 2. **A fight** (step 5). Pull a mob with the prompt up: no "action blocked"
-   message, no error; with *Hide the prompt in combat* on it hides and comes
+   message, no error; with *Hide the prompt in a fight* on it hides and comes
    back after. The action bar's Manners macro, if you use it, still casts out
    of combat.
 3. **The options window** (step 22). Open every tab: no empty page, no
