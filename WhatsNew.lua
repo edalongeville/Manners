@@ -5,6 +5,15 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.16", date = "4 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Toys and worn trinkets|r (Who to buff, Add a spell of my own): a toy counts while it is in your toy box, and an on-use trinket while you wear it, used from its slot (issue 107).",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Simple view note easy to miss:|r the line over each page saying more options are in the full view is now in gold on a lightly tinted band, so it no longer blends into the background (issue 108).",
+			"|cffff9a52Worn trinkets as spells of my own:|r one you were wearing said \"not in your bags now\"; it now counts while worn.",
+		} },
+	} },
 	{ version = "1.15.15", date = "4 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Myself first|r (Who to buff, Who comes first, off; needs Manners: My Buffs): a buff you are missing comes before everybody but your target.",
@@ -60,14 +69,6 @@ ns.WhatsNew = {
 		} },
 		{ title = "WoW Forever", accent = "7cc4ff", entries = {
 			"|cff7cc4ffCampsite buffs seen through Camp Benefits:|r a campsite's Boosted Stamina, Intellect or Spirit is now found on you and on others, so your own Arcane Intellect, Fortitude or Divine Spirit isn't asked for while the camp covers it as well (issue 96).",
-		} },
-	} },
-	{ version = "1.15.12", date = "1 December 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Only when an enemy is near:|r Dampen Magic, Amplify Magic and Ice Barrier are offered once your target is an enemy you can attack, or an enemy's nameplate is on screen (Who to buff, Myself; on, a switch turns it off).",
-		} },
-		{ title = "WoW Forever", accent = "7cc4ff", entries = {
-			"|cff7cc4ffMagical Awareness:|r with an Elemental Attractor or an Arcane Censer in your bags, Manners reminds you when the buff is off you; on, its switch is with the flasks (issue 92).",
 		} },
 	} },
 }
