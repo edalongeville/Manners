@@ -8,23 +8,26 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*5 December 2026. Last release: 1.15.18 (How often I say a line, issue 109; the Start here key box, issue 106; the see-through looks' seams, issue 100). Installed in the game (`_forever_`).*
+*5 December 2026. Last release: 1.15.18. Master is eight commits ahead and not pushed; installed in the game (`_forever_`).*
 
-- **In flight:** nothing; every branch is merged and released.
-- **Watch out:** tests/scenarios/autoprofile.lua is flaky (issue 110): it failed 1 run in 5 alone on 5 December. An empty file named `=` appeared twice in the live tree on 5 December (09:32, 09:44) from an unknown command; the release tool refuses an untidy tree, so delete it if it comes back.
-- **1.15.15 holds:** *Take my shout off the prompt* (`buff.shoutOffFight`), *Myself first* (`priority.self`,
-  issue 102), interrupt cards learning a creature their interrupts did nothing to, per fight (`Sense.immune`,
-  by GUID where plain), *Let my clicks through the combat prompt* (`moments.clickThrough`, in a fight only),
-  Blessing of Sacrifice and Divine Intervention cards (issue 104, after the heals), *Look puzzled at a buff
-  that does nothing for me* (`prompt.thankOdd`), the **Halo** combat look (`Card.SQUARE.halo`,
-  Textures/Cards/Card_halo.tga from art/looks/halo-card, tools/make_halo_card.py), and from master
-  *Food and elixirs after my other buffs* (issue 101) and Battle Shout's own switch. Every new switch is off.
-- **Interrupt cards and uninterruptible casts** (owner item 1204, branch `fix-uninterruptible`): Forever's cards read the cast's spell id, else its English name, against `UninterruptibleData.lua`. Whether Forever gives the target cast's spellID plainly shows in the new `/manners debug` line ("last cast read by"); player reports will settle it.
-- **Waiting on players:** 103 (companion emote: which name shows above a renamed pet; the two-line
-  targeting was withdrawn because it could hand back the wrong target), 105, 100, 94, 82.
-- **Waiting on the owner:** issue 99's Skyborne and four campsite buffs need game data.
-- **Watch out:** a release regenerates WhatsNew.lua, which keeps only the latest sections: a mutation aimed at
-  an old section's title goes ANCHOR GONE on CI (whatsnew.py, re-aimed at "Battle Shout" for 1.15.15).
+- **In flight: the new options menu, for 1.15.19** (owner, 5 December: "the new menu must go in the next release,
+  the very next one", everything in the mockup). The release and the CurseForge update wait for it. Worktree
+  `Manners-wt-menu2`, branch `menu-v2` (master plus PRODUCT.md and DESIGN.md under `.agents/context/`). Nothing
+  of the menu is built yet. The spec: the HTML mockup (the owner's session files, `menu-redesign/menu-v3.html`),
+  `DESIGN.md`, and the extracted page structure `menu-ia.json`; the phase plan is in the session's
+  `menu-build-plan.md`: structure, style, Home, tooltips and sub-menus, the Look studio, Diagnostics,
+  Achievements, the move editor, locales, docs and screenshots, verify, release.
+- **On master, unreleased, shipping with the menu:** the author egg (not in the changelog), campsite buffs left
+  alone by default, a health line for each action (issue 111), 216 In character lines, four fonts (`Fonts/`),
+  a switch per spell for "only when an enemy is near" (`ownBuffs.dampenFoe`, `amplifyFoe`, `barrierFoe`;
+  `ns.SplitFoeOnly`), look cards at 512 x 128 and Arcane Mage's lines off its glow, the new listings (the AI
+  banner `manners-how.jpg` gone). The CurseForge hand-off for the owner is in the session files.
+- **Watch out:** last night's Nightly and Selftest runs on GitHub (5 December) are red: look before the release.
+  Retail's PTR interface is 120107 (live 120105): change `tools/maketocs.py` only when live moves.
+  tests/scenarios/autoprofile.lua is flaky (issue 110). The old worktree `Manners-wt-menu` (`menu-redesign`) is
+  superseded: tag `archive/menu-redesign`, then remove it.
+- **Waiting on players:** 103, 105, 100, 94, 82. **Waiting on the owner:** issue 99's game data; three drafted
+  CurseForge replies to post.
 
 ## State
 
