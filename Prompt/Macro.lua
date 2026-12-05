@@ -572,7 +572,7 @@ local function Arm(R, S, entry, silent)
 		and Prompt.armedForFight ~= true
 		and not (entry.buff.selfCast and ns.ShoutSure(entry.unit) ~= true)
 		and ns.LineRested(speaker, GetTime())
-	-- Say a line (Speech.lua, ns.LineTurn): whether this press is one that carries it.
+	-- How often I say a line (Speech.lua, ns.LineTurn): whether this press is one that carries it.
 	local turn = ns.LineTurn()
 
 	-- Everything the macro is built from, so it is not rebuilt at 2.5 Hz. Other
@@ -694,7 +694,7 @@ local function Arm(R, S, entry, silent)
 			barText = BarLines(nil)
 			if #ns.BAR_LINE + 1 + #barText > ns.MACRO_LIMIT then barText = nil end
 		end
-		-- A held turn (Say a line): the bar copy holds no line, and says it would have spoken, so a bar press moves the count too.
+		-- A held turn (How often I say a line): the bar copy holds no line, and says it would have spoken, so a bar press moves the count too.
 		local barHeld = S.phraseHeld == true and #ns.BAR_LINE + 1 + #BarLines(S.phraseText) <= ns.MACRO_LIMIT or nil
 		S.barText, S.barSpoke, S.barSource, S.barHeld = barText, spoke, spoke and S.phraseSource or nil, barHeld
 		-- A courtesy's trade is no shape the bar macro may hold (Clicks.lua, Shaped): the prompt alone opens one.

@@ -1,4 +1,4 @@
-# Mutations for Say a line (speech.lineEvery; Speech.lua, ns.LineTurn; Prompt/
+# Mutations for How often I say a line (speech.lineEvery; Speech.lua, ns.LineTurn; Prompt/
 # Macro.lua, Arm; Prompt/Press.lua, OnPostClick; Clicks.lua, Snapshot): a line
 # with every buff, or with one buff in two, three or five. Each undoes one rule
 # and is caught by the scenario in tests/scenarios/lineevery.lua it names.

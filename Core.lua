@@ -1087,7 +1087,7 @@ local defaults = {
 			-- roleplay realm.
 			firstNameOnly = false,
 			mixedShare = "third",
-			-- Say a line (Speech.lua, ns.LineTurn): 1 says a line with every buff, 2, 3 or 5 one buff in that many; the others are cast without a word. Asked for on Discord (issue 109).
+			-- How often I say a line (Speech.lua, ns.LineTurn): 1 says a line with every buff, 2, 3 or 5 one buff in that many; the others are cast without a word. Asked for on Discord (issue 109).
 			lineEvery = 1,
 			leftOut = {},
 		},

@@ -538,10 +538,10 @@ function Page.BuildSpeechTab()
 				end,
 				func = function() loadSet("incharacter") end,
 			},
-			-- Say a line (speech.lineEvery; Speech.lua, ns.LineTurn): every set, the line with a cast only.
+			-- How often I say a line (speech.lineEvery; Speech.lua, ns.LineTurn): every set, the line with a cast only.
 			lineEvery = {
 				type = "select",
-				name = L["Say a line"],
+				name = L["How often I say a line"],
 				desc = L["How often a line goes out with your buffs. The other buffs are cast without a word. A thank-you whisper and asking for a buff are never held back."],
 				order = 23.7,
 				hidden = speechOff,

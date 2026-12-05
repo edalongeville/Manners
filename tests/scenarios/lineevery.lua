@@ -1,4 +1,4 @@
--- Say a line (speech.lineEvery; Speech.lua, ns.LineTurn): a line with every
+-- How often I say a line (speech.lineEvery; Speech.lua, ns.LineTurn): a line with every
 -- buff as before, or with one buff in two, three or five; the others are cast
 -- without a word. The count moves only on presses that would have spoken
 -- (Prompt/Press.lua, OnPostClick), is per session, and never touches an ask,

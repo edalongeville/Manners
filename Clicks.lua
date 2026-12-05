@@ -1804,7 +1804,7 @@ do
 			B.phraseHeld = nil
 		else
 			B.phraseArmed, B.phraseSource = S.barSpoke == true, S.barSource
-			-- Say a line: the copy was written for a turn that holds it back.
+			-- How often I say a line: the copy was written for a turn that holds it back.
 			B.phraseHeld = S.barHeld == true or nil
 		end
 	end

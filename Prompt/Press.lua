@@ -679,7 +679,7 @@ local function OnPostClick(self, mouseButton, down)
 	end
 	-- ...and the person it went to has had their line for the minute.
 	if S.phraseArmed then ns.NoteLineSaid(ns.LineSpeaker(S.current).name, now) end
-	-- Say a line counts this press when it spoke or was held from speaking (Speech.lua, ns.LineTurn); a press that could not have spoken (out of reach, the minute's rest, a fight's frozen macro) leaves the count alone.
+	-- How often I say a line counts this press when it spoke or was held from speaking (Speech.lua, ns.LineTurn); a press that could not have spoken (out of reach, the minute's rest, a fight's frozen macro) leaves the count alone.
 	if (S.phraseArmed or S.phraseHeld) and not ns.tryMacro then ns.NoteLineTurn() end
 
 	-- Park the press rather than clearing the debt: the game says a moment

@@ -3,7 +3,7 @@
 ## Unreleased
 
 ### Say a line less often
-- **Say a line** (What I say): a line with every buff as before, or with one buff in two, three or five, for busy places; the others are cast quietly (issue 109).
+- **How often I say a line** (What I say): a line with every buff as before, or with one buff in two, three or five, for busy places; the others are cast quietly (issue 109).
 
 ## 1.15.17
 

@@ -362,7 +362,7 @@ function ns.SaidName(name)
 	return ns.FirstName(name) or name
 end
 
--- Say a line (What I say; speech.lineEvery, 1): only one buff in 2, 3 or 5 carries
+-- How often I say a line (What I say; speech.lineEvery, 1): only one buff in 2, 3 or 5 carries
 -- its line. The count moves only on presses that would have spoken -- one that
 -- carried the line, or one this held it from (Press.lua, OnPostClick) -- so the
 -- share is exact; per session. Asked by Arm (Prompt/Macro.lua) alone: an ask,
