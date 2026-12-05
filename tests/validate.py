@@ -866,10 +866,10 @@ _shown = {_name: [(m.group("f1") or m.group("f2"),
                    m.group("a1") if m.group("f1") else m.group("a2"))
                   for m in _PIC.finditer(_text)]
           for _name, _text in _pages.items()}
-# The banner is the page's title art, not a gallery picture: it may stand at
-# the very top of a page, above the moment, and nowhere else. Anywhere below
-# the first picture it is held to GALLERY like any other.
-_TITLE_ART = ("manners-how.jpg",)
+# Title art above the moment: none now (the drawn banner, manners-how.jpg,
+# was taken off every page, 2026-12-05). A page opens on GALLERY's first
+# picture, and anything else it shows is held to GALLERY.
+_TITLE_ART = ()
 for _name, _pics in _shown.items():
     while _pics and _pics[0][0] in _TITLE_ART:
         _pics.pop(0)
