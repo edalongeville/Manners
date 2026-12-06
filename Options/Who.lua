@@ -809,11 +809,13 @@ local function OrderRank(key)
 end
 
 -- The name as the switches above show it: the spell, what narrows who it goes
--- to, and that it is not learned.
+-- to, or, for a spell not learned, only that: who it would go to says nothing
+-- until it can be cast, and both would not fit the list's line.
 local function OrderLabel(buff)
-	local label = BuffLabel(buff)
-	if not ns.IsBuffKnown(buff) then label = L["%s |cff808080(not learned)|r"]:format(label) end
-	return label
+	if not ns.IsBuffKnown(buff) then
+		return L["%s |cff808080(not learned)|r"]:format(ns.BuffName(buff))
+	end
+	return BuffLabel(buff)
 end
 
 local function OrderChoices()
