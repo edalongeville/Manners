@@ -8,7 +8,7 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*6 December 2026. Last release: 1.15.21 (the thank's echoes in the trail, issue 112), installed in the owner's WoW Forever.*
+*6 December 2026. Last release: 1.15.22 (the options window's polish: smaller type, panels, sliding switches), installed in the owner's WoW Forever.*
 
 - **In flight:** nothing. Worktrees: `Manners` (master) and the owner's `Manners-wt-handdrawn` (never touch).
 - **The menu, as shipped in 1.15.19:** Phases 1 to 12 of `Manners-menu-spec/HANDOFF.md`. Adapted from the mockup:
@@ -24,6 +24,10 @@ stands now. Keep it short: what ships goes to the history file or away.
   15 and 30 s (no reminder); Attuned and Charged come from a leyline spot (SpellCastingRequirements focus 2246 and
   2271), with no spell to cast; a campsite buff that blocks a class buff is the game's refusal, already kept
   ten minutes per person.
+- **The window since 1.15.22:** sizes 24, 18, 14, 13 and 12 (`.agents/context/DESIGN.md`); every fold and titled
+  section on a panel (`FoldCard`, WindowPage.lua); one section's dropdowns share a width; switches, slider knobs and
+  pills from `Textures/Menu/Disc16`, `Disc32`, `Disc` (`W.SetDisc`); a switch slides, the wheel glides (`UI.WheelBy`).
+  Judged on the renders only: a player's word on the switch edges in the client is wanted.
 - **Next:** player comments on the new menu; read the first Selftest run in 48 parts.
 - **Watch out:**
   - Selftest now runs in 48 parts of about 190 mutations on two workers, 20 runners at a time (16 parts on three
