@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+*6 December 2026*
+
+### Highlights
+- **A tidier options window:** smaller text and tighter rows, each folded group of settings on a panel of its
+  own, dropdowns that line up, smooth round switches, and sliders with a round knob and a filled rail.
+
 ## 1.15.21
 
 *6 December 2026*

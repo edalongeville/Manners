@@ -90,28 +90,28 @@ end
 
 -- ------------------------------------------------------------ type
 do
-	local scenario = "window-style: a page title is 30, a section 21, a label 16 and an explanation 15"
+	local scenario = "window-style: a page title is 24, a section 18, a label 14 and an explanation 13"
 	with(scenario, { page = "people" }, function(ns, UI)
 		local m = UI.Model(UI.page)
-		if fontSize(m.title) ~= 30 then fail(scenario, "the page title is " .. tostring(fontSize(m.title))) end
+		if fontSize(m.title) ~= 24 then fail(scenario, "the page title is " .. tostring(fontSize(m.title))) end
 		local sec = m.sections[1]
-		if not (sec and sec.title and fontSize(sec.title) == 21) then
+		if not (sec and sec.title and fontSize(sec.title) == 18) then
 			fail(scenario, "a section title is " .. tostring(sec and sec.title and fontSize(sec.title)))
 		end
 		local row = UI.RowFor("people.sources") or UI.RowFor("who.group")
 		local toggle = UI.RowFor("who.group") or UI.RowFor("who.targetFirst")
 		if not (toggle and toggle.label) then fail(scenario, "SKIPPED -- no switch to measure") return end
-		if fontSize(toggle.label) ~= 16 then fail(scenario, "a switch's label is " .. tostring(fontSize(toggle.label))) end
-		if row and row.kind == "description" and fontSize(row.text) ~= 15 then
+		if fontSize(toggle.label) ~= 14 then fail(scenario, "a switch's label is " .. tostring(fontSize(toggle.label))) end
+		if row and row.kind == "description" and fontSize(row.text) ~= 13 then
 			fail(scenario, "an explanation is " .. tostring(fontSize(row.text)))
 		end
-		if fontSize(m.blurb) ~= 15 then fail(scenario, "the line under the title is " .. tostring(fontSize(m.blurb))) end
+		if fontSize(m.blurb) ~= 13 then fail(scenario, "the line under the title is " .. tostring(fontSize(m.blurb))) end
 	end)
 end
 
 -- ------------------------------------------------------------ the switch
 do
-	local scenario = "window-style: a switch row is 40 high at least, its words left and its track right"
+	local scenario = "window-style: a switch row is 34 high at least, its words left and its track right"
 	with(scenario, { page = "people" }, function(ns, UI)
 		local seen = 0
 		for _, sec in ipairs(UI.Model("people").sections) do
@@ -119,7 +119,7 @@ do
 				if e.visible and e.row and e.kind == "toggle" and sec.visible and e.row.frame:IsShown() then
 					seen = seen + 1
 					local row = e.row
-					if row.frame:GetHeight() < 40 then fail(scenario, e.path .. " is " .. tostring(row.frame:GetHeight()) .. " high") end
+					if row.frame:GetHeight() < 34 then fail(scenario, e.path .. " is " .. tostring(row.frame:GetHeight()) .. " high") end
 					local word = row.box.word:GetText()
 					if word ~= ns.L["On"] and word ~= ns.L["Off"] then fail(scenario, e.path .. " has no On or Off beside its track") end
 					local p = row.box.points and row.box.points[1]
@@ -190,7 +190,7 @@ do
 		end
 		if not fold then fail(scenario, "SKIPPED -- no fold on Buffs I give") return end
 		local b = fold.button
-		if b:GetHeight() < 40 then fail(scenario, "a fold is " .. tostring(b:GetHeight()) .. " high") end
+		if b:GetHeight() < 36 then fail(scenario, "a fold is " .. tostring(b:GetHeight()) .. " high") end
 		if not b.chevron:IsShown() then fail(scenario, "a fold has no caret") end
 		if not same(b.label._textColor, ns.WindowUI.C.ink) then fail(scenario, "a fold's title is not in ink") end
 		local summary = b.summary:GetText() or ""
@@ -304,4 +304,59 @@ do
 		_G.CLASS_ICON_TCOORDS = had
 		if not found then fail(scenario, "SKIPPED -- no Druid among the classes") end
 	end)
+end
+
+-- ------------------------------------------------------------ panels and columns
+do
+	local scenario = "window-style: a fold stands on a panel from its row to under its last row"
+	with(scenario, { page = "when" }, function(ns, UI)
+		local seen = 0
+		for _, sec in ipairs(UI.Model("when").sections) do
+			if sec.fold and sec.visible and sec.button and sec.button:IsShown() then
+				seen = seen + 1
+				local card = sec.card
+				if not (card and card:IsShown()) then fail(scenario, tostring(sec.key) .. " has no panel behind it") return end
+				if card:GetWidth() <= sec.button:GetWidth() then fail(scenario, tostring(sec.key) .. "'s panel is no wider than its row") end
+				if card:GetHeight() < sec.button:GetHeight() then
+					fail(scenario, tostring(sec.key) .. "'s panel is " .. tostring(card:GetHeight()) .. " high, less than its row")
+				end
+			end
+		end
+		if seen == 0 then fail(scenario, "SKIPPED -- no fold drawn on Favours and top-ups") end
+	end)
+end
+
+do
+	local scenario = "window-style: the dropdowns of one section share a width, so their left edges line up"
+	local pairsSeen = 0
+	for _, page in ipairs({ "who", "people", "when", "quiet", "click", "appearance", "self", "combat", "services", "pet" }) do
+		with(scenario, { page = page }, function(ns, UI)
+			local m = UI.Model(page)
+			if not m then return end
+			for _, sec in ipairs(m.sections) do
+				if sec.fold then UI.State().open[sec.key] = true end
+			end
+			UI.Refresh()
+			for _, sec in ipairs(m.sections) do
+				-- Every dropdown of the section is given the widest one's need.
+				local need, rows = 0, {}
+				for _, e in ipairs(sec.entries) do
+					if e.kind == "select" and e.visible and e.row and sec.visible and e.row.frame:IsShown() and not e.layout.match then
+						need = math.max(need, e.row.fieldNeed or 0)
+						rows[#rows + 1] = e
+					end
+				end
+				if #rows > 1 then
+					pairsSeen = pairsSeen + 1
+					for _, e in ipairs(rows) do
+						if e.row.matchField ~= need then
+							fail(scenario, ("%s is laid out for %s, not the %s its section's widest dropdown needs")
+								:format(e.path, tostring(e.row.matchField), tostring(need)))
+						end
+					end
+				end
+			end
+		end)
+	end
+	if pairsSeen == 0 then fail(scenario, "SKIPPED -- no section with two dropdowns to compare") end
 end

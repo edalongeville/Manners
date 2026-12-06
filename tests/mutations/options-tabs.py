@@ -18,8 +18,8 @@ mutate("Options/Window/WindowPage.lua",
        expect="options-tabs: a noAll page shows no All chip and opens on its first tab", script=S)
 
 mutate("Options/Window/Widgets.lua",
-       "\tif on then\n\t\tbox.knob:SetPoint(\"RIGHT\", box.track, \"RIGHT\", -4, 0)\n",
-       "\tif not on then\n\t\tbox.knob:SetPoint(\"RIGHT\", box.track, \"RIGHT\", -4, 0)\n",
+       "\tif on then\n\t\tbox.knob:SetPoint(\"RIGHT\", box.track, \"RIGHT\", -3, 0)\n",
+       "\tif not on then\n\t\tbox.knob:SetPoint(\"RIGHT\", box.track, \"RIGHT\", -3, 0)\n",
        "options-tabs: the knob sits on the wrong side",
        expect="options-tabs: a toggle draws as a switch whose knob side follows its value", script=S)
 

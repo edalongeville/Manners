@@ -32,7 +32,7 @@ local function Box(parent, justify)
 	W.SetFont(box, T.fonts.small)
 	TextColour(box, T.ink)
 	box:SetTextInsets(7, 7, 0, 0)
-	box:SetHeight(32)
+	box:SetHeight(28)
 	box:SetJustifyH(justify or "LEFT")
 	box.look = W.Field(box)
 	return box
@@ -300,10 +300,13 @@ local function SliderHeld(slider, on)
 	if Held(row, on) and not on then row:Refresh() end
 end
 
+-- The thumb is a round gold knob (the switch's disc), and the rail behind it
+-- is gold as far as the thumb: how much of the range is taken reads at a look.
 local function ThumbLook(row)
-	local top = row.off and T.thumbOffTop or T.thumbTop
-	local bottom = row.off and T.thumbOffBottom or T.thumbBottom
-	W.Gradient(row.thumb, "VERTICAL", bottom, top)
+	local c = row.off and T.thumbOffTop or T.thumbTop
+	row.thumb:SetTexture(W.DISC)
+	row.thumb:SetVertexColor(c[1], c[2], c[3], 1)
+	row.reach:SetVertexColor(c[1], c[2], c[3], row.off and 0.5 or 0.85)
 end
 
 local function BuildSlider(row)
@@ -315,26 +318,17 @@ local function BuildSlider(row)
 	s:SetHitRectInsets(0, 0, -4, -4)
 	-- The rail is drawn on the slider itself: a child frame would sit a level
 	-- above it and cut across the thumb.
-	local fill = W.Solid(s, "BACKGROUND", 1)
+	local fill = W.Solid(s, "BACKGROUND", 1, T.fieldOff)
 	fill:SetPoint("LEFT", s, "LEFT", 0, 0)
 	fill:SetPoint("RIGHT", s, "RIGHT", 0, 0)
-	fill:SetHeight(6)
-	W.Gradient(fill, "VERTICAL", T.trackBottom, T.trackTop)
-	for i, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
-		local t = W.Solid(s, "BORDER", 1, T.trackEdge)
-		if i <= 2 then
-			t:SetPoint(side .. "LEFT", fill, side .. "LEFT", 0, 0)
-			t:SetPoint(side .. "RIGHT", fill, side .. "RIGHT", 0, 0)
-			t:SetHeight(1)
-		else
-			t:SetPoint("TOP" .. side, fill, "TOP" .. side, 0, 0)
-			t:SetPoint("BOTTOM" .. side, fill, "BOTTOM" .. side, 0, 0)
-			t:SetWidth(1)
-		end
-	end
+	fill:SetHeight(4)
 	row.thumb = s:CreateTexture(nil, "OVERLAY")
-	row.thumb:SetSize(11, 18)
+	row.thumb:SetSize(16, 16)
 	s:SetThumbTexture(row.thumb)
+	row.reach = W.Solid(s, "BORDER", 1, T.thumbTop)
+	row.reach:SetHeight(4)
+	row.reach:SetPoint("LEFT", s, "LEFT", 0, 0)
+	row.reach:SetPoint("RIGHT", row.thumb, "CENTER", 0, 0)
 	s.row = row
 	s:SetScript("OnValueChanged", function(self, value) ns.Guard("options slider", SliderMoved, self, value) end)
 	s:SetScript("OnMouseDown", function(self) ns.Guard("options slider", SliderHeld, self, true) end)
@@ -409,7 +403,7 @@ KIND.range = {
 		row.low:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(lh + 36))
 		row.high:ClearAllPoints()
 		row.high:SetPoint("TOPRIGHT", row.frame, "TOPLEFT", sw, -(lh + 36))
-		row.fieldTop, row.fieldHeight = lh, 32
+		row.fieldTop, row.fieldHeight = lh, 28
 		return lh + 56
 	end,
 	Natural = function(row) return math.max(W.Measure(row.label), 200) end,
@@ -508,8 +502,8 @@ KIND.number = {
 		row.up:SetPoint("TOPLEFT", row.box, "TOPRIGHT", 3, 0)
 		row.down:ClearAllPoints()
 		row.down:SetPoint("BOTTOMLEFT", row.box, "BOTTOMRIGHT", 3, 0)
-		row.fieldTop, row.fieldHeight = lh, 32
-		return lh + 32
+		row.fieldTop, row.fieldHeight = lh, 28
+		return lh + 28
 	end,
 	Natural = function(row) return math.max(W.Measure(row.label), 107) end,
 	Focus = Focus,
@@ -613,8 +607,8 @@ KIND.input = {
 		row.box:ClearAllPoints()
 		row.box:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -lh)
 		row.box:SetWidth(math.min(width, W.Grow(360, width)))
-		row.fieldTop, row.fieldHeight = lh, 32
-		local h = lh + 32
+		row.fieldTop, row.fieldHeight = lh, 28
+		local h = lh + 28
 		if row.error then
 			row.err:ClearAllPoints()
 			row.err:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(h + 3))

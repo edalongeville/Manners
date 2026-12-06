@@ -24,9 +24,12 @@ A pale two-pixel focus outline is not a selection. Keep spell art in colour.
 Check body text at 4.5:1, control boundaries and focus at 3:1 where needed.
 
 One family: Friz Quadrata in game, Candara in the mockup, the client's font
-for Korean and Chinese. At default scale use 30 for a page title, 21 for a
-section or selected item, 16 for labels, 15 for explanations, 13 to 14 for
-secondary navigation or metadata. Do not fit an action by shrinking its label.
+for Korean and Chinese. At default scale use 24 for a page title, 18 for a
+section or selected item, 14 for labels, 13 for explanations, 12 for
+secondary navigation or metadata (the owner found 30, 21, 16 and 15 too large,
+6 December 2026). A fold stands on a panel of its own, the dropdowns of one
+section share a width, and a switch, a slider's knob and a pill are cut from
+one smooth disc (`Textures/Menu/Disc.tga`). Do not fit an action by shrinking its label.
 Allow two lines and measure the translated FontString before setting the row
 height. Consequences, dependencies and recovery never live only in a tooltip.
 

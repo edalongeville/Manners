@@ -7,8 +7,8 @@
 S = "runscenarios.py"
 COLOURS = "window-style: the window wears the design's colours, gold only for selection"
 FRAME = "window-style: the frame is 1100 x 720 with a 54 header, a 216 rail and 28 insets"
-TYPE = "window-style: a page title is 30, a section 21, a label 16 and an explanation 15"
-SWITCH = "window-style: a switch row is 40 high at least, its words left and its track right"
+TYPE = "window-style: a page title is 24, a section 18, a label 14 and an explanation 13"
+SWITCH = "window-style: a switch row is 34 high at least, its words left and its track right"
 HEADER = "window-style: the header says the class and the profile, and has Snooze, the switch and Close"
 RAIL = "window-style: every rail row is 29 high at least, and a module's switch says Reload while it waits"
 FOLD = "window-style: a fold has a caret, its title in ink and a summary at the right"
@@ -54,7 +54,7 @@ mutate("Options/Window/WindowPage.lua",
        expect=FRAME, script=S)
 
 mutate("Options/Window/WindowPage.lua",
-       "\tm.title = UI.Text(child, 30, C.ink)\n",
+       "\tm.title = UI.Text(child, 24, C.ink)\n",
        "\tm.title = UI.Text(child, 20, C.ink)\n",
        "window-style: the page title is 20",
        expect=TYPE, script=S)
@@ -62,12 +62,12 @@ mutate("Options/Window/WindowPage.lua",
 mutate("Options/Window/WindowPage.lua",
        "\tsec.title = UI.Text(child, GameFontNormalLarge, C.ink)\n",
        "\tsec.title = UI.Text(child, GameFontNormal, C.ink)\n",
-       "window-style: a section title is 16",
+       "window-style: a section title is 14",
        expect=TYPE, script=S)
 
 mutate("Options/Window/Widgets.lua",
-       "\t\tGameFontNormalLarge = 21, GameFontNormal = 16, GameFontHighlight = 16, GameFontDisable = 16,\n",
-       "\t\tGameFontNormalLarge = 21, GameFontNormal = 16, GameFontHighlight = 12, GameFontDisable = 16,\n",
+       "\t\tGameFontNormalLarge = 18, GameFontNormal = 14, GameFontHighlight = 14, GameFontDisable = 14,\n",
+       "\t\tGameFontNormalLarge = 18, GameFontNormal = 14, GameFontHighlight = 12, GameFontDisable = 14,\n",
        "window-style: a label is 12",
        expect=TYPE, script=S)
 
@@ -180,3 +180,15 @@ mutate("Options/Window/WidgetsChoice.lua",
        "\t\t\tlocal icon = W.SpellIcon(v[2])\n",
        "window-style: a class wears no icon",
        expect=CLASSES, script=S)
+
+mutate("Options/Window/WindowPage.lua",
+       "\treturn e.layout.match or (e.kind == \"select\" and \"section\") or nil\n",
+       "\treturn e.layout.match\n",
+       "window-style: a dropdown is as wide as its own choices only",
+       expect="window-style: the dropdowns of one section share a width, so their left edges line up", script=S)
+
+mutate("Options/Window/WindowPage.lua",
+       "\t\tcard.head:SetHeight(FOLD_H)\n\t\tcard:Show()\n",
+       "\t\tcard.head:SetHeight(FOLD_H)\n",
+       "window-style: a fold's panel is never shown",
+       expect="window-style: a fold stands on a panel from its row to under its last row", script=S)

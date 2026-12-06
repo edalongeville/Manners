@@ -576,7 +576,9 @@ end
 
 -- A fold: a caret, its title in ink, and at the right a summary in grey, on a
 -- row 44 high with a hairline under it (the mockup's fold).
-local FOLD_H = 44
+local FOLD_H = 38
+-- The room between one fold's panel and the next.
+local CARD_GAP = 10
 
 local function FoldButton(sec, child)
 	local b = CreateFrame("Button", nil, child)
@@ -606,6 +608,35 @@ local function FoldButton(sec, child)
 	b:SetScript("OnLeave", function(self) self.hover:Hide() end)
 	b:Hide()
 	return b
+end
+
+-- A fold's panel: a faint lighter face in a hairline edge, behind the fold's
+-- row and everything open under it, so each group of settings reads as one
+-- thing and not as rows in a list. Under the rows: a frame level down.
+local CARD_PAD = 10
+
+local function FoldCard(child)
+	local card = CreateFrame("Frame", nil, child)
+	card:SetFrameLevel(math.max(0, child:GetFrameLevel()))
+	card.face = UI.Solid(card, "BACKGROUND", C.card)
+	card.face:SetAllPoints()
+	card.head = UI.Solid(card, "BACKGROUND", C.cardHead, 1)
+	card.head:SetPoint("TOPLEFT")
+	card.head:SetPoint("TOPRIGHT")
+	for _, side in ipairs({ "TOP", "BOTTOM", "LEFT", "RIGHT" }) do
+		local edge = UI.Solid(card, "BORDER", C.faint)
+		if side == "TOP" or side == "BOTTOM" then
+			edge:SetHeight(1)
+			edge:SetPoint(side .. "LEFT")
+			edge:SetPoint(side .. "RIGHT")
+		else
+			edge:SetWidth(1)
+			edge:SetPoint("TOP" .. side)
+			edge:SetPoint("BOTTOM" .. side)
+		end
+	end
+	card:Hide()
+	return card
 end
 
 local function SectionTitle(sec, child)
@@ -645,12 +676,15 @@ local function BuildFrames(m)
 	local child = UI.view.child
 	m.kicker = UI.Text(child, GameFontDisableSmall, C.hint)
 	m.kicker:Hide()
-	m.title = UI.Text(child, 30, C.ink)
+	m.title = UI.Text(child, 24, C.ink)
 	m.title:Hide()
 	m.blurb = UI.Text(child, GameFontHighlightSmall, C.nav)
 	m.blurb:Hide()
 	for _, sec in ipairs(m.sections) do
-		if sec.fold then sec.button = FoldButton(sec, child) end
+		if sec.fold then
+			sec.card = FoldCard(child)
+			sec.button = FoldButton(sec, child)
+		end
 		-- A fold has a title too: drawn open under it in a sub-division.
 		if sec.def.title or sec.headerItem then SectionTitle(sec, child) end
 		for _, e in ipairs(sec.entries) do e.row = BuildRow(e, child) end
@@ -669,6 +703,7 @@ end
 local function HideSection(sec)
 	HideTitle(sec)
 	if sec.button then sec.button:Hide() end
+	if sec.card then sec.card:Hide() end
 	for _, e in ipairs(sec.entries) do
 		if e.row then e.row.frame:Hide() end
 	end
@@ -877,17 +912,23 @@ end
 
 -- Dropdowns of one `match` draw their fields at the widest one's width
 -- (WidgetsChoice.lua reads row.matchField), so two questions asked one under
--- the other line up in any language.
+-- the other line up in any language. Dropdowns with no `match` of their own
+-- line up with the others of their section: a column of fields with one left
+-- edge, not one edge a field.
+local function MatchTag(e)
+	return e.layout.match or (e.kind == "select" and "section") or nil
+end
+
 local function MatchFields(sec)
 	local widest = {}
 	for _, e in ipairs(sec.entries) do
-		local tag = e.layout.match
+		local tag = MatchTag(e)
 		if tag and e.row and Usable(e) then
 			widest[tag] = math.max(widest[tag] or 0, e.row.fieldNeed or 0)
 		end
 	end
 	for _, e in ipairs(sec.entries) do
-		local tag = e.layout.match
+		local tag = MatchTag(e)
 		if tag and e.row then e.row.matchField = widest[tag] end
 	end
 end
@@ -962,13 +1003,13 @@ local function PlaceFold(sec, y)
 	return y + FOLD_H
 end
 
--- The title in ink at 21, and a hairline under it across its column, as the
+-- The title in ink at 18, and a hairline under it across its column, as the
 -- mockup and a model header row (Widgets.lua) draw it. Measured here;
 -- AnchorSection puts both in the column.
 local function PlaceTitle(sec, y)
 	sec.title:SetText(SectionText(sec))
 	sec.title:SetWidth(COLUMN_W)
-	local h = math.ceil(UI.TextHeight(sec.title, 21))
+	local h = math.ceil(UI.TextHeight(sec.title, 18))
 	sec.ruleFrom = 0
 	sec.ruleTo = COLUMN_W
 	sec.ruleMiddle = y + h + 6
@@ -980,7 +1021,7 @@ end
 -- button or its title and rule, and every row this paint placed in it, moved
 -- by the column's left edge and the section's top. Placement only: nothing is
 -- laid out or read again.
-local function AnchorSection(sec, ox, oy, column)
+local function AnchorSection(sec, ox, oy, column, height)
 	local child = UI.view.child
 	if sec.fold and not flat then
 		HideTitle(sec)
@@ -988,8 +1029,16 @@ local function AnchorSection(sec, ox, oy, column)
 		b:ClearAllPoints()
 		b:SetPoint("TOPLEFT", child, "TOPLEFT", ox + PAD_LEFT - 4, -(oy + sec.y))
 		b:Show()
+		-- Its panel, from the fold's row to under its last row.
+		local card = sec.card
+		card:ClearAllPoints()
+		card:SetPoint("TOPLEFT", child, "TOPLEFT", ox + PAD_LEFT - CARD_PAD, -(oy + sec.y))
+		card:SetSize(COLUMN_W + 2 * CARD_PAD, math.max(FOLD_H, (height or FOLD_H) - CARD_GAP))
+		card.head:SetHeight(FOLD_H)
+		card:Show()
 	elseif sec.title then
 		if sec.button then sec.button:Hide() end
+		if sec.card then sec.card:Hide() end
 		sec.title:ClearAllPoints()
 		sec.title:SetPoint("TOPLEFT", child, "TOPLEFT", ox + PAD_LEFT, -(oy + sec.y))
 		sec.title:Show()
@@ -1048,11 +1097,14 @@ local function LayoutSection(sec)
 			for _, e in ipairs(sec.entries) do
 				if e.row then e.row.frame:Hide() end
 			end
-			return y + 2
+			return y + CARD_GAP
 		end
 		y = y + 6
+		return LayoutRows(sec, y) + 4 + CARD_GAP
 	elseif sec.title then
 		y = PlaceTitle(sec, y)
+		-- More air under a titled section than between two rows of one.
+		return LayoutRows(sec, y) + SECTION_GAP + 8
 	end
 	return LayoutRows(sec, y) + SECTION_GAP
 end
@@ -1264,7 +1316,7 @@ local function FlowRun(run, y, columns)
 		local last = (starts[c + 1] or (#run + 1)) - 1
 		local ox, oy = (c - 1) * (width + COLUMN_GAP), y
 		for i = first, last do
-			AnchorSection(run[i], ox, oy, c)
+			AnchorSection(run[i], ox, oy, c, heights[i])
 			oy = oy + heights[i]
 		end
 		bottom = math.max(bottom, oy)
@@ -1278,7 +1330,7 @@ end
 local function FlowSpan(sec, y)
 	COLUMN_W = CONTENT_W
 	local h = LayoutSection(sec)
-	AnchorSection(sec, 0, y, 1)
+	AnchorSection(sec, 0, y, 1, h)
 	return y + h
 end
 
@@ -1352,7 +1404,7 @@ function UI.PaintPage(mode)
 	m.title:ClearAllPoints()
 	m.title:SetPoint("TOPLEFT", UI.view.child, "TOPLEFT", PAD_LEFT, -y)
 	m.title:Show()
-	y = y + UI.TextHeight(m.title, 30) + 8
+	y = y + UI.TextHeight(m.title, 24) + 8
 	y = PaintBlurb(m, y)
 	local chrome = MenuSections()
 	-- Over the page, in the simple view: more is in the full view.

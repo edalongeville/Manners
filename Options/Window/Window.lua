@@ -46,6 +46,9 @@ local C = {
 	stripEdge = { 0.937, 0.776, 0.424, 0.30 },
 	select = { 0.937, 0.776, 0.424, 0.14 },
 	hover = { 1, 1, 1, 0.07 },
+	-- A fold's panel: a face a little lighter than the page, its head more so.
+	card = { 1, 1, 1, 0.03 },
+	cardHead = { 1, 1, 1, 0.035 },
 	field = { 0.102, 0.094, 0.078, 1 },
 	fieldEdge = { 0.541, 0.498, 0.420, 1 },
 }

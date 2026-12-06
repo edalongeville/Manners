@@ -111,14 +111,14 @@ local T = {
 		label = "GameFontHighlight", small = "GameFontHighlightSmall",
 		disabled = "GameFontDisable", disabledSmall = "GameFontDisableSmall",
 	},
-	-- The sizes the window draws at (DESIGN.md): a page title 30, a section or
-	-- selected item 21, a label 16, an explanation 15, metadata 13 to 14. A
+	-- The sizes the window draws at (DESIGN.md): a page title 24, a section or
+	-- selected item 18, a label 14, an explanation 13, metadata 12. A
 	-- font object is set to the size its name stands for (W.SetFont).
 	sizes = {
-		GameFontNormalLarge = 21, GameFontNormal = 16, GameFontHighlight = 16, GameFontDisable = 16,
-		GameFontHighlightSmall = 15, GameFontNormalSmall = 14, GameFontDisableSmall = 13,
+		GameFontNormalLarge = 18, GameFontNormal = 14, GameFontHighlight = 14, GameFontDisable = 14,
+		GameFontHighlightSmall = 13, GameFontNormalSmall = 12, GameFontDisableSmall = 12,
 	},
-	titleSize = 30, sectionSize = 21, headerSize = 21,
+	titleSize = 24, sectionSize = 18, headerSize = 18,
 }
 W.Theme = T
 
@@ -1036,13 +1036,13 @@ end
 
 -- The layout's `big` is a button that leads a page: taller, in the large font,
 -- and not narrower than a short word makes it.
-local BIG_HEIGHT, BIG_MIN_WIDTH = 40, 190
+local BIG_HEIGHT, BIG_MIN_WIDTH = 34, 190
 
 KIND.execute = {
 	Build = function(row)
 		local big = (row.item.layout or {}).big
 		local b = W.Button(row.frame, "", ExecuteClicked)
-		b.height = big and BIG_HEIGHT or 32
+		b.height = big and BIG_HEIGHT or 28
 		if big then
 			b.minWidth = BIG_MIN_WIDTH
 			W.SetFont(b.label, T.fonts.large)
@@ -1068,39 +1068,48 @@ KIND.execute = {
 	Layout = function(row, width)
 		local w = W.ButtonLabel(row.button, row.button.label:GetText())
 		if w > width then row.button:SetWidth(width) end
-		row.fieldTop, row.fieldHeight = 0, row.button.height or 32
-		return row.button.height or 32
+		row.fieldTop, row.fieldHeight = 0, row.button.height or 28
+		return row.button.height or 28
 	end,
 	Natural = function(row) return row.button:GetWidth() end,
 }
 
 -- toggle: a labelled switch (DESIGN.md): the words at the left, and at the
--- right the track with On or Off beside it. A track is 40 x 22 with a round
+-- right the track with On or Off beside it. A track is 36 x 20 with a round
 -- knob that sits left when off and right when on, the gold when on; the whole
 -- row, the words and the track, is one click target, and a hairline under it
--- divides it from the next. A row is 40 px high at least. A named spell wears
+-- divides it from the next. A row is 34 px high at least. A named spell wears
 -- its icon before the words.
 local SWITCH_W = 22
-local SW_W, SW_H, SW_KNOB, SW_WORD = 40, 22, 14, 34
-local ROW_MIN = 40
-local ROUND_PIECE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
+local SW_W, SW_H, SW_KNOB, SW_WORD = 36, 20, 14, 30
+local ROW_MIN = 34
+-- A white disc with a smooth edge (Textures/Menu/Disc.tga): the knob, and
+-- cut in three for a pill, so the ends and the bar between share one edge.
+local DISC = "Interface\\AddOns\\Manners\\Textures\\Menu\\Disc"
+W.DISC = DISC
 
--- A pill of `h` high, inset in a track box: two round ends and a bar between.
+-- A pill of `h` high, inset in a track box: the disc's left half, its middle
+-- column drawn out, and its right half. One texture, so no seam shows where
+-- an end meets the bar and both have the same soft edge.
 local function Pill(box, sub, h)
 	local inset = (SW_H - h) / 2
-	local p = {}
-	for _, side in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
-		local t = box:CreateTexture(nil, "BACKGROUND", nil, sub)
-		t:SetTexture(ROUND_PIECE)
-		t:SetSize(h, h)
-		t:SetPoint(side, box, side, side == "TOPLEFT" and inset or -inset, -inset)
-		p[#p + 1] = t
-	end
+	local p, r = {}, h / 2
+	local left = box:CreateTexture(nil, "BACKGROUND", nil, sub)
+	left:SetTexture(DISC)
+	left:SetTexCoord(0, 0.5, 0, 1)
+	left:SetSize(r, h)
+	left:SetPoint("TOPLEFT", box, "TOPLEFT", inset, -inset)
+	local right = box:CreateTexture(nil, "BACKGROUND", nil, sub)
+	right:SetTexture(DISC)
+	right:SetTexCoord(0.5, 1, 0, 1)
+	right:SetSize(r, h)
+	right:SetPoint("TOPRIGHT", box, "TOPRIGHT", -inset, -inset)
 	local bar = box:CreateTexture(nil, "BACKGROUND", nil, sub)
-	bar:SetTexture(WHITE)
-	bar:SetPoint("TOPLEFT", box, "TOPLEFT", inset + h / 2, -inset)
-	bar:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -(inset + h / 2), inset)
-	p[#p + 1] = bar
+	bar:SetTexture(DISC)
+	bar:SetTexCoord(0.5, 0.5, 0, 1)
+	bar:SetPoint("TOPLEFT", left, "TOPRIGHT", 0, 0)
+	bar:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT", 0, 0)
+	p[1], p[2], p[3] = left, right, bar
 	return p
 end
 
@@ -1112,10 +1121,16 @@ function W.Switch(parent)
 	track:SetSize(SW_W, SW_H)
 	track:SetPoint("RIGHT", box, "RIGHT", 0, 0)
 	box.track = track
-	box.edge, box.fill = Pill(track, 1, SW_H), Pill(track, 2, SW_H - 4)
+	box.edge, box.fill = Pill(track, 1, SW_H), Pill(track, 2, SW_H - 2)
+	-- A soft shadow under the knob, a pixel down, so it sits on the track.
+	box.shade = track:CreateTexture(nil, "ARTWORK", nil, 2)
+	box.shade:SetTexture(DISC)
+	box.shade:SetSize(SW_KNOB + 2, SW_KNOB + 2)
+	box.shade:SetVertexColor(0, 0, 0, 0.28)
 	box.knob = track:CreateTexture(nil, "ARTWORK", nil, 3)
-	box.knob:SetTexture(ROUND_PIECE)
+	box.knob:SetTexture(DISC)
 	box.knob:SetSize(SW_KNOB, SW_KNOB)
+	box.shade:SetPoint("CENTER", box.knob, "CENTER", 0, -1)
 	box.word = W.Text(box, T.fonts.small, T.ink)
 	box.word:SetJustifyH("RIGHT")
 	box.word:SetPoint("RIGHT", track, "LEFT", -8, 0)
@@ -1136,9 +1151,9 @@ function W.SwitchLook(box, on, off)
 	Colour(box.knob, on and T.switchKnobOn or T.switchKnobOff)
 	box.knob:ClearAllPoints()
 	if on then
-		box.knob:SetPoint("RIGHT", box.track, "RIGHT", -4, 0)
+		box.knob:SetPoint("RIGHT", box.track, "RIGHT", -3, 0)
 	else
-		box.knob:SetPoint("LEFT", box.track, "LEFT", 4, 0)
+		box.knob:SetPoint("LEFT", box.track, "LEFT", 3, 0)
 	end
 	box.word:SetText(on and ns.L["On"] or ns.L["Off"])
 	TextColour(box.word, off and T.dim or T.ink)
@@ -1147,7 +1162,7 @@ end
 
 -- A check box, for a named membership in a list (a multi-select): a square
 -- in a light edge, filled gold with a dark tick when it is in.
-local CHECK_SIZE = 20
+local CHECK_SIZE = 18
 
 function W.CheckBox(parent)
 	local box = CreateFrame("Frame", nil, parent)

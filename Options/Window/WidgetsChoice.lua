@@ -250,7 +250,7 @@ local function Widest(row)
 	return w
 end
 
-local FIELD_H = 32
+local FIELD_H = 28
 
 KIND.select = {
 	Build = function(row)
@@ -304,7 +304,7 @@ KIND.select = {
 		if natural + 24 + fw <= width then
 			row.label:ClearAllPoints()
 			row.label:SetWidth(math.max(1, width - fw - 24))
-			local h = math.max(40, FIELD_H + 8)
+			local h = math.max(34, FIELD_H + 6)
 			row.label:SetPoint("LEFT", row.frame, "TOPLEFT", 0, -h / 2)
 			row.field:SetPoint("TOPRIGHT", row.frame, "TOPRIGHT", 0, -(h - FIELD_H) / 2)
 			row.field:SetWidth(fw)

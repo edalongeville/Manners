@@ -60,7 +60,8 @@ local function Policy(args, service, setting, prefix, order, words)
 		values = {
 			group = L["Party or raid chat"],
 			whisper = L["Whispers"],
-			target = L["Your target."],
+			-- The prompt's own words for it end in a full stop; a box's label does not.
+			target = (L["Your target."]:gsub("[%.。]%s*$", "")),
 		},
 		get = function(_, scope) return Courtesy.Scope(service, scope) end,
 		set = function(_, scope, on)

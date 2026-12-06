@@ -693,7 +693,7 @@ local function ModuleSwitch(b, id, module)
 	local W = ns.WindowWidgets
 	local sw = CreateFrame("Button", nil, b)
 	sw.page, sw.switch, sw.module = id, module.switch, module.id
-	sw:SetSize(40, 22)
+	sw:SetSize(36, 20)
 	sw:SetHitRectInsets(-6, -6, -4, -4)
 	sw:SetPoint("RIGHT", b, "RIGHT", -8, 0)
 	-- The labelled switch of the rest of the window; its word is "Reload"
