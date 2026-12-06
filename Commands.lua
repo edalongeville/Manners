@@ -260,6 +260,66 @@ function ns.LeadLines()
 	return out
 end
 
+-- The same leads as numbers, for Diagnostics' table: one row per buff of your
+-- class and per own spell you know, with the seconds each lasts (`never` for
+-- a buff with no timer, `unknown` for one nobody knows the length of) and
+-- when a top-up of it is due in the group, in a raid or dungeon and outside
+-- your group (`at`, `raid`, `out`, in seconds left). LeadLines says the same
+-- in words.
+function ns.LeadRows()
+	local db = addon.db and addon.db.profile
+	local out = {}
+	if not db then return out end
+	local ceiling = db.filters.refreshUnder
+	local KIND, Lead = ns.LEAD_KIND, ns.TopUpLead
+	for _, buff in ipairs(ns.GetClassBuffs(caps.class) or {}) do
+		local info = ns.BuffInfo(buff)
+		local single, group = ns.BuffSeconds(buff)
+		local seconds = single or group
+		local row = { name = ns.BuffName(buff), known = info and info.known == true or false,
+			readable = info and info.readable == true or false }
+		if seconds == 0 and not group then
+			row.never = true
+		elseif not seconds or seconds == 0 then
+			row.unknown = true
+			row.at, row.raid = Lead(nil, KIND.group, ceiling), Lead(nil, KIND.raid, ceiling)
+		else
+			row.lasts, row.groupLasts = seconds, (single and group) or nil
+			row.at, row.raid = Lead(seconds, KIND.group, ceiling), Lead(seconds, KIND.raid, ceiling)
+			row.out = Lead(seconds, KIND.stranger, ceiling)
+		end
+		out[#out + 1] = row
+	end
+	local Earlier = ns.SelfEarlier
+	for _, family in ipairs(ns.KnownOwnFamilies()) do
+		if family.toggle then
+			if not family.bagged and not family.timed then
+				out[#out + 1] = { name = ns.OwnFamilyLabel(family), own = true, never = true }
+			end
+		elseif not family.tracking then
+			for _, spell in ipairs(family.spells) do
+				if ns.OwnSpellKnown(spell) then
+					local seconds = ns.OwnSeconds(spell)
+					local row = { name = ns.BuffName(spell), own = true }
+					if seconds == 0 then
+						row.never = true
+					elseif not seconds then
+						row.unknown = true
+						row.at = Earlier(Lead(nil, KIND.own, ceiling))
+						row.raid = Earlier(Lead(nil, KIND.ownraid, ceiling))
+					else
+						row.lasts = seconds
+						row.at = Earlier(Lead(seconds, KIND.own, ceiling), seconds)
+						row.raid = Earlier(Lead(seconds, KIND.ownraid, ceiling), seconds)
+					end
+					out[#out + 1] = row
+				end
+			end
+		end
+	end
+	return out
+end
+
 -- The heading over those lines, saying so when top-ups are off and none of it
 -- is asked.
 function ns.LeadHeading()

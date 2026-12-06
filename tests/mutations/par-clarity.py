@@ -112,8 +112,8 @@ mutate("Commands.lua",
        expect="/manners debug does not name the rule", script=S)
 
 mutate("Options/Window/Layout.lua",
-       "\t\t\t\t{ key = \"diagnostics.now\", items = { \"diagnostics.holdDiag\" } },\n",
-       "",
+       "{ composite = \"diaghero\", ids = { \"diagnostics.holdDiag\", \"diagnostics.fullReport\",\n",
+       "{ composite = \"diaghero\", ids = { \"diagnostics.fullReport\",\n",
        "par-clarity: Diagnostics draws no line on what holds the prompt back",
        expect="the line is not drawn on Diagnostics", script=S)
 

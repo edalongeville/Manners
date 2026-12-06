@@ -325,6 +325,7 @@ function ns.OpenOptions(pageId, quiet)
 	-- The boxes start shut when the window opens, but are left alone when it
 	-- is already up, where somebody may be copying out of one.
 	if not ns.OptionsOpen() then Page.reportOpen = false end
+	if not ns.OptionsOpen() then Page.fullText = nil end
 	if not ns.OptionsOpen() then Page.shareOpen = false end
 
 	if not broken then
@@ -382,6 +383,27 @@ function ns.ShowSelftestBox(text)
 	local UI = ns.WindowUI
 	if UI and UI.Shown() then
 		ns.Guard("options window", UI.Reveal, "diagnostics.selftest")
+		return true
+	end
+	return false
+end
+
+-- The full check-up's report shown on Diagnostics, in the report's own box,
+-- for Run a full check-up. Answers whether it could be put there.
+function ns.ShowReportBox(text)
+	ns.OpenOptions("diagnostics", true)
+	Page.fullText, Page.reportOpen = text, false
+	if broken then
+		if AceConfigDialog.SelectGroup then
+			pcall(AceConfigDialog.SelectGroup, AceConfigDialog, ADDON, "diagnostics")
+		end
+		ns.RefreshOptionsDisplay()
+		return ns.OptionsOpen()
+	end
+	ns.RefreshOptionsDisplay()
+	local UI = ns.WindowUI
+	if UI and UI.Shown() then
+		ns.Guard("options window", UI.Reveal, "diagnostics.report")
 		return true
 	end
 	return false

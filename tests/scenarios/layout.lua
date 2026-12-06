@@ -67,8 +67,10 @@ local ACEDB = {
 local STAND_IN = {
 	["general.noBuffs"] = true, ["general.quickWhoSummary"] = true, ["who.autoNote"] = true,
 	["who.strangersNote"] = true, ["advanced.noTargetNote"] = true, ["click.linesOff"] = true,
-	-- Errors this session, while Show every error waits for a sixth (round 37).
+	-- Errors this session, with or without errors to list; the client's facts
+	-- and the class's reason keep What Manners sees for a class with no buffs.
 	["diagnostics.errorList"] = true, ["diagnostics.noErrors"] = true,
+	["diagnostics.facts"] = true, ["diagnostics.noDiag"] = true,
 	-- Profiles' overview, while Undo and the button under it are away.
 	["profiles.current"] = true,
 }
@@ -244,7 +246,8 @@ local function CheckShape(layout, problem, kinds)
 					if item.widget ~= nil and item.widget ~= "number" and item.widget ~= "themes" and not kinds[item.widget] then
 						problem(where .. ": " .. tostring(item[1]) .. " asks for a widget the window does not have: " .. tostring(item.widget))
 					end
-				elseif type(item) == "table" and item.composite ~= "never" and item.composite ~= "order" then
+				elseif type(item) == "table" and item.composite ~= "never" and item.composite ~= "order"
+					and item.composite ~= "diaghero" and item.composite ~= "diagbuffs" then
 					problem(where .. " has a composite the window does not build: " .. tostring(item.composite))
 				end
 			end

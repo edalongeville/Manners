@@ -161,8 +161,8 @@ mutate("Options/Look.lua", "name = L[\"Colour by why they are offered\"],",
        "ux-redesign: the colour by reason switch in jargon",
        expect=WORDS, script=S)
 
-mutate("Options/Diagnostics.lua", "PlainSources(L[\"Passer-by distance: %s\"]:format(tostring(ns.ProximitySummary())))",
-       "(L[\"Passer-by distance: %s\"]:format(tostring(ns.ProximitySummary())))",
+mutate("Options/Window/WidgetsDiag.lua", "\t\t\tPage().PlainSources(d.source), Hex(T.hint), L[\"Last passer-by\"], last))",
+       "\t\t\td.source, Hex(T.hint), L[\"Last passer-by\"], last))",
        "ux-redesign: the distance line names the client call",
        expect="ux-redesign: the passer-by distance line names no client call", script=S)
 
@@ -256,7 +256,7 @@ mutate("Options/Diagnostics.lua", "\t\t\t\tfunc = function() ns.addon:HandleSlas
        "ux-redesign: the launch check button runs the short self-test",
        expect="ux-redesign: the slash-only commands have buttons", script=S)
 
-mutate("Options/Diagnostics.lua", "\t\t\t\thidden = function() return #ns.errors <= 5 end,\n",
+mutate("Options/Diagnostics.lua", "\t\t\t\thidden = function() return #ns.errors == 0 end,\n",
        "\t\t\t\thidden = function() return true end,\n",
        "ux-redesign: every error only by command",
        expect="ux-redesign: the slash-only commands have buttons", script=S)
@@ -292,7 +292,7 @@ mutate(LAYOUT, "\t\t\t\t{ key = \"general.now\", items = { { \"general.promptNow
        "ux-redesign: When to offer does not say who is on the prompt",
        expect="ux-redesign: the pages say who is on the prompt right now", script=S)
 
-mutate(LAYOUT, "\t\t\t\t\t{ \"diagnostics.noErrors\", standIn = true },\n",
-       "\t\t\t\t\t\"diagnostics.noErrors\",\n",
+mutate(LAYOUT, "\t\t\t\t\t{ \"diagnostics.noErrors\", widget = \"diagclean\", standIn = true },\n",
+       "\t\t\t\t\t{ \"diagnostics.noErrors\", widget = \"diagclean\" },\n",
        "ux-redesign: Errors this session gone with nothing broken",
        expect="ux-redesign: the slash-only commands have buttons", script=S)

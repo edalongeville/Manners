@@ -220,7 +220,8 @@ local function ShownByModel(e)
 	end
 	if e.subs then
 		for _, sub in ipairs(e.subs) do
-			if not IsNote(sub) and not UI.Hidden(sub) then return true end
+			-- A composite of notes (`shownByNotes`) is shown while one of them is.
+			if (e.layout.shownByNotes or not IsNote(sub)) and not UI.Hidden(sub) then return true end
 		end
 		return false
 	end
@@ -1172,7 +1173,9 @@ end
 -- What the sidebar calls a sub-division: its title, or the title of its first
 -- section shown.
 function UI.SubLabel(sub)
-	if sub.def.title then return sub.def.title end
+	local title = sub.def.title
+	if type(title) == "function" then title = title() end
+	if title then return title end
 	for _, sec in ipairs(sub.secs) do
 		if sec.visible and (sec.def.title or sec.headerItem) then return SectionText(sec) end
 	end

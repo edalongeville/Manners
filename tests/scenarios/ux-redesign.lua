@@ -272,9 +272,12 @@ end
 do
 	local scenario = "ux-redesign: Reporting a bug says which button to press, the click log under the buttons"
 	session(scenario, { page = "diagnostics" }, function(ns, UI)
-		before(UI, scenario, "diagnostics.reportHint", "diagnostics.fullReport")
+		-- The check-up's button leads every tab; the hint is under the report's
+		-- switch on The report, and the click log is with the other tools.
 		before(UI, scenario, "diagnostics.fullReport", "diagnostics.copyReport")
-		before(UI, scenario, "diagnostics.copyReport", "diagnostics.debugClicks")
+		before(UI, scenario, "diagnostics.copyReport", "diagnostics.reportHint")
+		before(UI, scenario, "diagnostics.launchCheck", "diagnostics.debugClicks")
+		UI.ShowSub("diagnostics", "diagnostics.report")
 		if not UI.RowShown("diagnostics.reportHint") then fail(scenario, "the hint is not drawn") end
 		local row = UI.RowFor("diagnostics.reportHint")
 		local text = row and row.text and row.text:GetText() or ""
@@ -505,7 +508,7 @@ do
 	local scenario = "ux-redesign: the passer-by distance line names no client call"
 	session(scenario, { page = "diagnostics" }, function(ns, UI)
 		local row = UI.RowFor("diagnostics.proximityDiag")
-		local text = row and row.text and row.text:GetText() or ""
+		local text = row and ((row.legend and row.legend:GetText()) or (row.plain and row.plain:GetText())) or ""
 		if text == "" then
 			fail(scenario, "SKIPPED -- no distance line")
 		elseif text:find("CheckInteractDistance", 1, true) or text:find("LibRangeCheck", 1, true) then
@@ -797,9 +800,11 @@ do
 		ns.addon.HandleSlash = real
 		local text = table.concat(said, " / ")
 		if text ~= "selftest launch / welcome" then fail(scenario, "the buttons ran " .. text) end
+		UI.ShowSub("diagnostics", "diagnostics.tools")
 		if not UI.RowShown("diagnostics.launchCheck") then fail(scenario, "Check how Manners draws is not drawn") end
 		before(UI, scenario, "diagnostics.fullReport", "diagnostics.launchCheck")
-		-- Show every error, once there are more than the five listed.
+		-- Show every error, once there are any.
+		UI.ShowSub("diagnostics", "diagnostics.errors")
 		if UI.RowShown("diagnostics.allErrors") then fail(scenario, "Show every error with no errors") end
 		-- The section stays, with its notes, while the button is away.
 		if not UI.RowShown("diagnostics.noErrors") then fail(scenario, "Errors this session went with the button") end

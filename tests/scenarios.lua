@@ -11817,6 +11817,8 @@ if ns then
 		if not (report and report.get) then
 			fail(scenario, "SKIPPED -- no bug-report box to read")
 		else
+			-- The short summary is the one chosen (the box holds the full check-up otherwise).
+			ns.OptionsPage.reportOpen = true
 			local text = tostring(report.get({ "report" }))
 			if not text:find("errors: " .. BROKEN, 1, true) then
 				fail(scenario, "the bug report gives the ring's size as the session's"

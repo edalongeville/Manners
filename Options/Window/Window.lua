@@ -675,6 +675,7 @@ local function Hidden()
 	ns.OptionsPage.reportOpen = false
 	ns.OptionsPage.shareOpen = false
 	ns.OptionsPage.selftestText = nil
+	ns.OptionsPage.fullText = nil
 	UI.session.stoppedPreview = false
 	UI.EndPeek()
 	if UI.CloseResults then UI.CloseResults() end
@@ -806,8 +807,16 @@ function UI.ShowPage(id)
 	if id == "appearance" and was ~= id and UI.Shown() then UI.LookOpened() end
 end
 
--- The pages led by the Right now line (Page.RightNowNote).
-local RIGHT_NOW_PAGES = { general = true }
+-- What the open page's live card was painted from: Home's prompt card, or
+-- Diagnostics' verdict.
+function UI.NowKey()
+	local P = ns.OptionsPage
+	if UI.page == "diagnostics" then return P.DiagKey() end
+	return P.PromptNowKey()
+end
+
+-- The pages led by the Right now line (Page.RightNowNote), and Diagnostics'.
+local RIGHT_NOW_PAGES = { general = true, diagnostics = true }
 
 -- Everything on screen from the values as they stand. Re-entered from a
 -- repaint a model function asks for while this one runs: that one is
@@ -842,7 +851,7 @@ local function PaintAll()
 	end
 	UI.PaintFooter()
 	-- What the page's Right now line was painted from (see below).
-	UI.rightNowPainted = RIGHT_NOW_PAGES[UI.page] and ns.OptionsPage.PromptNowKey() or nil
+	UI.rightNowPainted = RIGHT_NOW_PAGES[UI.page] and UI.NowKey() or nil
 end
 
 function UI.Refresh()
@@ -903,7 +912,7 @@ do
 		prompt.Refresh = function(self, ...)
 			refresh(self, ...)
 			local painted = UI.rightNowPainted
-			if painted ~= nil and RIGHT_NOW_PAGES[UI.page] and ns.OptionsPage.PromptNowKey() ~= painted
+			if painted ~= nil and RIGHT_NOW_PAGES[UI.page] and UI.NowKey() ~= painted
 				and UI.Shown() then
 				ns.Guard("options repaint", UI.Refresh)
 			end

@@ -91,12 +91,12 @@ do
 			if not text(clicks.desc):find("why a cast failed", 1, true) then
 				fail(scenario, "the click log does not say what it is for: " .. text(clicks.desc))
 			end
-			-- A bug-hunting tool, so the window draws it with the report.
+			-- A bug-hunting tool, so the window draws it with the other tools.
 			if ns.WindowLayout then
 				local _, section = H.placedOn(ns, "diagnostics.debugClicks")
-				local _, reportSection = H.placedOn(ns, "diagnostics.copyReport")
-				if not (section and section == reportSection) then
-					fail(scenario, "the click log is not under Reporting a bug")
+				local _, toolsSection = H.placedOn(ns, "diagnostics.launchCheck")
+				if not (section and section == toolsSection) then
+					fail(scenario, "the click log is not on the Tools tab")
 				end
 			end
 

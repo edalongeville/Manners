@@ -436,6 +436,169 @@ local function PlainSources(text)
 	end
 	return text
 end
+Page.PlainSources = PlainSources
+
+-- Manners being wrong about the game, rather than the game withholding
+-- something, said in words: nil when nothing is wrong. "Never offer" only
+-- where no rank resolves: a missing group id (Arcane Brilliance) costs only
+-- the check of whether somebody is wearing it.
+function Page.BuffProblem(buff, info)
+	if not (info and info.unresolved and #info.unresolved > 0) then return nil end
+	local missing = {}
+	for _, id in ipairs(info.unresolved) do missing[id] = true end
+	local rankResolves = false
+	for _, id in ipairs(buff.ranks) do
+		if not missing[id] then rankResolves = true end
+	end
+	if not info.known and not rankResolves then
+		return L["this client has never heard of spell %s, so Manners will never offer this one. That is a mistake in Manners -- please report it."]
+			:format(table.concat(info.unresolved, ", "))
+	end
+	return L["this client doesn't know spell %s, so somebody already carrying that version may be offered this anyway. That is a mistake in Manners -- please report it."]
+		:format(table.concat(info.unresolved, ", "))
+end
+
+---------------------------------------------------------------------------
+-- Is Manners working? (the page's hero, Options/Window/WidgetsDiag.lua)
+--
+-- LauncherState (Options/Launcher.lua) already says why a prompt may not
+-- come; this puts the same answer on the five things a prompt needs, in
+-- order: Running, Something to cast, Allowed here, Can see people, Someone
+-- to buff. A step before the one that stops it passed, that one says why in
+-- a word, the ones after are not reached. One fix button, only where there is
+-- one: the same press the launcher's line names.
+---------------------------------------------------------------------------
+
+-- Each launcher kind: the step it stops at (0: none), the lamp (ok, warn,
+-- bad), the headline and the word for the step.
+local function StopOf(kind)
+	local table = {
+		off = { 1, "bad", L["Switched off"], L["Off"] },
+		broken = { 1, "bad", L["Something keeps failing"], L["Failing"] },
+		unlocked = { 1, "warn", L["Unlocked to be moved"], L["Unlocked"] },
+		snoozed = { 1, "warn", L["Snoozed"], L["Snoozed"] },
+		ownoff = { 2, "warn", L["Your own buffs are switched off"], L["All switched off"] },
+		unlearned = { 2, "warn", L["Nothing learned to cast yet"], L["None learned yet"] },
+		blocked = { 2, "bad", L["Nothing will be offered"], L["All switched off"] },
+		noclass = { 2, "warn", L["Nothing to give"], L["Nothing to give"] },
+		nothing = { 2, "warn", L["Nothing to cast"], L["Nothing to cast"] },
+		mounted = { 3, "warn", L["Kept away while you are mounted"], L["Mounted"] },
+		fishing = { 3, "warn", L["Kept away while you fish"], L["Fishing"] },
+		crafting = { 3, "warn", L["Kept away while you craft"], L["Crafting"] },
+		placeheld = { 3, "warn", L["Holding back here"], L["Held here"] },
+		mana = { 3, "warn", L["Saving mana"], L["Saving mana"] },
+		passersheld = { 4, "warn", L["Watching your group only"], L["Group only"] },
+		plates = { 4, "warn", L["Watching your group only"], L["Group only"] },
+	}
+	return table[kind]
+end
+
+-- The press that mends it: its label and what it does, or nil.
+local function FixOf(kind)
+	local B = ns.WindowBind
+	local function Setting(path)
+		return L["Open the setting"], function()
+			if ns.WindowUI and ns.WindowUI.Reveal then ns.WindowUI.Reveal(path) end
+		end
+	end
+	local function Press(path, label)
+		local item = B and B.Item(path, {})
+		if not item then return nil end
+		return (B.Text(item, "name") or label), function() B.Run(item) end
+	end
+	if kind == "off" then
+		local item = B and B.Item("general.enabled", {})
+		if not item then return nil end
+		return L["Turn Manners on"], function() B.Commit(item, true) end
+	elseif kind == "snoozed" then
+		return Press("general.snoozeStop", L["Stop snoozing"])
+	elseif kind == "unlocked" then
+		return Press("general.lockNow", L["Lock it"])
+	elseif kind == "broken" then
+		return Press("diagnostics.fullReport", L["Run a full check-up"])
+	elseif kind == "blocked" then
+		local page = ns.WindowLayout and ns.WindowLayout.pages.who
+		if not page then return nil end
+		return L["Open %s"]:format(page.title), function() ns.WindowUI.ShowPage("who") end
+	elseif kind == "mounted" then
+		return Setting("when.hideMounted")
+	elseif kind == "fishing" then
+		return Setting("when.hideFishing")
+	elseif kind == "crafting" then
+		return Setting("when.hideCrafting")
+	elseif kind == "placeheld" then
+		local place = ns.PlaceHold and ns.PlaceHold()
+		return Setting(place == "battle" and "when.battleTeam" or place == "instances" and "who.quietInInstances"
+			or "who.quietInTowns")
+	elseif kind == "mana" then
+		return Setting("when.manaFloor")
+	elseif kind == "plates" then
+		local item = B and B.Item("general.startShowPlates", {})
+		if not item then return nil end
+		return L["Show friendly nameplates"], function() B.Run(item) end
+	end
+	return nil
+end
+
+-- The red lines of Manners being wrong about a buff, for the table's foot.
+function Page.BuffProblems()
+	local out = {}
+	for _, buff in ipairs(ns.GetClassBuffs(ns.caps.class) or {}) do
+		local problem = Page.BuffProblem(buff, ns.BuffInfo(buff))
+		if problem then out[#out + 1] = (ns.BuffName(buff) or buff.key) .. ": " .. problem end
+	end
+	return out
+end
+
+-- What the hero draws now: { tone, head, line, stop (1 to 5, or 0), words
+-- (what each step says), fix = { label, run } }.
+function Page.DiagState()
+	local _, line, _, _, _, _, _, kind = ns.LauncherState()
+	local S = { kind = kind, tone = "ok", stop = 0, words = {}, steps = {
+		L["Running"], L["Something to cast"], L["Allowed here"], L["Can see people"], L["Someone to buff"] } }
+	local stop = StopOf(kind)
+	if stop then
+		S.stop, S.tone, S.head, S.short = stop[1], stop[2], stop[3], stop[4]
+		S.line = ns.PlainText(line)
+		S.label, S.run = FixOf(kind)
+	elseif InCombatLockdown() then
+		S.stop, S.tone, S.head, S.short = 3, "warn", L["Held for this fight"], L["In a fight"]
+		S.line = L["The prompt keeps whoever it had when the fight began, and moves on once it ends."]
+	else
+		S.head = L["Watching for people to buff"]
+		S.line = L["Nothing is holding the prompt back right now."]
+		-- Nobody on the prompt: nobody needs one, which is not a fault.
+		local now = ns.OptionsPage.PromptNow()
+		S.idle = now.kind == "empty"
+		if S.idle then S.line = S.line .. " " .. L["Nobody currently meets your offer rules."] end
+	end
+	S.words = {
+		L["Locked and awake"], L["Ready to cast"], L["No rule holds it back"], L["Group and passers-by"],
+		S.idle and L["Nobody needs one now"] or L["Someone is waiting"],
+	}
+	return S
+end
+
+-- What the hero was painted from, so the open page is painted again when it
+-- changes (Options/Window/Window.lua).
+function Page.DiagKey()
+	local S = Page.DiagState()
+	return table.concat({ tostring(S.kind), tostring(S.stop), tostring(S.line), tostring(S.idle),
+		tostring(#ns.errors), tostring(ns.errorCount), tostring(S.label) }, "|")
+end
+
+-- The facts every report is asked for first, one line: what Manners and the
+-- client are, and the two things that change what Manners can see.
+function Page.ClientFacts()
+	local ok, version, build, _, toc = pcall(GetBuildInfo)
+	return {
+		{ L["Manners"], tostring(ns.BUILD) },
+		{ L["Client"], ok and version and ("%s (%s)"):format(tostring(version), tostring(build)) or "?" },
+		{ L["Interface"], ok and tostring(toc) or "?" },
+		{ L["Hidden values"], ns.caps.hasSecrets and L["yes, read with care"] or L["no"] },
+		{ L["Friendly nameplates"], (ns.FriendlyPlatesOff and ns.FriendlyPlatesOff()) and L["off"] or L["on"] },
+	}
+end
 
 function Page.BuildDiagnosticsTab()
 	return {
@@ -475,6 +638,18 @@ function Page.BuildDiagnosticsTab()
 			},
 
 			capsHeader = { type = "header", name = L["What Manners can see"], order = 10 },
+			-- The first line of any report: what Manners and the client are
+			-- (Page.ClientFacts); the window draws it as a row of facts.
+			facts = {
+				type = "description",
+				order = 10.5,
+				fontSize = "medium",
+				name = function()
+					local parts = {}
+					for _, fact in ipairs(Page.ClientFacts()) do parts[#parts + 1] = fact[1] .. " " .. fact[2] end
+					return table.concat(parts, "   ")
+				end,
+			},
 			diag = {
 				type = "description",
 				order = 11,
@@ -499,30 +674,10 @@ function Page.BuildDiagnosticsTab()
 								or L["learned: |cff808080no|r"],
 							(info and info.readable) and L["can see who has it: |cff00ff00yes|r"]
 								or L["can see who has it: |cffff8080no|r"])
-						-- Manners being wrong about the game, rather than
-						-- the game withholding something. "Never offer"
-						-- only where no rank resolves: a missing group id
-						-- (Arcane Brilliance) costs only the check of
-						-- whether somebody is wearing it.
-						if info and info.unresolved and #info.unresolved > 0 then
-							local missing = {}
-							for _, id in ipairs(info.unresolved) do missing[id] = true end
-							local rankResolves = false
-							for _, id in ipairs(buff.ranks) do
-								if not missing[id] then rankResolves = true end
-							end
-							if not info.known and not rankResolves then
-								lines[#lines + 1] = "|cffff4040    "
-									.. L["this client has never heard of spell %s, so Manners will never offer this one. That is a mistake in Manners -- please report it."]
-										:format(table.concat(info.unresolved, ", "))
-									.. "|r"
-							else
-								lines[#lines + 1] = "|cffff4040    "
-									.. L["this client doesn't know spell %s, so somebody already carrying that version may be offered this anyway. That is a mistake in Manners -- please report it."]
-										:format(table.concat(info.unresolved, ", "))
-									.. "|r"
-							end
-						end
+						-- Manners being wrong about the game, rather than the game
+						-- withholding something (Page.BuffProblem).
+						local problem = Page.BuffProblem(buff, info)
+						if problem then lines[#lines + 1] = "|cffff4040    " .. problem .. "|r" end
 					end
 					lines[#lines + 1] = "\n|cff888888"
 						.. L["Where Manners cannot see a buff, people are still offered, but some may already have it."]
@@ -662,7 +817,7 @@ function Page.BuildDiagnosticsTab()
 				name = L["Show every error"],
 				desc = L["Lists every error this session in your chat window, the oldest first."],
 				order = 21.2,
-				hidden = function() return #ns.errors <= 5 end,
+				hidden = function() return #ns.errors == 0 end,
 				func = function() ns.addon:HandleSlash("errors all") end,
 			},
 			noErrors = {
@@ -712,6 +867,10 @@ function Page.BuildDiagnosticsTab()
 				order = 31.5,
 				fontSize = "medium",
 				name = function()
+					-- Under a report: how to take it out of the game.
+					if Page.reportOpen or Page.fullText ~= nil then
+						return L["Select all, then Ctrl C. Paste it in the bug report, or wherever you were asked for it."]
+					end
 					return L["Asked for a report? Press %s and paste everything in the box."]
 						:format("|cffffd100" .. L["Run a full check-up"] .. "|r")
 				end,
@@ -735,7 +894,8 @@ function Page.BuildDiagnosticsTab()
 				order = 32.5,
 				func = function()
 					local text = ns.FullReport()
-					if not (ns.ShowSelftestBox and ns.ShowSelftestBox(text)) then
+					-- In the report's own box, on its tab, under the full check-up.
+					if not (ns.ShowReportBox and ns.ShowReportBox(text)) then
 						ns.addon:Reply(L["the options window would not open, so the check-up follows here."])
 						for line in text:gmatch("[^\n]+") do ns.addon:Reply(line) end
 					end
@@ -774,8 +934,9 @@ function Page.BuildDiagnosticsTab()
 				order = 33,
 				multiline = 14,
 				width = "full",
-				hidden = function() return not Page.reportOpen end,
-				get = function() return BugReport() end,
+				hidden = function() return not Page.reportOpen and Page.fullText == nil end,
+				-- The short summary while it is chosen, else the last full check-up.
+				get = function() return Page.reportOpen and BugReport() or Page.fullText or "" end,
 				-- Read-only in the only way AceConfig offers: anything
 				-- typed in is discarded.
 				set = function() end,

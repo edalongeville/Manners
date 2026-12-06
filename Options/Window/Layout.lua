@@ -1072,47 +1072,55 @@ ns.WindowLayout = {
 
 		diagnostics = {
 			title = L["Diagnostics"],
-			blurb = L["Why nothing is offered, what Manners can see, and how to report a bug."],
+			blurb = L["Is Manners working right now, and what to send when something breaks."],
 			icon = ICONS.diagnostics,
 			sections = {
-				-- What holds the prompt back right now, over everything else: the
-				-- answer to "why is nothing offered?" without a key to press.
-				{ key = "diagnostics.now", items = { "diagnostics.holdDiag" } },
-				{ key = "diagnostics.see", header = "diagnostics.capsHeader", items = {
-					"diagnostics.noDiag",
-					"diagnostics.diag",
-					"diagnostics.leadDiag",
-					"diagnostics.proximityDiag",
+				-- Is Manners working (WidgetsDiag.lua): the verdict with the five
+				-- things a prompt needs, and the three steps to report a bug. No
+				-- tab names it, so every tab is drawn under it. What holds the
+				-- prompt back, Run a full check-up, the key for Mark this moment
+				-- and Report a bug are its controls.
+				{ key = "diagnostics.now", items = {
+					{ composite = "diaghero", ids = { "diagnostics.holdDiag", "diagnostics.fullReport",
+						"diagnostics.markKey", "diagnostics.reportBug" } },
 				} },
-				{ key = "diagnostics.errors", header = "diagnostics.errorsHeader", items = {
-					-- Notes that keep the section while Show every error is
-					-- hidden (five errors or fewer).
-					{ "diagnostics.errorList", standIn = true },
-					"diagnostics.allErrors",
-					{ "diagnostics.noErrors", standIn = true },
+				-- What Manners sees: the client in a line, a table of every buff
+				-- (what it knows of each, how long it lasts, when a top-up is due),
+				-- and how far a passer-by can be.
+				{ key = "diagnostics.see", items = {
+					-- Notes keep the tab for a class with nothing to give.
+					{ "diagnostics.facts", widget = "diagfacts", standIn = true },
+					{ "diagnostics.noDiag", standIn = true },
+					{ composite = "diagbuffs", shownByNotes = true, ids = { "diagnostics.diag", "diagnostics.leadDiag" } },
+					{ "diagnostics.proximityDiag", widget = "diagruler" },
 				} },
-				{ key = "diagnostics.report", header = "diagnostics.reportHeader", items = {
-					-- Report a bug (Options/BugReport.lua): the walk-through.
-					{ "diagnostics.reportBug", big = true },
-					-- Which of the two buttons a player asked for a report wants.
-					"diagnostics.reportHint",
-					-- The one press a player asked for a report needs.
-					{ "diagnostics.fullReport", big = true },
-					{ "diagnostics.copyReport", buttons = true },
-					-- /manners selftest launch, beside the short summary.
-					{ "diagnostics.launchCheck", buttons = true },
-					-- The key for Mark this moment, a game key binding.
-					"diagnostics.markKey",
+				{ key = "diagnostics.errors", items = {
+					-- Keep the tab while there is nothing, or something, to say.
+					{ "diagnostics.errorList", widget = "diagerrors", standIn = true },
+					{ "diagnostics.noErrors", widget = "diagclean", standIn = true },
+					{ "diagnostics.allErrors", buttons = true },
+				} },
+				-- The report: Full check-up or Short summary over one box.
+				{ key = "diagnostics.report", items = {
+					{ "diagnostics.copyReport", widget = "diagseg" },
 					"diagnostics.report",
+					"diagnostics.reportHint",
+				} },
+				{ key = "diagnostics.tools", items = {
+					{ "diagnostics.launchCheck", buttons = true },
 					"diagnostics.selftest",
-					-- For working out a failed cast: under the buttons.
 					"diagnostics.debugClicks",
 				} },
 			},
+			noAll = true,
 			subpages = {
-				{ "diagnostics.now", "diagnostics.see" },
-				{ "diagnostics.errors" },
-				{ "diagnostics.report" },
+				{ "diagnostics.see", title = L["What Manners sees"] },
+				{ "diagnostics.errors", title = function()
+					local n = #ns.errors
+					return n > 0 and (L["Errors"] .. " " .. n) or L["Errors"]
+				end },
+				{ "diagnostics.report", title = L["The report"] },
+				{ "diagnostics.tools", title = L["Tools"] },
 			},
 		},
 	},
@@ -1560,6 +1568,9 @@ ns.WindowLayout = {
 		["appearance.styleHeader"] = true,
 		-- "Messages in chat": Log every click joined Reporting a bug.
 		["diagnostics.chatHeader"] = true,
+		-- The tabs of Diagnostics say what its old headings said.
+		["diagnostics.capsHeader"] = true, ["diagnostics.errorsHeader"] = true,
+		["diagnostics.reportHeader"] = true,
 	},
 }
 

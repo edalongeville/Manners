@@ -23,14 +23,14 @@ mutate("Options/Diagnostics.lua",
        expect="fullreport: the check-up holds every part", script=S)
 
 mutate("Options/Diagnostics.lua",
-       "\t\t\t\t\tlocal text = ns.FullReport()\n\t\t\t\t\tif not (ns.ShowSelftestBox and ns.ShowSelftestBox(text)) then\n",
-       "\t\t\t\t\tlocal text = ns.FullReport()\n\t\t\t\t\tif true then\n",
+       "\t\t\t\t\tif not (ns.ShowReportBox and ns.ShowReportBox(text)) then\n",
+       "\t\t\t\t\tif true then\n",
        "fullreport: the box is never filled",
        expect="fullreport: Diagnostics has the button, and it fills the box", script=S)
 
 mutate("Options/Window/Layout.lua",
-       "\t\t\t\t\t{ \"diagnostics.fullReport\", big = true },\n",
-       "",
+       "{ composite = \"diaghero\", ids = { \"diagnostics.holdDiag\", \"diagnostics.fullReport\",\n",
+       "{ composite = \"diaghero\", ids = { \"diagnostics.holdDiag\",\n",
        "fullreport: the button is not placed",
        expect="fullReport", script=S)
 

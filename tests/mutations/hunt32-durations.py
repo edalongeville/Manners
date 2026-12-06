@@ -241,8 +241,8 @@ mutate("Commands.lua",
 
 # The Diagnostics page not drawing them.
 mutate("Options/Window/Layout.lua",
-       "\t\t\t\t\t\"diagnostics.leadDiag\",\n",
-       "",
+       "ids = { \"diagnostics.diag\", \"diagnostics.leadDiag\" } },\n",
+       "ids = { \"diagnostics.diag\" } },\n",
        "hunt32-durations: Diagnostics not drawing the leads",
        expect=NAMES + "camelot: /manners debug and Diagnostics say when a top-up is due",
        script=S)

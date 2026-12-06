@@ -2653,10 +2653,10 @@ mutate("Core.lua",
 # And the same finding kept off the options page, where far more people will see
 # it than will ever type a slash command.
 mutate("Options/Diagnostics.lua",
-       """\t\t\t\t\t\tif info and info.unresolved and #info.unresolved > 0 then
-\t\t\t\t\t\t\tlocal missing = {}""",
-       """\t\t\t\t\t\tif false then
-\t\t\t\t\t\t\tlocal missing = {}""",
+       """\tif not (info and info.unresolved and #info.unresolved > 0) then return nil end
+\tlocal missing = {}""",
+       """\tif true then return nil end
+\tlocal missing = {}""",
        "wrong spell data reported to the console and nowhere else",
        expect="a spell id this client has never heard of",
        script="runscenarios.py")
@@ -4298,8 +4298,8 @@ mutate("Commands.lua",
 # Diagnostics saying "never offer" about a spell whose group id alone is
 # missing, while the queue offers it.
 mutate("Options/Diagnostics.lua",
-       "\t\t\t\t\t\t\tif not info.known and not rankResolves then\n",
-       "\t\t\t\t\t\t\tif true then\n",
+       "\tif not info.known and not rankResolves then\n",
+       "\tif true then\n",
        "diagnostics says never offer for a group id",
        expect="the page says Manners will never offer a spell the queue is offering",
        script="runscenarios.py")

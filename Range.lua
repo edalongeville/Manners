@@ -506,4 +506,21 @@ do
 		-- cannot read it off a line that is translated.
 		return out, prox.source == nil
 	end
+
+	-- The same facts for Diagnostics' ruler, as numbers: the step's name and
+	-- yards, what is measuring and how far it really reaches, and how many of
+	-- the last scan's passers-by it answered for. nil while nothing is
+	-- measured or no rung can measure (the line above says why).
+	function ns.ProximityRuler()
+		local db = addon.db and addon.db.profile
+		local tier = db and db.filters and PROXIMITY_BY_KEY[db.filters.proximity]
+		if not (tier and tier.yards) or InCombatLockdown() then return nil end
+		if db.sources and db.sources.strangers == false then return nil end
+		if ns.OnlyReachesGroup() then return nil end
+		if db.filters.restingOnly == true and Resting() == false then return nil end
+		ProxLadder(tier.yards)
+		if not prox.source then return nil end
+		return { name = tier.name, set = tier.yards, source = prox.source, real = math.floor(prox.yards or 0),
+			beyond = prox.mode == "beyond", asked = prox.asked, answered = prox.answered }
+	end
 end

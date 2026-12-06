@@ -28,7 +28,15 @@ stands now. Keep it short: what ships goes to the history file or away.
   colours), `KIND.placemap` (click a place; the prompt on the screen map is placed from its anchor, not dragged), the alert tried on
   the sample (`appearance.tryAlert`, a flash that takes its own OnUpdate away) and the Font list in each font's own face
   (menu initialiser or the own list). Not done: dragging the map's marker and arrow keys on it (the window holds no
-  keyboard), "changed" dots on the tabs. **Start with `D:/Projects/WOW_Addons/Manners-menu-spec/HANDOFF.md`**: the brief
+  keyboard), "changed" dots on the tabs. Phase 6 (Diagnostics) is built: a hero over four tabs (What Manners sees, Errors,
+  The report, Tools; `Options/Window/WidgetsDiag.lua`, new, so a game restart). The hero (`diaghero`, a composite of
+  `holdDiag`, `fullReport`, `markKey`, `reportBug`) is Right now with a lamp, the headline and line from `Page.DiagState`
+  (it reads `LauncherState` and puts the answer on five steps: Running, Something to cast, Allowed here, Can see
+  people, Someone to buff, with one fix) beside Something went wrong? in three steps. The tabs: the client line and a
+  table of every buff (`ns.LeadRows`) with a ruler for the passer-by distance (`ns.ProximityRuler`), the errors grouped with
+  their counts (the tab says how many), Full check-up or Short summary over the report's box (`Page.fullText`; the
+  check-up no longer goes to the Tools box, which keeps the appearance test), and the tools. Not done: the count
+  badge on the tab is plain text after the name. **Start with `D:/Projects/WOW_Addons/Manners-menu-spec/HANDOFF.md`**: the brief
   and the twelve phases (structure, style, Home, tooltips and sub-menus, the Look studio, Diagnostics,
   Achievements, the move editor, locales, docs and screenshots, verify, release). The same folder holds the
   HTML mockup (`mockup/menu-v3.html?class=MAGE`), `menu-ia.json` (every page's sections with the real control

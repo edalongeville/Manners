@@ -57,11 +57,18 @@ do
 			fail(scenario, "Diagnostics has no full check-up button")
 			return
 		end
+		if ns.WindowLayout and H.placedOn(ns, "diagnostics.fullReport") ~= "diagnostics" then
+			fail(scenario, "the window does not place diagnostics.fullReport")
+		end
 		button.func()
-		local text = ns.OptionsPage.selftestText
+		local text = ns.OptionsPage.fullText
 		if type(text) ~= "string" or not text:find("== Self-test ==", 1, true) then
 			fail(scenario, "the box does not hold the check-up: " .. tostring(text and text:sub(1, 80)))
 		end
+		-- In the report's own box (The report tab), not the tools' one.
+		local report = H.findOption(ns.optionsTable, "report")
+		if not (report and report.get() == text) then fail(scenario, "the report's box does not show the check-up") end
+		if ns.OptionsPage.selftestText ~= nil then fail(scenario, "the check-up went to the appearance test's box") end
 	end)
 end
 
