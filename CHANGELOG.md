@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.15.20
 
 ### Highlights
 - **Moments with your companion:** when the emote finds no companion by its exact name, the next press

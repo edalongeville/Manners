@@ -5,6 +5,14 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.20", date = nil, sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Moments with your companion:|r when the emote finds no companion by its exact name, the next press looks for it by the start of its name instead.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Oath of Light (WoW Forever):|r now lasts an hour, as the game's latest build says, so it is offered again at the right time.",
+		} },
+	} },
 	{ version = "1.15.19", date = "6 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100A new options menu.|r A sidebar in three groups (Buffing, The prompt, Optional modules) with Profiles and Diagnostics fixed at the foot, a labelled switch on each module's row, and a flat, calmer look.",
@@ -53,15 +61,6 @@ ns.WhatsNew = {
 		} },
 		{ title = "Fixes", accent = "ff9a52", entries = {
 			"|cffff9a52Counterspell lit for a thrown explosive:|r the Eastsea Bombardier's Throw Dynamite lit the card, though no interrupt stops it.",
-		} },
-	} },
-	{ version = "1.15.16", date = "4 December 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Toys and worn trinkets|r (Who to buff, Add a spell of my own): a toy counts while it is in your toy box, and an on-use trinket while you wear it, used from its slot (issue 107).",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Simple view note easy to miss:|r the line over each page saying more options are in the full view is now in gold on a lightly tinted band, so it no longer blends into the background (issue 108).",
-			"|cffff9a52Worn trinkets as spells of my own:|r one you were wearing said \"not in your bags now\"; it now counts while worn.",
 		} },
 	} },
 }
