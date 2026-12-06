@@ -462,12 +462,51 @@ local function Words(kind, name, room)
 end
 Companion.Words = Words
 
--- The macro: the companion targeted by its exact name, the emote at it, the
--- gesture and its answer, the line when it may go and fits, your target back.
+-- How the press finds the companion. By its exact name first; the game echoes
+-- your own emote (CHAT_MSG_TEXT_EMOTE, "You wave at Panda Cub."), and an echo
+-- with no name in it is an emote that went at nobody (GitHub issue 103), so
+-- from then on this session looks for it with /target, which takes a name that
+-- only begins with it. Each press's outcome goes in the trail.
+local aim = { loose = false, name = nil, untilAt = nil }
+Companion.aim = aim
+local aimWatch
+local function Echo(_, _, text, sender)
+	text, sender = plain(text), plain(sender)
+	if not aim.untilAt or GetTime() > aim.untilAt then
+		aim.untilAt = nil
+		if aimWatch then aimWatch:UnregisterEvent("CHAT_MSG_TEXT_EMOTE") end
+		return
+	end
+	if type(text) ~= "string" or type(sender) ~= "string" then return end
+	local me = plain(UnitName("player"))
+	if type(me) ~= "string" or sender:find(me, 1, true) ~= 1 then return end
+	aim.untilAt = nil
+	aimWatch:UnregisterEvent("CHAT_MSG_TEXT_EMOTE")
+	if text:find(aim.name, 1, true) then
+		ns.Trail("pet", "the emote reached the companion" .. (aim.loose and ", by /target" or ""), aim.name)
+	elseif not aim.loose then
+		aim.loose = true
+		ns.Trail("pet", "the emote went at nobody: its exact name found no companion; next time by /target", aim.name)
+	else
+		ns.Trail("pet", "the emote went at nobody, by /target too", aim.name)
+	end
+end
+local function WatchEcho(name)
+	if type(name) ~= "string" then return end
+	if not aimWatch then
+		aimWatch = CreateFrame("Frame")
+		aimWatch:SetScript("OnEvent", function(...) ns.Guard("companion echo", Echo, ...) end)
+	end
+	aim.name, aim.untilAt = name, GetTime() + 2
+	aimWatch:RegisterEvent("CHAT_MSG_TEXT_EMOTE")
+end
+
+-- The macro: the companion targeted by name, the emote at it, the gesture and
+-- its answer, the line when it may go and fits, your target back.
 local function Macro(made)
 	local m, name = made.moment, made.petName
 	if not (m and type(name) == "string") then return nil end
-	local lines = { "/targetexact " .. name, EmoteCommand(m.kind) }
+	local lines = { (aim.loose and "/target " or "/targetexact ") .. name, EmoteCommand(m.kind) }
 	local emote = "/" .. ns.CHANNEL_COMMANDS.EMOTE .. " "
 	m.gesture = m.gesture or Pick(GESTURE[m.kind] or GESTURE.road)
 	m.answer = m.answer or Pick(ANSWER)
@@ -545,6 +584,7 @@ local function Pressed(S, ran)
 	end
 	if moment == m then moment = nil end
 	ns.Trail("pet", "a moment with the companion, from " .. (S.isRow and "the list" or "the prompt"), S.current.petName)
+	WatchEcho(S.current.petName)
 	S.beastMacro, S.beastSaid, S.beastSource = nil, nil, nil
 	if not S.isRow then ns.Prompt:StopAttention() end
 	After(0, RepaintNow)

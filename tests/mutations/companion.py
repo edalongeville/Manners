@@ -18,7 +18,7 @@ mutate(
 
 mutate(
     "Modules/Pets/Companion.lua",
-    "local lines = { \"/targetexact \" .. name, EmoteCommand(m.kind) }",
+    "local lines = { (aim.loose and \"/target \" or \"/targetexact \") .. name, EmoteCommand(m.kind) }",
     "local lines = { EmoteCommand(m.kind) }",
     "companion: the emote goes at whatever is targeted",
     expect="the macro is",
@@ -187,3 +187,22 @@ mutate("Modules/Pets/Companion.lua",
        "\t\t\tsession.blocked = false\n",
        "companion: by itself, a blocked send is forgotten",
        expect="did not go on the prompt after the block", script="runscenarios.py")
+
+# GitHub issue 103: an emote that went at nobody turns the next press to /target.
+mutate("Modules/Pets/Companion.lua",
+       "\t\taim.loose = true\n",
+       "",
+       "companion: an emote that went at nobody changes nothing",
+       expect="after an emote that went at nobody the press is", script="runscenarios.py")
+
+mutate("Modules/Pets/Companion.lua",
+       "\tif type(me) ~= \"string\" or sender:find(me, 1, true) ~= 1 then return end\n",
+       "",
+       "companion: somebody else's emote read as the echo of yours",
+       expect="after an emote that went at nobody the press is", script="runscenarios.py")
+
+mutate("Modules/Pets/Companion.lua",
+       "\tWatchEcho(S.current.petName)\n",
+       "",
+       "companion: the echo of a press never listened for",
+       expect="after an emote that went at nobody the press is", script="runscenarios.py")

@@ -103,6 +103,38 @@ do
 end
 
 do
+	-- GitHub issue 103: the emote did not go at the companion. The game's echo of
+	-- your own emote says whether it did; one with no name turns the next press
+	-- to /target, and each outcome is in the trail.
+	local scenario = "companion: an emote that went at nobody turns the next press to /target"
+	with(scenario, function(ns)
+		H.findOption(ns.optionsTable, "beastCompanion").set(nil, true)
+		local me = UnitName("player")
+		fight(50)
+		if not companionEntry(ns) then fail(scenario, "no moment after a long fight") return end
+		local macro = armed(ns)
+		if not tostring(macro):find("^/targetexact Panda Cub\n") then fail(scenario, "the first press is not by the exact name: |" .. tostring(macro) .. "|") return end
+		pressButton(ns)
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "Somebody Else waves at Panda Cub.", "Somebody Else")
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You praise.", me)
+		local trail = table.concat(ns.TrailLines and ns.TrailLines() or {}, "\n")
+		ns.addon.db.char.companionBondAt = nil
+		ns.Beast.Companion.Suspend()
+		ns.Beast.Companion.Resume()
+		fight(50)
+		if not companionEntry(ns) then fail(scenario, "no second moment") return end
+		macro = armed(ns)
+		if not tostring(macro):find("^/target Panda Cub\n") then
+			fail(scenario, "after an emote that went at nobody the press is |" .. tostring(macro) .. "|")
+		end
+		pressButton(ns)
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You praise Panda Cub.", me)
+		if ns.Beast.Companion.aim.untilAt ~= nil then fail(scenario, "the echo of the second press was not read") end
+		if not ns.Beast.Companion.aim.loose then fail(scenario, "an emote that reached it turned /target off again") end
+	end)
+end
+
+do
 	local scenario = "companion: put away, the moment goes with it"
 	with(scenario, function(ns)
 		H.findOption(ns.optionsTable, "beastCompanion").set(nil, true)
