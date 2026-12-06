@@ -936,7 +936,10 @@ function Page.BuildDiagnosticsTab()
 				width = "full",
 				hidden = function() return not Page.reportOpen and Page.fullText == nil end,
 				-- The short summary while it is chosen, else the last full check-up.
-				get = function() return Page.reportOpen and BugReport() or Page.fullText or "" end,
+				get = function()
+					if Page.reportOpen then return BugReport() end
+					return Page.fullText or BugReport()
+				end,
 				-- Read-only in the only way AceConfig offers: anything
 				-- typed in is discarded.
 				set = function() end,

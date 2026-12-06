@@ -128,7 +128,10 @@ do
 							fail(scenario, id .. "'s sub-division " .. i .. " has a field the window does not know: " .. tostring(k))
 						end
 					end
-					if sub.title ~= nil and (type(sub.title) ~= "string" or sub.title == "") then
+					-- A title is a string, or a function that gives one (Errors with a count).
+					local title = sub.title
+					if type(title) == "function" then title = title() end
+					if sub.title ~= nil and (type(title) ~= "string" or title == "") then
 						fail(scenario, id .. "'s sub-division " .. i .. " has an empty title")
 					end
 					for _, key in ipairs(sub) do

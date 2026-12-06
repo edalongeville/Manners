@@ -259,6 +259,8 @@ do
 		if opened ~= 0 or not shown(ns.OptionsWindow) then fail(scenario, "the old dialog opened") end
 		-- The next paint asks again; the throw may have been the open page's own.
 		UI.Refresh()
+		-- The switch is on Diagnostics' Tools tab; the page opens on the first.
+		if UI.ShowSub then UI.ShowSub("diagnostics", "diagnostics.tools") end
 		if UI.page ~= "diagnostics" or not UI.RowShown("diagnostics.debugClicks") then
 			fail(scenario, "once the rule answered again, its control did not come back")
 		end

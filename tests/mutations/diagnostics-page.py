@@ -161,8 +161,8 @@ mutate(DIAG, "\t\t\t\thidden = function() return #ns.errors == 0 end,\n\t\t\t\tf
        expect=ERRORS, script=S)
 
 # --- The report
-mutate(DIAG, "get = function() return Page.reportOpen and BugReport() or Page.fullText or \"\" end,",
-       "get = function() return BugReport() end,",
+mutate(DIAG, "\t\t\t\t\treturn Page.fullText or BugReport()\n",
+       "\t\t\t\t\treturn BugReport()\n",
        "diagnostics-page: the box always holds the short summary",
        expect=REPORT, script=S)
 

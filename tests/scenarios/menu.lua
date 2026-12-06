@@ -501,9 +501,15 @@ do
 			end
 		end
 		-- A heading on every section; the one a page opens with may go without.
+		-- A page marked noAll draws one tab at a time: the tab's own title is the
+		-- heading of the sections it names, and one no tab names is the hero.
 		for id, page in pairs(ns.WindowLayout.pages) do
+			local tabbed = {}
+			if page.noAll then
+				for _, section in ipairs(page.sections) do tabbed[section.key] = true end
+			end
 			for i, section in ipairs(page.sections) do
-				if i > 1 and section.title == nil and section.header == nil
+				if i > 1 and section.title == nil and section.header == nil and not tabbed[section.key]
 					and section.key ~= "general.lead" and section.key ~= "services.module" and section.key ~= "general.press" then
 					fail(scenario, ("%s, section %d (%s) has no heading"):format(id, i, tostring(section.key)))
 				end
@@ -564,7 +570,9 @@ do
 					-- share of it included: the page is as long as ever.
 					local room = UI.view.height + (UI.subbar.height or 0)
 					local screens = (UI.view.range + UI.view.height) / room
-					if screens > 3.1 then
+					-- The Achievements board is a catalogue of cards, filtered by kind: its
+					-- length is the list's (as in menupass-self.lua).
+					if screens > 3.1 and id ~= "achievements" then
 						fail(scenario, ("%s is %.1f screens of the usual window with its folds shut"):format(id, screens))
 					end
 				end
@@ -686,16 +694,28 @@ do
 			elseif not (firstTop and firstTop <= low) then
 				fail(scenario, ("the first page starts at %s, over the Simple view switch, which ends at %s"):format(tostring(firstTop), tostring(low)))
 			end
-			local full, total = {}, 0
+			local full, shut, total = {}, {}, 0
+			local opened = {}
 			for _, group in ipairs(ns.WindowLayout.groups) do
 				for _, id in ipairs(group) do
 					ns.OpenOptions(id)
 					if UI.page == id then
+						shut[id] = controlsDrawn(UI)
+						-- Every fold open: the full view's controls, not the ones its
+						-- shut folds happen to hide.
+						for _, sec in ipairs(UI.Model(id).sections) do
+							if sec.fold and not UI.State().open[sec.key] then
+								UI.State().open[sec.key] = true
+								opened[sec.key] = true
+							end
+						end
+						ns.RefreshOptionsDisplay()
 						full[id] = controlsDrawn(UI)
 						total = total + full[id]
 					end
 				end
 			end
+			for key in pairs(opened) do UI.State().open[key] = nil end
 			local settings = {}
 			for k, v in pairs(Mock.sv.profile) do settings[k] = v end
 			-- The switch, pressed as a player presses it.
@@ -713,7 +733,7 @@ do
 					fail(scenario, class .. ": " .. id .. " does not say more is in the full view")
 				end
 			end
-			-- About a quarter: the short list plus the always-visible module
+			-- About a quarter of every control the full view has, its folds open: the short list plus the always-visible module
 			-- toggles, with the detailed option pages still in the full view.
 			if shown > 45 or shown * 4 > total then
 				fail(scenario, ("%s: the simple view draws %d of %d controls"):format(class, shown, total))
@@ -751,7 +771,7 @@ do
 			hit:GetScript("OnClick")(hit, "LeftButton")
 			if ns.MenuView() ~= "full" then fail(scenario, class .. ": unticking left the view at " .. ns.MenuView()) end
 			ns.OpenOptions("who")
-			if controlsDrawn(UI) ~= full.who then fail(scenario, class .. ": unticking did not bring Who to buff back") end
+			if controlsDrawn(UI) ~= shut.who then fail(scenario, class .. ": unticking did not bring Who to buff back") end
 			if shownRow(UI.MenuRow("more")) then fail(scenario, class .. ": the full view still says more is in the full view") end
 		end)
 	end

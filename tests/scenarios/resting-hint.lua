@@ -93,7 +93,7 @@ do
 			local line = said()
 			if not (was and line) then
 				fail(scenario, "resting with tracking off, the line was not said")
-			elseif not line:find("My own buffs", 1, true) then
+			elseif not line:find("Places", 1, true) then
 				fail(scenario, "the line does not say which page the switch is on: " .. line)
 			end
 			-- And never again for this character.

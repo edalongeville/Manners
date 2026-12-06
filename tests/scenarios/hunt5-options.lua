@@ -133,7 +133,7 @@ do
 		local label = values[chosen]
 		if type(label) ~= "string" then
 			fail(scenario, "the chosen font is missing from the Font dropdown, which draws blank")
-		elseif label == chosen or not label:find(chosen, 1, true) or not label:find("|cff808080", 1, true) then
+		elseif label == chosen or not label:find(chosen, 1, true) or not label:find("|cffa0a0a0", 1, true) then
 			fail(scenario, "the unregistered font is labelled " .. label)
 		end
 		if values["2002"] ~= "2002" then

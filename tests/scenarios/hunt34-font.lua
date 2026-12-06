@@ -58,7 +58,7 @@ for _, locale in ipairs({ "koKR", "zhCN", "zhTW" }) do
 			fail(scenario, "a font the player picked was rewritten to " .. tostring(ns.db.profile.prompt.font))
 		end
 		local said = label(ns, "Friz Quadrata TT")
-		if type(said) ~= "string" or not said:find("Friz Quadrata TT", 1, true) or not said:find("|cff808080", 1, true) then
+		if type(said) ~= "string" or not said:find("Friz Quadrata TT", 1, true) or not said:find("|cffa0a0a0", 1, true) then
 			fail(scenario, "a font nobody registered is labelled " .. tostring(said))
 		end
 	end)

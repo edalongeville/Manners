@@ -58,7 +58,7 @@ local MODEL = {
 	{ "exactPosHeader", 40, "Exact position" },
 	{ "x", 41, "Left / right" },
 	{ "y", 42, "Up / down" },
-	{ "wordingHeader", 50, "Prompt wording" },
+	{ "wordingHeader", 50, "Words on the prompt" },
 	{ "formatHelp", 51, "Placeholders: {name} their name" },
 	{ "format", 52, "First line" },
 	{ "reasonTarget", 53, "For my target" },
@@ -87,12 +87,14 @@ local PLACED = {
 		{ "advanced.skipSeconds" }, { "advanced.ownSkipMinutes" }, { "advanced.ownSkipChoices" },
 	},
 	appearance = {
-		{ "advanced.x", folded = true }, { "advanced.y", folded = true },
 		{ "advanced.formatHelp", folded = true }, { "advanced.format", folded = true },
 		{ "advanced.reasonTarget", folded = true }, { "advanced.reasonOwed", folded = true },
 		{ "advanced.reasonAsked", folded = true }, { "advanced.reasonSelf", folded = true },
 		{ "advanced.reasonGroup", folded = true }, { "advanced.reasonNearby", folded = true },
 		{ "advanced.reasonRefresh", folded = true }, { "advanced.reasonUnknown", folded = true },
+		-- Exact position sits with Size and place (the mock-up's LOOK_TAB_KEYS),
+		-- after the reason boxes in the page's order.
+		{ "advanced.x", folded = true }, { "advanced.y", folded = true },
 	},
 }
 
