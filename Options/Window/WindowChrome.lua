@@ -597,10 +597,20 @@ function UI.PaintSubBar(top)
 	local subs = id and UI.SubsShown(id) or {}
 	subbar.sig = Signature(id)
 	local used, height = 0, 0
+	-- Prompt look keeps its stage over the tabs (WidgetsStage.lua): the bar
+	-- begins with it, and the tabs stand under.
+	local stage = ns.WindowStage
+	local pre = 0
+	local width = UI.WIDTH - UI.SIDEBAR - 13
+	if id == "appearance" and stage and (UI.visiblePages or {})[id] then
+		pre = stage.Paint(bar, width)
+	elseif stage then
+		stage.Hide()
+	end
 	if #subs > 0 then
 		local current, warned = UI.SubInView(id), SubWarnings(id)
 		local right = UI.WIDTH - UI.SIDEBAR - 1 - 28 - BAR_PAD
-		local x, y = BAR_LEFT, BAR_PAD
+		local x, y = BAR_LEFT, BAR_PAD + pre
 		local function Add(key, label, selected, dot)
 			used = used + 1
 			local b = subbar.chips[used] or Chip(used)
@@ -619,6 +629,10 @@ function UI.PaintSubBar(top)
 			Add(sub.key, UI.Plain(UI.SubLabel(sub)), current == sub, warned[sub] == true)
 		end
 		height = y + CHIP_H + 1
+	else
+		height = pre
+	end
+	if height > 0 then
 		bar:ClearAllPoints()
 		bar:SetPoint("TOPLEFT", UI.frame, "TOPLEFT", UI.SIDEBAR + 1, -top)
 		bar:SetPoint("TOPRIGHT", UI.frame, "TOPRIGHT", -12, -top)

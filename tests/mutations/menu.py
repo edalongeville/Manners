@@ -193,11 +193,11 @@ mutate(LAYOUT,
 # their descriptions need.
 mutate(LAYOUT,
        "\t\t\t\t\t{ \"appearance.width\", pair = true },\n\t\t\t\t\t\"appearance.height\",\n\t\t\t\t} },\n"
-       "\t\t\t\t{ key = \"appearance.text\"",
+       "\t\t\t\t{ key = \"appearance.mapSec\"",
        "\t\t\t\t} },\n"
        "\t\t\t\t{ key = \"appearance.size2\", header = \"appearance.posHeader\", items = {\n"
        "\t\t\t\t\t{ \"appearance.width\", pair = true },\n\t\t\t\t\t\"appearance.height\",\n\t\t\t\t} },\n"
-       "\t\t\t\t{ key = \"appearance.text\"",
+       "\t\t\t\t{ key = \"appearance.mapSec\"",
        "menu: Look's Width and Height out of their fold",
        expect="Width and Height are not in Exact position's fold", script=S)
 mutate(PAGE,

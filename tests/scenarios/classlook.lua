@@ -344,16 +344,17 @@ do
 	session(scenario, { class = "MAGE" }, function(ns, UI, row, p)
 		if not UI.RowShown("appearance.classLook") then fail(scenario, "the switch is not shown") end
 		local a, b = UI.Where("appearance.classLook"), UI.Where("appearance.style")
-		if not (a and b and a.sec == b.sec and a.sec.key == "appearance.themes") then
-			fail(scenario, "the switch is not in the cards' section")
+		-- Leading the Look tab, in the section straight over the cards.
+		if not (a and b and a.sec.key == "appearance.lookOwn" and b.sec.key == "appearance.themes") then
+			fail(scenario, "the switch is not in the section over the cards")
 		end
 		local sections = ns.WindowLayout.pages.appearance.sections
 		local found
 		for _, sec in ipairs(sections) do
-			if sec.key == "appearance.themes" then found = sec end
+			if sec.key == "appearance.lookOwn" then found = sec end
 		end
-		if not (found and found.items[1] == "appearance.classLook" and type(found.items[2]) == "table"
-			and found.items[2][1] == "appearance.style") then
+		if not (found and found.items[1] == "appearance.classLook" and sections[1] == found
+			and sections[2].items[1][1] == "appearance.style") then
 			fail(scenario, "the section's items do not lead with the switch")
 		end
 		local name = ns.WindowBind.Text(UI.Item("appearance.classLook"), "name")

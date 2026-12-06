@@ -19,7 +19,16 @@ stands now. Keep it short: what ships goes to the history file or away.
   a tooltip comes after one second of hover (`W.TIP_DELAY`, Widgets.lua), only adds (the layout's `tips`, or the desc),
   and is silent on what the page shows; Pets folds its long runs into sub-menu rows (`widget = "submenu"`, `KIND.submenu`)
   and greys what waits for a switch (`waiting = true`, reason "Waiting for the switch above"). Not done: tooltips on keyboard
-  focus (the window never holds the keyboard while idle), sub-menus on pages other than Pets. **Start with `D:/Projects/WOW_Addons/Manners-menu-spec/HANDOFF.md`**: the brief
+  focus (the window never holds the keyboard while idle), sub-menus on pages other than Pets. Phase 5 (the Look studio)
+  is built: Prompt look has eight tabs (Look, Colour, Text and words, Icon and key, Size and place, Alerts, Waiting list,
+  Tooltip) under a stage pinned in the sub-divisions bar (`Options/Window/WidgetsStage.lua`, new, so a game restart):
+  a non-secure sample drawn with the look cards' own picture, icon and lines (`W.LookCard`), the prompt's own
+  `RenderPrimary`/`ReasonText` for a made-up person, ‹ › as `<` `>`, Wearing or Trying on, the four moments, Show it on
+  my screen and Move it (the layout's own `general.previewStart` and `appearance.move`); `KIND.legend` (the five reason
+  colours), `KIND.placemap` (click a place; the prompt on the screen map is placed from its anchor, not dragged), the alert tried on
+  the sample (`appearance.tryAlert`, a flash that takes its own OnUpdate away) and the Font list in each font's own face
+  (menu initialiser or the own list). Not done: dragging the map's marker and arrow keys on it (the window holds no
+  keyboard), "changed" dots on the tabs. **Start with `D:/Projects/WOW_Addons/Manners-menu-spec/HANDOFF.md`**: the brief
   and the twelve phases (structure, style, Home, tooltips and sub-menus, the Look studio, Diagnostics,
   Achievements, the move editor, locales, docs and screenshots, verify, release). The same folder holds the
   HTML mockup (`mockup/menu-v3.html?class=MAGE`), `menu-ia.json` (every page's sections with the real control

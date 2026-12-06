@@ -117,8 +117,9 @@ do
 		local where = UI.Where("appearance.style")
 		if where.e.kind ~= "themes" then fail(scenario, "Panel style is drawn as " .. tostring(where.e.kind)) end
 		if row.field then fail(scenario, "the dropdown is drawn as well as the cards") end
-		local first = UI.Model("appearance").sections[1]
-		if where.sec ~= first then fail(scenario, "the gallery is not the page's first section") end
+		-- Under the look's own settings, which lead the Look tab.
+		local first = UI.Model("appearance").sections[2]
+		if where.sec ~= first then fail(scenario, "the gallery is not the section after the look's own settings") end
 		local entry
 		for _, section in ipairs(ns.WindowLayout.pages.appearance.sections) do
 			for _, item in ipairs(section.items) do

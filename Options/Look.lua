@@ -219,7 +219,7 @@ function Page.BuildLookTab()
 				end,
 			},
 
-			posHeader = { type = "header", name = L["Size"], order = 10 },
+			posHeader = { type = "header", name = L["Scale and opacity"], order = 10 },
 			scale = { type = "range", name = L["Scale"], order = 11, min = 0.5, max = 3, step = 0.05, get = pGet, set = pSet },
 			alpha = { type = "range", name = L["Opacity"], order = 12, min = 0.1, max = 1, step = 0.05, isPercent = true, get = pGet, set = pSet },
 			width = {
@@ -453,7 +453,9 @@ function Page.BuildLookTab()
 
 			-- The flash and the sound are one job, kept together so they
 			-- agree about who is worth interrupting for.
-			attentionHeader = { type = "header", name = L["Getting my attention"], order = 30 },
+			attentionHeader = { type = "header", name = L["Flash"], order = 30 },
+			-- The sound's own heading, over Play a sound and its choices.
+			soundHeader = { type = "header", name = L["Sound"], order = 32.9 },
 			flashStyle = {
 				type = "select",
 				name = L["Flash when someone buffs me"],
@@ -905,6 +907,23 @@ function Page.BuildLookTab()
 				set = function(_, value) P().tooltipPosition = value end,
 				disabled = function() return P().tooltip == "off" end,
 			},
+			-- The look studio's own controls (Options/Window/WidgetsStage.lua):
+			-- the colours as they are now, the small map of the screen, and the
+			-- alert tried on the sample over the tabs. Each is only drawn by the
+			-- window, which gives it its widget; the fallback dialog has no use
+			-- for a note with no words.
+			legend = { type = "description", name = "", order = 39.1, hidden = function() return not HasPrompt() or not (ns.WindowUI and ns.WindowUI.Shown and ns.WindowUI.Shown()) end },
+			screenMap = { type = "description", name = "", order = 39.2, hidden = function() return not HasPrompt() or not (ns.WindowUI and ns.WindowUI.Shown and ns.WindowUI.Shown()) end },
+			tryAlert = {
+				type = "execute",
+				name = L["Try it on the preview"],
+				desc = L["Plays the flash and the sound you chose on the sample over the tabs, as they play when somebody buffs you."],
+				order = 39.3,
+				hidden = function() return not HasPrompt() end,
+				func = function()
+					if ns.WindowStage then ns.WindowStage.PlayAlert() end
+				end,
+			},
 			textHeader = { type = "header", name = L["Text"], order = 40 },
 			font = {
 				type = "select",
@@ -919,7 +938,7 @@ function Page.BuildLookTab()
 					-- list: koKR, zhCN and zhTW never register the default.
 					local chosen = P().font
 					if type(chosen) == "string" and not list[chosen] then
-						list[chosen] = L["%s |cff808080(not loaded)|r"]:format(chosen)
+						list[chosen] = (L["%s |cff808080(not loaded)|r"]:format(chosen):gsub("|cff808080", "|cffa0a0a0"))
 					end
 					return list
 				end,

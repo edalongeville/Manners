@@ -62,10 +62,10 @@ mutate(LAYOUT, "\t\t\t\t\t\"diagnostics.reportHint\",\n",
        "ux-redesign: Reporting a bug says nothing of which button",
        expect="ux-redesign: Reporting a bug says which button to press", script=S)
 
-mutate(LAYOUT, "title = L[\"Position\"]",
-       "title = L[\"Where it sits\"]",
-       "ux-redesign: Where it sits twice in a row",
-       expect="ux-redesign: Look's place section is titled Position", script=S)
+mutate(LAYOUT, "{ key = \"appearance.where\", title = L[\"Where it sits\"]",
+       "{ key = \"appearance.where\", title = L[\"Position\"]",
+       "ux-redesign: Look's place section is not headed Where it sits",
+       expect="ux-redesign: Look's place section is titled Where it sits", script=S)
 
 # --- greyed, and why: 3, 4, 6, 12 ----------------------------------------------
 

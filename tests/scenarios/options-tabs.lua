@@ -53,7 +53,7 @@ local function keyOfView(UI, id)
 	return sub and sub.key
 end
 
-local PAGES = { appearance = "appearance.themes", combat = "combat.start" }
+local PAGES = { appearance = "appearance.lookOwn", combat = "combat.start" }
 
 -- ------------------------------------------------------------------ no All
 do
@@ -77,7 +77,7 @@ do
 					if keyOfView(UI, id) ~= first then
 						fail(scenario, ("%s opens on %s, not its first tab %s"):format(id, tostring(keyOfView(UI, id)), first))
 					end
-					if #got > 7 then fail(scenario, id .. " has more than seven tabs") end
+					if #got > 8 then fail(scenario, id .. " has more than eight tabs") end
 					-- A tab chosen, then "nothing" chosen (what All used to be): the first tab again.
 					UI.ShowSub(id, got[#got].key)
 					if keyOfView(UI, id) ~= got[#got].key then fail(scenario, id .. "'s last tab did not open") end
@@ -147,8 +147,8 @@ end
 do
 	local scenario = "options-tabs: search opens the tab that holds a control"
 	with(scenario, function(ns, UI)
-		for _, case in ipairs({ { "appearance.fontSize", "appearance.text" }, { "appearance.showQueue", "appearance.attention" },
-			{ "appearance.scale", "appearance.where" }, { "appearance.style", "appearance.themes" },
+		for _, case in ipairs({ { "appearance.fontSize", "appearance.text" }, { "appearance.showQueue", "appearance.queue" },
+			{ "appearance.scale", "appearance.where" }, { "appearance.style", "appearance.lookOwn" },
 			{ "appearance.combatActionSize", "combat.look" } }) do
 			local path, want = case[1], case[2]
 			ns.OpenOptions("who")

@@ -387,28 +387,39 @@ do
 	with(scenario, { class = "MAGE", style = "frost" }, function(ns, UI, row)
 		local L = ns.L
 		local m = UI.Model("appearance")
-		local own = UI.Where("appearance.roundIcon")
-		if not (own and own.sec == m.sections[2] and m.sections[1].key == "appearance.themes") then
-			fail(scenario, "the look's settings are not the section under the gallery")
+		-- Since the look studio the look's own settings lead the Look tab, the
+		-- gallery under them; the colours, the key and the round icon are on
+		-- the tabs of their own.
+		local own = UI.Where("appearance.classicArt")
+		local round = UI.Where("appearance.roundIcon")
+		if not (own and own.sec == m.sections[1] and m.sections[2].key == "appearance.themes") then
+			fail(scenario, "the look's settings are not the section over the gallery")
 		end
 		if own and own.sec.fold then fail(scenario, "the look's settings are folded away") end
 		local function title() return UI.SectionText(own.sec) end
 		if not title():find(L["Frost Mage"], 1, true) then fail(scenario, "the section is headed " .. title()) end
-		for _, path in ipairs({ "appearance.classicArt", "appearance.classicArtNote", "appearance.keycap",
-			"appearance.accentByReason", "appearance.accentMode", "appearance.bgColor" }) do
+		for _, path in ipairs({ "appearance.classicArt", "appearance.classicArtNote", "appearance.gryphons",
+			"appearance.peekOnChange", "appearance.classLook" }) do
 			local w = UI.Where(path)
 			if not (w and w.sec == own.sec) then fail(scenario, path .. " is not with the look's settings") end
 		end
+		for _, path in ipairs({ "appearance.keycap", "appearance.accentByReason", "appearance.accentMode",
+			"appearance.bgColor", "appearance.roundIcon" }) do
+			local w = UI.Where(path)
+			if not (w and w.page == "appearance" and w.sec ~= own.sec) then fail(scenario, path .. " is not on its own tab of Look") end
+		end
 		-- What Frost Mage decides: the round icon greyed, saying why.
 		local W = ns.WindowWidgets
-		local e = own.e
+		local e = round.e
 		if not (e.row and e.row.off) then fail(scenario, "Round the icon off is live on a look that always rounds it") end
 		local note = e.row and W.OffNote(e.row) or ""
 		if not note:find(L["Frost Mage"], 1, true) then fail(scenario, "the round icon greys with no word of why: " .. tostring(note)) end
 		if not UI.RowShown("appearance.classicArt") or not UI.RowShown("appearance.classicArtNote") then
 			fail(scenario, "Earlier art or its line is not shown for a look that has an earlier art")
 		end
+		UI.ShowSub("appearance", "appearance.icon")
 		if not UI.RowShown("appearance.keycap") then fail(scenario, "Show my key is not shown for a look that draws one") end
+		UI.ShowSub("appearance", "appearance.lookOwn")
 		local item = ns.WindowBind.Item("appearance.keycap")
 		local values = ns.WindowBind.Values(item)
 		if not (values[1] and values[1][2] == L["As the look has it (shown)"]) then
@@ -424,11 +435,13 @@ do
 		if UI.RowShown("appearance.classicArt") ~= Looks.HasEarlierArt("glass") then
 			fail(scenario, "Earlier art is offered on Glass as it does not have one, or not as it does")
 		end
+		UI.ShowSub("appearance", "appearance.icon")
 		if UI.RowShown("appearance.keycap") ~= Looks.DrawsKey("glass") then
 			fail(scenario, "Show my key is offered on Glass as it draws no key, or not as it does")
 		end
+		if round.e.row.off then fail(scenario, "Round the icon off is greyed on Glass, which reads it") end
+		UI.ShowSub("appearance", "appearance.lookOwn")
 		if not UI.RowShown("appearance.gryphons") then fail(scenario, "Glass's gryphons are not with its settings") end
-		if own.e.row.off then fail(scenario, "Round the icon off is greyed on Glass, which reads it") end
 		-- A look with no earlier art (one painted only, whichever there is) is
 		-- offered no Earlier art; under Earlier art, a look then drawing no key
 		-- (a built-in look's earlier art, whichever there is) no key.
@@ -454,6 +467,7 @@ do
 		else
 			p.style = keyless
 			ns.RefreshOptionsDisplay()
+			UI.ShowSub("appearance", "appearance.icon")
 			if UI.RowShown("appearance.keycap") then fail(scenario, "Show my key is offered on " .. keyless .. ", which draws no key") end
 		end
 		p.classicArt = nil

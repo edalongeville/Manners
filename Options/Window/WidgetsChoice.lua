@@ -33,12 +33,32 @@ end
 -- one is drawn as before.
 local MENU_HEIGHT = 20 * 20
 
+-- The Font list shows each font in its own face (a font a media pack
+-- registered, as LibSharedMedia has it); every other list is plain.
+local function IsFontPick(row)
+	return row.item ~= nil and row.item.path == "appearance.font"
+end
+
+local function FacePath(key)
+	local fetch = LibStub and LibStub("LibSharedMedia-3.0", true)
+	return fetch and fetch:Fetch("font", key, true) or nil
+end
+
 local function FillMenu(row, root, values)
 	local isSelected = function(key) return IsChosen(row, key) end
 	local setSelected = function(key) ns.Guard("options menu", Pick, row, key) end
 	if root.SetScrollMode then root:SetScrollMode(MENU_HEIGHT) end
+	local faces = IsFontPick(row)
 	for _, v in ipairs(values) do
-		root:CreateRadio(v[2], isSelected, setSelected, v[1])
+		local radio = root:CreateRadio(v[2], isSelected, setSelected, v[1])
+		-- Each font in its own face, where the menu lets its entries be set.
+		if faces and radio and radio.AddInitializer then
+			local path = FacePath(v[1])
+			radio:AddInitializer(function(button)
+				local fs = button and (button.fontString or button.Text)
+				if path and fs and fs.SetFont then pcall(fs.SetFont, fs, path, 14, "") end
+			end)
+		end
 	end
 end
 
@@ -67,6 +87,12 @@ local function PaintList()
 		if v then
 			button.key = v[1]
 			button.text:SetText(v[2])
+			-- The Font list: each in its own face; any other, the window's.
+			W.SetFont(button.text, T.fonts.small)
+			if IsFontPick(row) then
+				local path = FacePath(v[1])
+				if path then pcall(button.text.SetFont, button.text, path, 14, "") end
+			end
 			local chosen = IsChosen(row, v[1])
 			TextColour(button.text, chosen and T.gold or T.ink)
 			button.mark:SetShown(chosen)

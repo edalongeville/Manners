@@ -105,7 +105,7 @@ end
 ---------------------------------------------------------------------------
 
 do
-	local scenario = "subpages: each page of many sections names its sub-divisions, every one its own sections, seven at most"
+	local scenario = "subpages: each page of many sections names its sub-divisions, every one its own sections, eight at most"
 	with(scenario, {}, function(ns)
 		for id, page in pairs(ns.WindowLayout.pages) do
 			local keys, titled = {}, 0
@@ -119,7 +119,7 @@ do
 				fail(scenario, id .. " has " .. titled .. " sections with a title and no sub-divisions")
 			end
 			if subs ~= nil then
-				if #subs < 2 or #subs > 7 then fail(scenario, id .. " has " .. #subs .. " sub-divisions, not 2 to 7") end
+				if #subs < 2 or #subs > 8 then fail(scenario, id .. " has " .. #subs .. " sub-divisions, not 2 to 8") end
 				local seen = {}
 				for i, sub in ipairs(subs) do
 					if #sub == 0 then fail(scenario, id .. "'s sub-division " .. i .. " names no section") end

@@ -294,6 +294,8 @@ end
 
 local function Restyle()
 	if ns.Prompt and not InCombatLockdown() then ns.Prompt:ApplyStyle() end
+	-- The sample over the tabs wears what the prompt now wears.
+	if ns.WindowStage then ns.WindowStage.Touch() end
 end
 
 -- A control that tries a look on something other than the prompt (the combat
@@ -624,19 +626,7 @@ local function DressText(card, at)
 	PlaceText(card)
 end
 
-local function BuildCard(row, i)
-	local card = CreateFrame("Button", nil, row.frame)
-	card:RegisterForClicks("LeftButtonUp")
-	card.row = row
-	card.fill = W.Solid(card, "BACKGROUND", -2, T.field)
-	card.fill:SetAllPoints(card)
-	card.wash = W.Solid(card, "BACKGROUND", -1, WASH_HOVER)
-	card.wash:SetAllPoints(card)
-	card.wash:Hide()
-	card.edges = W.Border(card, T.fieldEdge)
-	card.inner = Edges(card, card, -1, T.gold, "BORDER", 2)
-	ShowAll(card.inner, false)
-
+local function BuildPicture(card)
 	-- The picture, on a ground of its own that shows through where there is
 	-- none yet, with the addon's icon on it.
 	card.ground = W.Solid(card, "ARTWORK", 0, SHOT_GROUND)
@@ -660,6 +650,22 @@ local function BuildCard(row, i)
 		fs:Hide()
 		card.lines[name] = fs
 	end
+end
+
+local function BuildCard(row, i)
+	local card = CreateFrame("Button", nil, row.frame)
+	card:RegisterForClicks("LeftButtonUp")
+	card.row = row
+	card.fill = W.Solid(card, "BACKGROUND", -2, T.field)
+	card.fill:SetAllPoints(card)
+	card.wash = W.Solid(card, "BACKGROUND", -1, WASH_HOVER)
+	card.wash:SetAllPoints(card)
+	card.wash:Hide()
+	card.edges = W.Border(card, T.fieldEdge)
+	card.inner = Edges(card, card, -1, T.gold, "BORDER", 2)
+	ShowAll(card.inner, false)
+
+	BuildPicture(card)
 
 	card.title = W.Text(card, T.fonts.label, T.ink)
 	card.title:SetWordWrap(false)
@@ -1094,4 +1100,13 @@ KIND.themes = {
 	end,
 
 	Natural = function() return MIN_WIDTH end,
+}
+
+-- What the look studio's sample (WidgetsStage.lua) is drawn with: the cards' own
+-- picture, icon and lines, and the look under the pointer.
+W.LookCard = {
+	Build = BuildPicture, DressIcon = DressIcon, PlaceLine = PlaceLine, HidePill = HidePill,
+	Tint = TintLines, BuffIcon = BuffIcon,
+	Trial = function() return trial end,
+	EndTrial = EndTrial,
 }

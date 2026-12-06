@@ -63,9 +63,9 @@ local ORDER = {
 	"posHeader", "scale", "alpha", "width", "height",
 	"styleHeader", "classLook", "style", "lookHeader", "classicArt", "classicArtNote", "keycap", "bgColor", "accentByReason", "reasonPalette", "accentColor",
 	"accentMode", "accentDead",
-	"attentionHeader", "flashStyle", "effects", "hideInFight", "fightRota", "fightKeySpell", "fightKeyWho", "fightKeyShift", "fightKeyShiftWho", "fightKeyCtrl", "fightKeyCtrlWho", "breakFree", "breakFreeKey", "mendInFight", "mendInFightKey", "fightButtons", "cureFight", "cureFightEach", "cureFightKey", "cureFightPromptKey", "cureFightKey2", "cureFightPlain", "cureFightShift", "cureFightCtrl", "reactiveWards", "soundEnabled", "soundFile",
+	"attentionHeader", "flashStyle", "effects", "hideInFight", "fightRota", "fightKeySpell", "fightKeyWho", "fightKeyShift", "fightKeyShiftWho", "fightKeyCtrl", "fightKeyCtrlWho", "breakFree", "breakFreeKey", "mendInFight", "mendInFightKey", "fightButtons", "cureFight", "cureFightEach", "cureFightKey", "cureFightPromptKey", "cureFightKey2", "cureFightPlain", "cureFightShift", "cureFightCtrl", "reactiveWards", "soundHeader", "soundEnabled", "soundFile",
 	"soundOwedOnly", "noSound", "peekOnChange",
-	"tooltipHeader", "tooltip", "tooltipPosition",
+	"tooltipHeader", "tooltip", "tooltipPosition", "legend", "screenMap", "tryAlert",
 	"textHeader", "font", "fontSize", "fontColor", "classColor", "textShadow", "showSub", "showGuild",
 	"iconHeader", "showIcon", "iconSize", "iconSizeCapped", "suppliesSize", "roundIcon", "iconFrame", "gryphons", "showCooldown",
 	"showCount", "showQueue", "queueRows", "clickRows",
@@ -107,7 +107,7 @@ do
 		end
 
 		local headers = {
-			posHeader = "Size", styleHeader = "Style", attentionHeader = "Getting my attention",
+			posHeader = "Scale and opacity", styleHeader = "Style", attentionHeader = "Flash", soundHeader = "Sound",
 			textHeader = "Text", iconHeader = "Icon and waiting list",
 		}
 		for key, name in pairs(headers) do

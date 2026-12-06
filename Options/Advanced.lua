@@ -645,11 +645,11 @@ function Page.BuildAdvancedTab()
 					.. "|r\n",
 			},
 
-			exactPosHeader = { type = "header", name = L["Exact position"], order = 40 },
+			exactPosHeader = { type = "header", name = L["Exact position and size"], order = 40 },
 			x = { type = "range", name = L["Left / right"], order = 41, min = -2000, max = 2000, step = 1, get = pGet, set = pSet },
 			y = { type = "range", name = L["Up / down"], order = 42, min = -2000, max = 2000, step = 1, get = pGet, set = pSet },
 
-			wordingHeader = { type = "header", name = L["Prompt wording"], order = 50 },
+			wordingHeader = { type = "header", name = L["Words on the prompt"], order = 50 },
 			-- Above the box it explains, so it is read first.
 			formatHelp = {
 				type = "description",

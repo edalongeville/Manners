@@ -30,7 +30,7 @@ mutate("Options/Window/Widgets.lua",
        expect="options-tabs: a toggle draws as a switch whose knob side follows its value", script=S)
 
 mutate("Options/Window/Layout.lua",
-       "\t\t\t\t{ \"appearance.text\", \"appearance.wording\", \"appearance.hover\" },\n",
-       "\t\t\t\t{ \"appearance.text\", \"appearance.wording\" },\n",
+       "\t\t\t\t{ \"appearance.hover\", title = L[\"Tooltip\"] },\n",
+       "",
        "options-tabs: a Look section no tab names",
        expect="options-tabs: every Look and Combat setting is on exactly one tab, or on the move bar", script=S)

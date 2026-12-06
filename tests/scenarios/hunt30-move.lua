@@ -295,13 +295,12 @@ do
 	with(scenario, "MAGE", function(ns, UI)
 		local list, sections = H.pagePaths(ns, "appearance")
 		list = list or {}
-		-- Panel style's section: the switch over the cards, then the gallery.
-		while list[1] == "appearance.classLook" or list[1] == "appearance.style" do table.remove(list, 1) end
-		-- The chosen look's own settings stand under the gallery, in a section
-		-- of their own (tests/scenarios/lookpage.lua).
-		while list[1] and sections[list[1]].key == "appearance.lookOwn" do table.remove(list, 1) end
-		if list[1] ~= "appearance.move" or list[2] ~= "appearance.posPreset" then
-			fail(scenario, ("Look begins %s, %s"):format(tostring(list[1]), tostring(list[2])))
+		-- The Look tab's sections come first (the look's own settings, the
+		-- gallery), the colours, the text and the icon after them: the places
+		-- are the Size and place tab's first section, the button under them.
+		while list[1] and sections[list[1]].key ~= "appearance.where" do table.remove(list, 1) end
+		if list[1] ~= "appearance.posPreset" or list[2] ~= "appearance.move" then
+			fail(scenario, ("Look's place section begins %s, %s"):format(tostring(list[1]), tostring(list[2])))
 		end
 		if H.placedOn(ns, "appearance.locked") then
 			fail(scenario, "Lock position is still drawn on a page, beside a button that is the same switch")
@@ -316,14 +315,13 @@ do
 			fail(scenario, "the button or the places are not shown on Look")
 			return
 		end
-		-- The gallery of looks is the page's first section and the look's own
-		-- settings its second; the button and the places are its third.
-		if move.sec ~= UI.Model("appearance").sections[3] or places.sec ~= move.sec then
+		-- The button and the places share one section, Where it sits.
+		if move.sec.key ~= "appearance.where" or places.sec ~= move.sec then
 			fail(scenario, "the button and the places are not the page's first section")
 		end
-		-- The big button has a row of its own (the Position tab is short), the places under it.
-		if not (places.e.y >= move.e.y + move.e.h or (places.e.x > move.e.x and math.abs(places.e.y - move.e.y) < move.e.h)) then
-			fail(scenario, "the places are not under or beside the button")
+		-- The big button has a row of its own, under the places, as the mock-up has it.
+		if not (move.e.y >= places.e.y + places.e.h or (places.e.x > move.e.x and math.abs(places.e.y - move.e.y) < move.e.h)) then
+			fail(scenario, "the places are not over or beside the button")
 		end
 		local button = move.e.row.button
 		if not (button and button:GetHeight() >= 40) then
@@ -332,7 +330,8 @@ do
 		if label(button) ~= "Move" then fail(scenario, "the button reads " .. tostring(label(button))) end
 		for _, path in ipairs(list) do
 			local where = UI.Where(path)
-			if where and UI.RowShown(path) and where.e.y + (where.e.row.fieldTop or 0) < move.e.y then
+			if path ~= "appearance.posPreset" and where and UI.RowShown(path) and where.sec == move.sec
+				and where.e.y + (where.e.row.fieldTop or 0) < move.e.y then
 				fail(scenario, path .. " is drawn above the button")
 			end
 		end

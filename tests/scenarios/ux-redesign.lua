@@ -284,13 +284,13 @@ do
 	end)
 end
 
--- 18: one "Where it sits" a page, not a section title and a dropdown under it.
+-- 18: the place section of Look is headed as the studio's mock-up has it.
 do
-	local scenario = "ux-redesign: Look's place section is titled Position"
+	local scenario = "ux-redesign: Look's place section is titled Where it sits"
 	session(scenario, { page = "appearance" }, function(ns, UI)
 		local _, sec, _, s = placed(UI, "appearance.posPreset")
-		if not (sec == "appearance.where" and s and s.def.title == ns.L["Position"]) then
-			fail(scenario, "the section over Where it sits is not Position")
+		if not (sec == "appearance.where" and s and s.def.title == ns.L["Where it sits"]) then
+			fail(scenario, "the section over Where it sits is not titled Where it sits")
 		end
 	end)
 end

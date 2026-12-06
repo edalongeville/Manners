@@ -129,8 +129,8 @@ mutate("Options/Window/Widgets.lua",
 # ------------------------------------------------ Look
 # Lock position back on the page, ahead of the button.
 mutate("Options/Window/Layout.lua",
+       "\t\t\t\t\t\"appearance.posPreset\",\n\t\t\t\t\t{ \"appearance.move\", big = true },\n",
        "\t\t\t\t\t{ \"appearance.move\", big = true },\n\t\t\t\t\t\"appearance.posPreset\",\n",
-       "\t\t\t\t\t{ \"appearance.posPreset\", pair = true },\n\t\t\t\t\t\"appearance.move\",\n",
        "hunt30-move: Look does not lead with the button",
        expect=LOOK,
        script=S)

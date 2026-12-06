@@ -517,7 +517,7 @@ do
 	with(scenario, { page = "appearance" }, function(ns, UI)
 		local byKey = {}
 		for _, sec in ipairs(UI.Model("appearance").sections) do byKey[sec.key] = sec end
-		for _, key in ipairs({ "appearance.hover", "appearance.window" }) do
+		for _, key in ipairs({ "appearance.hover" }) do
 			if not (byKey[key] and byKey[key].fold) then fail(scenario, key .. " is not a fold on Look") end
 		end
 		-- The colours, folded while the picker was one long shelf of cards,

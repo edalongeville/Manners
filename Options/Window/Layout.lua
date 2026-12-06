@@ -62,7 +62,7 @@
 -- A page of many sections names its sub-divisions in `subpages`: a list of
 -- entries, each a list of section keys of that page that go together, with
 -- an optional `title = L[...]` (else the label is the title of its first
--- section shown). Seven at most: neighbouring small sections share one. The
+-- section shown). Eight at most (Prompt look has eight): neighbouring small sections share one. The
 -- sidebar lists them under the open page, All first, while two or more have
 -- something to show (WindowPage.lua, UI.SubsShown); one chosen draws only its
 -- sections, at the top of the page with their folds open, and a section no
@@ -846,30 +846,30 @@ ns.WindowLayout = {
 
 		appearance = {
 			title = L["Prompt look"],
-			blurb = L["How the prompt looks, where it sits, and how it gets your attention."],
+			blurb = L["Pick a look, then adjust it. The preview shows every change."],
 			icon = ICONS.appearance,
 			sections = {
-				-- The look to wear, as a gallery of cards (WidgetsTheme.lua) in
-				-- place of the model's dropdown, which the fallback dialog keeps:
-				-- tabs over the cards, a look tried on the prompt under the
-				-- pointer. Across the page's whole width (spans).
-				-- Use my class's look on each character leads it, over the tabs.
-				{ key = "appearance.themes", title = L["Panel style"], items = {
-					"appearance.classLook",
-					{ "appearance.style", widget = "themes" },
-				} },
-				-- Straight under it, open, headed by the chosen look's name: what
-				-- goes with that look. Earlier art and its line only for a look
-				-- that has one, the key only for a look that draws one, the
-				-- gryphons only on Glass; the round icon greyed, with why, where
-				-- the look rounds it itself (offNotes). The reason's colours after.
+				-- The studio: a sample of the prompt stays pinned over the tabs
+				-- (WidgetsStage.lua), and eight tabs follow, each section in one.
+				-- Look: Use my class's look on each character leads the tab, the
+				-- settings that go with the look next, headed by the chosen look's
+				-- name (Earlier art and its line only for a look that has one, the
+				-- gryphons only on Glass), then the gallery of cards
+				-- (WidgetsTheme.lua) across the page's whole width (spans): a look
+				-- tried on the prompt under the pointer.
 				{ key = "appearance.lookOwn", header = "appearance.lookHeader", items = {
+					"appearance.classLook",
 					"appearance.classicArt",
 					"appearance.classicArtNote",
-					"appearance.roundIcon",
 					"appearance.gryphons",
-					{ "appearance.keycap", pair = true },
-					"appearance.bgColor",
+					"appearance.peekOnChange",
+				} },
+				{ key = "appearance.themes", title = L["Panel style"], items = {
+					{ "appearance.style", widget = "themes" },
+				} },
+				-- Colour: the marker's colours by reason, then the panel's, and the
+				-- colours as they are now.
+				{ key = "appearance.colour", title = L["Colour by why they are offered"], items = {
 					"appearance.accentByReason",
 					-- With Colour marker, whatever else shows: Marker colour
 					-- follows on a row of its own while Colour marker by
@@ -879,46 +879,13 @@ ns.WindowLayout = {
 					"appearance.accentColor",
 					"appearance.accentDead",
 				} },
-				-- No header of its own in the model: the control's label is the title.
-				-- Moving the prompt leads the page: the button, big, with the
-				-- ready-made places beside it. Lock position is not drawn (see
-				-- unplaced): the button reads and sets the same lock.
-				{ key = "appearance.where", title = L["Position"], items = {
-					{ "appearance.move", big = true },
-					"appearance.posPreset",
-					"appearance.moveInEditMode",
+				{ key = "appearance.panel", title = L["Panel"], items = {
+					"appearance.bgColor",
 				} },
-				{ key = "appearance.size", header = "appearance.posHeader", items = {
-					{ "appearance.scale", pair = true },
-					"appearance.alpha",
+				{ key = "appearance.legendSec", title = L["The colours"], items = {
+					{ "appearance.legend", widget = "legend" },
 				} },
-				{ key = "appearance.attention", header = "appearance.attentionHeader", items = {
-					{ "appearance.flashStyle", pair = true },
-					"appearance.effects",
-					"appearance.soundEnabled",
-					{ "appearance.soundFile", indent = true },
-					{ "appearance.soundOwedOnly", indent = true },
-					"appearance.noSound",
-				} },
-				-- The names waiting after the first, out of the icon's fold: the
-				-- clickable list is a feature people look for, not a fine-tune.
-				{ key = "appearance.queue", title = L["Waiting list"], items = {
-					"appearance.showCount",
-					"appearance.showQueue",
-					{ "appearance.queueRows", indent = true },
-					{ "appearance.clickRows", indent = true },
-				} },
-				-- The pane's width and height with them: the numbers of where the
-				-- prompt sits and how big its pane is, fine print beside Size's
-				-- scale. Since a card's description takes the lines it needs
-				-- (WidgetsTheme.lua), that row out of Size keeps Look to three
-				-- screens.
-				{ key = "appearance.exactPos", header = "advanced.exactPosHeader", fold = true, items = {
-					{ "advanced.x", widget = "number", pair = true },
-					{ "advanced.y", widget = "number" },
-					{ "appearance.width", pair = true },
-					"appearance.height",
-				} },
+				-- Text and words: the writing, then what it says.
 				{ key = "appearance.text", header = "appearance.textHeader", fold = true, items = {
 					{ "appearance.font", pair = true },
 					"appearance.fontSize",
@@ -942,40 +909,91 @@ ns.WindowLayout = {
 					{ "advanced.reasonRefresh", pair = true },
 					"advanced.reasonUnknown",
 				} },
-				-- The model's header reads "Icon and waiting list", for the old
-				-- dialog; the waiting list has its own section above.
+				-- Icon and key. The model's header reads "Icon and waiting list", for
+				-- the old dialog; the waiting list has its own section below.
 				{ key = "appearance.icon", title = L["Icon"], fold = true, items = {
 					-- Everything Show spell icon governs stands straight under it,
 					-- with no row further out between: such a row would be taken
 					-- for their switch, and they would stay drawn with the icon
-					-- off. The consumables button goes by another setting, so it
-					-- stands apart; the round icon and the gryphons, which the
-					-- look decides, are with the look's own settings.
+					-- off. The round icon is greyed, with why, where the look rounds
+					-- its icon itself (notes).
 					"appearance.showIcon",
 					{ "appearance.iconSize", indent = true },
 					{ "appearance.iconSizeCapped", indent = true },
+					{ "appearance.roundIcon", indent = true },
 					{ "appearance.iconFrame", indent = true },
 					{ "appearance.showCooldown", indent = true },
+				} },
+				-- The key chip: only for a look that draws one.
+				{ key = "appearance.keycapSec", title = L["Key"], items = {
+					"appearance.keycap",
+				} },
+				-- The consumables button goes by another setting, so it stands apart.
+				{ key = "appearance.supplies", title = L["Consumables button"], items = {
 					"appearance.suppliesSize",
 				} },
-				-- Set once, if ever: folded, which keeps Look to three screens.
+				-- Size and place. Moving the prompt: the button, with the ready-made
+				-- places over it. Lock position is not drawn (see unplaced): the
+				-- button reads and sets the same lock.
+				{ key = "appearance.where", title = L["Where it sits"], items = {
+					"appearance.posPreset",
+					{ "appearance.move", big = true },
+					"appearance.moveInEditMode",
+				} },
+				{ key = "appearance.size", header = "appearance.posHeader", items = {
+					{ "appearance.scale", pair = true },
+					"appearance.alpha",
+				} },
+				-- The numbers of where the prompt sits and how big its pane is.
+				{ key = "appearance.exactPos", header = "advanced.exactPosHeader", fold = true, items = {
+					{ "advanced.x", widget = "number", pair = true },
+					{ "advanced.y", widget = "number" },
+					{ "appearance.width", pair = true },
+					"appearance.height",
+				} },
+				{ key = "appearance.mapSec", title = L["On your screen"], items = {
+					{ "appearance.screenMap", widget = "placemap" },
+				} },
+				-- Alerts: the flash, the sound, and a way to try them on the sample.
+				{ key = "appearance.attention", header = "appearance.attentionHeader", items = {
+					{ "appearance.flashStyle", pair = true },
+					"appearance.effects",
+				} },
+				{ key = "appearance.sound", header = "appearance.soundHeader", items = {
+					"appearance.soundEnabled",
+					{ "appearance.soundFile", indent = true },
+					{ "appearance.soundOwedOnly", indent = true },
+					"appearance.noSound",
+				} },
+				{ key = "appearance.tryOut", title = L["Try the alert"], items = {
+					{ "appearance.tryAlert", buttons = true, primary = true },
+				} },
+				-- The names waiting after the first, out of the icon's fold: the
+				-- clickable list is a feature people look for, not a fine-tune.
+				{ key = "appearance.queue", title = L["Waiting list"], items = {
+					"appearance.showCount",
+					"appearance.showQueue",
+					{ "appearance.queueRows", indent = true },
+					{ "appearance.clickRows", indent = true },
+				} },
+				-- Set once, if ever.
 				{ key = "appearance.hover", header = "appearance.tooltipHeader", fold = true, items = {
 					"appearance.tooltip",
 					"appearance.tooltipPosition",
 				} },
-				-- The options window itself stepping aside while a look is changed.
-				{ key = "appearance.window", title = L["This window"], fold = true, items = {
-					"appearance.peekOnChange",
-				} },
 			},
-			-- Four short tabs, no All; each section in exactly one. The folds
+			-- Eight tabs, no All; each section in exactly one. The folds
 			-- (fold = true) draw open, with no caption, inside a tab.
 			noAll = true,
 			subpages = {
-				{ "appearance.themes", "appearance.lookOwn", "appearance.icon", "appearance.window" },
-				{ "appearance.where", "appearance.size", "appearance.exactPos" },
-				{ "appearance.attention", "appearance.queue" },
-				{ "appearance.text", "appearance.wording", "appearance.hover" },
+				{ "appearance.lookOwn", "appearance.themes", title = L["Look"] },
+				{ "appearance.colour", "appearance.panel", "appearance.legendSec", title = L["Colour"] },
+				{ "appearance.text", "appearance.wording", title = L["Text and words"] },
+				{ "appearance.icon", "appearance.keycapSec", "appearance.supplies", title = L["Icon and key"] },
+				{ "appearance.where", "appearance.size", "appearance.exactPos", "appearance.mapSec", title = L["Size and place"] },
+				{ "appearance.attention", "appearance.sound", "appearance.tryOut", title = L["Alerts"] },
+				{ "appearance.queue", title = L["Waiting list"] },
+				{ "appearance.hover", title = L["Tooltip"] },
 			},
 		},
 
