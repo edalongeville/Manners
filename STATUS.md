@@ -8,54 +8,29 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*6 December 2026. Last release: 1.15.18. Master is eight commits ahead and not pushed; `menu-v2` holds the new menu (phases 1 to 10 built).*
+*6 December 2026. Last release: 1.15.19 (the new options menu), installed in the owner's WoW Forever.*
 
-- **In flight: the new options menu, for 1.15.19** (owner, 5 December: "the new menu must go in the next release,
-  the very next one", everything in the mockup). The release and the CurseForge update wait for it. Worktree
-  `Manners-wt-menu2`, branch `menu-v2` (master plus PRODUCT.md and DESIGN.md under `.agents/context/`). Phase 1
-  (pages, names, sidebar) and Phase 2 (the style: flat frame 1100 x 720, DESIGN.md's palette and sizes, labelled
-  switches, folds with a summary, Ctrl F, the gilt WindowDress retired) are built; Phase 3 (Home) carries the prompt card with Show the prompt and
-  Move, Quick setup and the folds. Phase 4 (delayed tooltips and sub-menus) is built:
-  a tooltip comes after one second of hover (`W.TIP_DELAY`, Widgets.lua), only adds (the layout's `tips`, or the desc),
-  and is silent on what the page shows; Pets folds its long runs into sub-menu rows (`widget = "submenu"`, `KIND.submenu`)
-  and greys what waits for a switch (`waiting = true`, reason "Waiting for the switch above"). Not done: tooltips on keyboard
-  focus (the window never holds the keyboard while idle), sub-menus on pages other than Pets. Phase 5 (the Look studio)
-  is built: Prompt look has eight tabs (Look, Colour, Text and words, Icon and key, Size and place, Alerts, Waiting list,
-  Tooltip) under a stage pinned in the sub-divisions bar (`Options/Window/WidgetsStage.lua`, new, so a game restart):
-  a non-secure sample drawn with the look cards' own picture, icon and lines (`W.LookCard`), the prompt's own
-  `RenderPrimary`/`ReasonText` for a made-up person, ‹ › as `<` `>`, Wearing or Trying on, the four moments, Show it on
-  my screen and Move it (the layout's own `general.previewStart` and `appearance.move`); `KIND.legend` (the five reason
-  colours), `KIND.placemap` (click a place; the prompt on the screen map is placed from its anchor, not dragged), the alert tried on
-  the sample (`appearance.tryAlert`, a flash that takes its own OnUpdate away) and the Font list in each font's own face
-  (menu initialiser or the own list). Not done: dragging the map's marker and arrow keys on it (the window holds no
-  keyboard), "changed" dots on the tabs. Phase 6 (Diagnostics) is built: a hero over four tabs (What Manners sees, Errors,
-  The report, Tools; `Options/Window/WidgetsDiag.lua`, new, so a game restart). The hero (`diaghero`, a composite of
-  `holdDiag`, `fullReport`, `markKey`, `reportBug`) is Right now with a lamp, the headline and line from `Page.DiagState`
-  (it reads `LauncherState` and puts the answer on five steps: Running, Something to cast, Allowed here, Can see
-  people, Someone to buff, with one fix) beside Something went wrong? in three steps. The tabs: the client line and a
-  table of every buff (`ns.LeadRows`) with a ruler for the passer-by distance (`ns.ProximityRuler`), the errors grouped with
-  their counts (the tab says how many), Full check-up or Short summary over the report's box (`Page.fullText`; the
-  check-up no longer goes to the Tools box, which keeps the appearance test), and the tools. Not done: the count
-  badge on the tab is plain text after the name. Phases 7 (Achievements: rank, figures, a card grid), 8 (the move editor, `Prompt/MoveBar.lua`), 9 (the locales
-  hold no string the code has stopped asking for) and 10 (README, CHANGELOG, listings, pictures) are done; Phases 11
-  (verify: render checks, the whole suite, the changed mutations) and 12 (release 1.15.19) are left.
-  **Start with `D:/Projects/WOW_Addons/Manners-menu-spec/HANDOFF.md`**: the brief
-  and the twelve phases (structure, style, Home, tooltips and sub-menus, the Look studio, Diagnostics,
-  Achievements, the move editor, locales, docs and screenshots, verify, release). The same folder holds the
-  HTML mockup (`mockup/menu-v3.html?class=MAGE`), `menu-ia.json` (every page's sections with the real control
-  keys), 46 reference screens and the CurseForge paste guide. `DESIGN.md` is the design law. Delete the folder
-  once 1.15.19 ships.
-- **On master, unreleased, shipping with the menu:** the author egg (not in the changelog), campsite buffs left
-  alone by default, a health line for each action (issue 111), 216 In character lines, four fonts (`Fonts/`),
-  a switch per spell for "only when an enemy is near" (`ownBuffs.dampenFoe`, `amplifyFoe`, `barrierFoe`;
-  `ns.SplitFoeOnly`), look cards at 512 x 128 and Arcane Mage's lines off its glow, the new listings (the AI
-  banner `manners-how.jpg` gone). The CurseForge paste guide for the owner: `Manners-menu-spec/curseforge/`.
-- **Watch out:** last night's Nightly and Selftest runs on GitHub (5 December) are red: look before the release.
-  Retail live is interface 120107 (12.1.7, since 6 December 2026); PTR2 is 120200: change `tools/maketocs.py` only when live moves.
-  tests/scenarios/autoprofile.lua is flaky (issue 110). The old worktree `Manners-wt-menu` (`menu-redesign`) is
-  superseded: tag `archive/menu-redesign`, then remove it.
-- **Waiting on players:** 103, 105, 100, 94, 82. **Waiting on the owner:** issue 99's game data; three drafted
-  CurseForge replies to post.
+- **In flight:** nothing. Worktrees: `Manners` (master, pushed, tagged v1.15.19) and the owner's `Manners-wt-handdrawn`
+  (never touch). `menu-v2` merged and removed; `menu-redesign` tagged `archive/menu-redesign` and removed.
+- **The menu, as shipped:** Phases 1 to 12 of `Manners-menu-spec/HANDOFF.md`. Adapted from the mockup: tooltips not on
+  keyboard focus and the look map click-only (the window never holds the keyboard while idle); sub-menus only on Pets;
+  no "changed" dots on Look's tabs; the Diagnostics lamp square and the error count plain text; the move editor's
+  Undo/Redo/Hide as words (the game font lacks the glyphs); a spell not learned reads only "(not learned)" in Buff order.
+- **Waiting on the owner:** paste the listings (`Manners-menu-spec/curseforge/curseforge-wago-handoff.md`); then the
+  `Manners-menu-spec` folder can go (not in git: ask before deleting). Issue 99's game data.
+- **Waiting on players:** 103, 94, 82 (labelled `waiting`).
+- **Next:** player comments on the new menu (CurseForge, Discord); the menu gaps above if a player asks.
+- **Watch out:**
+  - GitHub's Selftest has been red since 22 November: its runners lose contact or hit the 335-minute limit
+    (memory or time on the hosted machines), and one part saw the baseline suite print nothing. Not a code fault;
+    fewer jobs per part or more parts would be the next try.
+  - Nightly's exact-data builds are stale for Forever, Classic Era, TBC and Mists (`--strict-builds`): audit and
+    cite the newer builds in `.claude/docs/data-sources.md`.
+  - Retail live is interface 120107 (12.1.7, since 6 December 2026); PTR2 is 120200.
+  - `tests/mutations/whatsnew.py` is aimed at 1.15.19's date and its "In a fight" section; the next release's date
+    moves the Highlights one (re-aim it). `tests/scenarios/autoprofile.lua` is flaky (issue 110).
+  - The screenshot tool draws with DejaVu Sans on CI, wider than Candara here: a label that fits locally can be cut
+    there (the Buff order list hit it twice).
 
 ## State
 
