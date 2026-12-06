@@ -1,23 +1,23 @@
--- Manners: Achievements -- the board and the statistics, drawn as widgets of
--- the options window (Options/Window/Widgets.lua: a kind is Build, Refresh,
--- Layout). Asked for by the addon's owner: the page was lines of small text
--- with bars drawn in the text, split into two narrow columns.
+-- Manners: Achievements -- where you stand, the board and the statistics,
+-- drawn as widgets of the options window (Options/Window/Widgets.lua: a kind
+-- is Build, Refresh, Layout).
 --
--- The board, top to bottom, across the page's whole width:
---   * where you stand: the rank in large type, three figures (points, goals
---     reached, achievements complete), a real bar to the next rank and its words;
---   * the achievements earned lately, as icons in a gold edge, each naming
---     itself under the mouse;
---   * three rows of tabs: the kind, what to show, the order;
---   * the achievements as cards, as many to a row as fit (two in the usual
---     window, one when narrow, three when wide), every one of them: a card is
---     its icon, its name, its kind, which goal it works toward ("Goal 2 of 3"),
---     what to do, and a bar to the next goal with the count. A hidden one not
---     earned yet keeps its secret. The card's tooltip has every goal.
--- The statistics are tiles: the number large, its name under it.
+-- The page, top to bottom (the menu's mockup, screens\achievements-*.png):
+--   * `achievementStanding`, over every tab: your rank in large type, a bar to
+--     the next rank with its words in it, the ladder of ranks, a line of
+--     figures (goals reached, complete, the run of days); at the right, the
+--     achievements earned lately, an icon with its name and day;
+--   * `achievementBoard`, the first tab: a chip for every kind with how many of
+--     it are complete, what to show (All, Earned, In progress, Not started),
+--     Sort by, and every achievement as a card: its real icon, name, kind, what
+--     to do, its goals as pips (the ones reached lit), a bar to the next goal
+--     with the count, and the points it is worth; a hidden one not earned yet
+--     keeps its secret;
+--   * `achievementStats`, the second tab: the ledger of counts, two columns.
+-- The third tab is plain controls (Achievements.lua).
 --
--- Nothing here runs on a timer: what is drawn is set when the page is painted
--- (Refresh) and placed when it is laid out (Layout).
+-- Nothing here runs on a timer but the second a tooltip waits: what is drawn
+-- is set when the page is painted (Refresh) and placed when it is laid out.
 
 local api = assert(MannersAPI, "Manners is required")
 local ns = assert(api:ModuleContext("achievements"), "Manners module API is missing")
@@ -27,21 +27,51 @@ local W = ns.WindowWidgets
 if not (A and W and W.KIND) then return end
 local T, KIND = W.Theme, W.KIND
 
-local PAD, GAP = 9, 6
-local ICON = 34
--- Two columns at most: three made the names cut off and the lines small.
-local CARD_MIN, CARD_MAX_COLS = 290, 2
+local PAD, GAP = 12, 10
+local ICON = 44
+-- Three columns at most: past that the names get cut off.
+local CARD_MIN, CARD_MAX_COLS = 330, 3
+local SHIELD_W, SHIELD_H = 40, 42
 local BAR_H = 6
-local RECENT, RECENT_ICON = 6, 30
-local TAB_H, TAB_PAD, TAB_GAP = 22, 10, 4
+local RECENT, RECENT_ICON = 6, 36
+local CHIP_H, CHIP_PAD, CHIP_GAP = 30, 12, 6
+local FIELD_H = 32
+local ROUND_PIECE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
-local CARD_FILL = { 1, 1, 1, 0.035 }
-local CARD_EDGE = { 1, 1, 1, 0.09 }
-local TRACK = { 0.11, 0.11, 0.13 }
+local CARD_FILL = { 0.110, 0.102, 0.086 }
+local CARD_EDGE = T.rule
+local CARD_DONE = { 0.722, 0.569, 0.247 }
+local CHIP_ON_FILL = { 0.937, 0.776, 0.424, 0.10 }
+local CHIP_ON_EDGE = { 0.561, 0.471, 0.302 }
+local TRACK = { 0.071, 0.071, 0.078 }
+-- The bar to the next rank: a gold deep enough for white words over it.
+local RANK_FILL = { 0.576, 0.435, 0.157 }
+local PIP_EDGE = { 0.353, 0.322, 0.267 }
+local PIP_DONE = { 0.722, 0.569, 0.247 }
+local SHIELD_OFF = { 0.169, 0.157, 0.133 }
+local SHIELD_ON = { 0.227, 0.184, 0.106 }
+local LADDER_RING = { 0.427, 0.384, 0.314 }
+local LADDER_FILL = { 0.110, 0.102, 0.086 }
 
 local function Rgb(hex)
 	return { (tonumber(hex:sub(1, 2), 16) or 255) / 255, (tonumber(hex:sub(3, 4), 16) or 255) / 255,
 		(tonumber(hex:sub(5, 6), 16) or 255) / 255 }
+end
+
+-- 1234 as 1,234 (the client's own way where it has one).
+local function Num(n)
+	n = tonumber(n) or 0
+	if type(BreakUpLargeNumbers) == "function" then
+		local s = BreakUpLargeNumbers(n)
+		if type(s) == "string" then return s end
+	end
+	local s = tostring(math.floor(n))
+	local out = s:reverse():gsub("(%d%d%d)", "%1,"):reverse()
+	return (out:gsub("^,", ""))
+end
+
+local function Dated(at)
+	return date("%Y-%m-%d", at)
 end
 
 local function Repaint(row)
@@ -54,11 +84,11 @@ end
 ---------------------------------------------------------------------------
 
 -- A bar: a dark track and a fill, the fill's share kept until it is laid out.
-local function Bar(parent)
+local function Bar(parent, fill)
 	local bar = CreateFrame("Frame", nil, parent)
 	bar.track = W.Solid(bar, "BACKGROUND", 0, TRACK)
 	bar.track:SetAllPoints(bar)
-	bar.fill = W.Solid(bar, "ARTWORK", 0, T.gold)
+	bar.fill = W.Solid(bar, "ARTWORK", 0, fill or T.gold)
 	bar.fill:SetPoint("TOPLEFT", bar, "TOPLEFT", 0, 0)
 	bar.fill:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", 0, 0)
 	bar.share = 0
@@ -72,96 +102,298 @@ local function BarWidth(bar, width)
 	bar.fill:SetShown(w > 0)
 end
 
--- A tab: words that turn gold with a gold line under them when chosen.
-local function TabEnter(b)
-	if not b.on then W.TextColour(b.label, T.ink) end
+-- A tooltip after the window's second of hover (W.TIP_DELAY), put away on
+-- leaving or a press; `fill(frame)` adds the lines. It adds, never repeats:
+-- a card's goals are on its pips, so the tip says what each is worth.
+local tipId = 0
+local function ShowTip(frame, id, fill)
+	if id ~= tipId or (frame.IsVisible and not frame:IsVisible()) then return end
+	GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
+	if fill(frame) == false then
+		GameTooltip:Hide()
+		return
+	end
+	GameTooltip:Show()
 end
-local function TabLeave(b)
-	if not b.on then W.TextColour(b.label, T.inkSoft) end
+local function Later(frame, fill)
+	frame:SetScript("OnEnter", function(self)
+		tipId = tipId + 1
+		local id = tipId
+		C_Timer.After(W.TIP_DELAY or 1, function() api:Guard("achievement tooltip", ShowTip, self, id, fill) end)
+	end)
+	frame:SetScript("OnLeave", function()
+		tipId = tipId + 1
+		GameTooltip:Hide()
+	end)
+	if frame.HookScript then frame:HookScript("OnMouseDown", function() tipId = tipId + 1 end) end
 end
-local function TabClick(b)
+
+-- A word on a flat face with a one-pixel edge: a kind's chip or a part of the
+-- Show choice. Chosen, it takes a faint gold tint, a gold-brown edge and gold
+-- words (gold is the selection).
+local function Choice(parent, onClick)
+	local b = CreateFrame("Button", nil, parent)
+	b:RegisterForClicks("LeftButtonUp")
+	b.wash = W.Solid(b, "BACKGROUND", 0, CHIP_ON_FILL)
+	b.wash:SetAllPoints(b)
+	b.edges = W.Border(b, T.rule)
+	W.Solid(b, "HIGHLIGHT", nil, { 1, 1, 1, 0.06 }):SetAllPoints(b)
+	b.label = W.Text(b, T.fonts.normalSmall, T.ink)
+	b.label:SetJustifyH("LEFT")
+	b.label:SetWordWrap(false)
+	b:SetScript("OnClick", function(self) api:Guard("achievement choice", onClick, self) end)
+	return b
+end
+
+local function ChoiceLook(b, on)
+	b.on = on
+	b.wash:SetShown(on)
+	W.BorderColour(b.edges, on and CHIP_ON_EDGE or T.rule)
+	W.TextColour(b.label, on and T.gold or T.ink)
+end
+
+local function ChoiceClick(b)
 	A.SetView(b.field, b.value)
 	Repaint(b.row)
 end
 
-local function Tab(row, field, value)
-	local b = CreateFrame("Button", nil, row.frame)
-	b.row, b.field, b.value = row, field, value
-	b.label = W.Text(b, T.fonts.normalSmall, T.inkSoft)
-	b.label:SetPoint("CENTER", b, "CENTER", 0, 1)
-	b.label:SetJustifyH("CENTER")
-	b.label:SetWordWrap(false)
-	b.line = W.Solid(b, "ARTWORK", 0, T.gold)
-	b.line:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
-	b.line:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 0, 0)
-	b.line:SetHeight(2)
-	b.wash = W.Solid(b, "BACKGROUND", 0, { 1, 0.82, 0, 0.08 })
-	b.wash:SetAllPoints(b)
-	W.Solid(b, "HIGHLIGHT", nil, { 1, 1, 1, 0.06 }):SetAllPoints(b)
-	b:SetScript("OnClick", function(self) api:Guard("achievement tab", TabClick, self) end)
-	b:SetScript("OnEnter", function(self) api:Guard("achievement tab", TabEnter, self) end)
-	b:SetScript("OnLeave", function(self) api:Guard("achievement tab", TabLeave, self) end)
-	return b
+---------------------------------------------------------------------------
+-- where you stand
+---------------------------------------------------------------------------
+
+local function RecentTip(b)
+	local def = b.def
+	if not def then return false end
+	GameTooltip:AddLine(def.desc, 1, 1, 1, true)
 end
 
-local function TabLook(b, text, on)
-	b.on = on
-	b.label:SetText(text)
-	W.TextColour(b.label, on and T.gold or T.inkSoft)
-	b.line:SetShown(on)
-	b.wash:SetShown(on)
-	b:SetSize(math.ceil(W.Measure(b.label)) + 2 * TAB_PAD, TAB_H)
-end
-
--- A row of tabs from x, wrapping at the width, after a caption. Answers the
--- height it took.
-local function PlaceTabs(row, caption, tabs, y, width)
-	caption:ClearAllPoints()
-	caption:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(y + 5))
-	local x0 = math.ceil(W.Measure(caption)) + 10
-	local x, top = x0, y
-	for _, b in ipairs(tabs) do
-		local w = b:GetWidth()
-		if x > x0 and x + w > width then
-			x, top = x0, top + TAB_H + TAB_GAP
-		end
-		b:ClearAllPoints()
-		b:SetPoint("TOPLEFT", row.frame, "TOPLEFT", x, -top)
-		b:Show()
-		x = x + w + TAB_GAP
+local function BuildStanding(row)
+	local f = row.frame
+	row.over = W.Text(f, T.fonts.normalSmall, T.hint)
+	row.over:SetWordWrap(false)
+	row.rank = W.Text(f, T.fonts.large, T.gold)
+	row.rank:SetWordWrap(false)
+	row.rankBar = Bar(f, RANK_FILL)
+	row.rankBar.edge = W.Border(row.rankBar, { 0.365, 0.329, 0.267 })
+	row.rankText = W.Text(row.rankBar, T.fonts.small, T.white)
+	row.rankText:SetJustifyH("CENTER")
+	row.rankText:SetWordWrap(false)
+	row.ladder = {}
+	for i, rank in ipairs(A.RANKS) do
+		local cell = {}
+		cell.ring = f:CreateTexture(nil, "ARTWORK")
+		cell.ring:SetTexture(ROUND_PIECE)
+		cell.ring:SetSize(11, 11)
+		cell.core = f:CreateTexture(nil, "ARTWORK", nil, 1)
+		cell.core:SetTexture(ROUND_PIECE)
+		cell.core:SetSize(9, 9)
+		cell.core:SetPoint("CENTER", cell.ring, "CENTER", 0, 0)
+		cell.halo = f:CreateTexture(nil, "ARTWORK", nil, -1)
+		cell.halo:SetTexture(ROUND_PIECE)
+		cell.halo:SetSize(17, 17)
+		cell.halo:SetPoint("CENTER", cell.ring, "CENTER", 0, 0)
+		cell.name = W.Wrapping(W.Text(f, T.fonts.disabledSmall, T.hint))
+		cell.name:SetJustifyH("CENTER")
+		cell.name:SetText(rank.name)
+		row.ladder[i] = cell
 	end
-	return top + TAB_H - y
+	row.facts = W.Wrapping(W.Text(f, T.fonts.small, T.inkSoft))
+	row.recentTitle = W.Text(f, T.fonts.label, T.ink)
+	row.recentTitle:SetText(L["Earned lately"])
+	row.recentNone = W.Wrapping(W.Text(f, T.fonts.small, T.hint))
+	row.recentNone:SetText(L["Nothing earned yet. Return a favour to begin."])
+	row.recent = {}
+	for i = 1, RECENT do
+		local b = CreateFrame("Button", nil, f)
+		b:SetSize(RECENT_ICON, RECENT_ICON)
+		b.edge = W.Solid(b, "BACKGROUND", 0, CARD_DONE)
+		b.edge:SetPoint("TOPLEFT", b, "TOPLEFT", -2, 2)
+		b.edge:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 2, -2)
+		b.icon = b:CreateTexture(nil, "ARTWORK")
+		b.icon:SetAllPoints(b)
+		b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+		b.name = W.Text(f, T.fonts.normalSmall, T.ink)
+		b.name:SetWordWrap(false)
+		b.day = W.Text(f, T.fonts.disabledSmall, T.hint)
+		b.day:SetWordWrap(false)
+		Later(b, RecentTip)
+		row.recent[i] = b
+	end
 end
+
+local function RefreshStanding(row)
+	local st = A.State()
+	local points, medals, max, done, rank, nextRank = A.Totals(st)
+	row.over:SetText(L["Your standing"])
+	row.rank:SetText(rank.name)
+	if nextRank then
+		row.rankBar.share = (points - rank.at) / math.max(1, nextRank.at - rank.at)
+		row.rankText:SetText(L["%d / %d points to %s"]:format(points, nextRank.at, nextRank.name))
+	else
+		row.rankBar.share = 1
+		row.rankText:SetText(L["%d points, the highest rank"]:format(points))
+	end
+	local at = 1
+	for i, r in ipairs(A.RANKS) do if points >= r.at then at = i end end
+	row.rankAt = at
+	for i, cell in ipairs(row.ladder) do
+		local reached = i <= at
+		W.Colour(cell.ring, reached and T.gold or LADDER_RING)
+		W.Colour(cell.core, reached and T.gold or LADDER_FILL)
+		cell.halo:SetShown(i == at)
+		W.Colour(cell.halo, T.gold, 0.25)
+		W.TextColour(cell.name, i == at and T.gold or (reached and T.inkSoft or T.hint))
+	end
+	local facts = { L["%d of %d goals reached"]:format(medals, max), L["%d of %d complete"]:format(done, #A.DEFS) }
+	local streak = st.metrics.streak or 0
+	if streak > 1 and st.days[A.Day()] then
+		facts[#facts + 1] = (L["good manners %d days in a row"]:format(streak))
+	end
+	row.facts:SetText(table.concat(facts, "  \194\183  "))
+	-- Earned lately, newest first.
+	local earned = {}
+	for _, def in ipairs(A.DEFS) do
+		if (st.earned[def.id] or 0) > 0 and st.when[def.id] then earned[#earned + 1] = def end
+	end
+	table.sort(earned, function(a, b) return st.when[a.id] > st.when[b.id] end)
+	row.recentCount = math.min(RECENT, #earned)
+	for i, b in ipairs(row.recent) do
+		local def = earned[i]
+		b.def = def
+		if def then
+			b.icon:SetTexture(A.ICONS .. def.icon)
+			b.name:SetText(def.name)
+			b.day:SetText(Dated(st.when[def.id]))
+		end
+	end
+	row.points = points
+end
+
+-- Left: the rank, its bar, the ladder, the figures. Right (under it when
+-- narrow): what was earned lately, two to a row.
+local function LayoutStanding(row, width)
+	local stacked = width < 640
+	local colGap = 32
+	local leftW = stacked and width or math.floor((width - colGap) * 1.3 / 2.3)
+	local rightW = stacked and width or width - colGap - leftW
+	local rightX = stacked and 0 or leftW + colGap
+	local f = row.frame
+	local y = 4
+	row.over:ClearAllPoints()
+	row.over:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -y)
+	y = y + math.ceil(W.TextHeight(row.over)) + 4
+	row.rank:ClearAllPoints()
+	row.rank:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -y)
+	row.rank:SetWidth(math.max(1, leftW))
+	y = y + math.ceil(W.TextHeight(row.rank)) + 10
+	row.rankBar:ClearAllPoints()
+	row.rankBar:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -y)
+	row.rankBar:SetHeight(22)
+	BarWidth(row.rankBar, leftW)
+	row.rankText:ClearAllPoints()
+	row.rankText:SetPoint("CENTER", row.rankBar, "CENTER", 0, 0)
+	row.rankText:SetWidth(math.max(1, leftW - 8))
+	y = y + 22 + 12
+	local cellW = leftW / #row.ladder
+	local tallest = 0
+	for i, cell in ipairs(row.ladder) do
+		local cx = (i - 0.5) * cellW
+		cell.ring:ClearAllPoints()
+		cell.ring:SetPoint("TOP", f, "TOPLEFT", cx, -y)
+		cell.name:ClearAllPoints()
+		cell.name:SetPoint("TOP", f, "TOPLEFT", cx, -(y + 15))
+		cell.name:SetWidth(math.max(1, cellW - 4))
+		tallest = math.max(tallest, math.ceil(W.TextHeight(cell.name)))
+	end
+	y = y + 15 + tallest + 12
+	row.facts:ClearAllPoints()
+	row.facts:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -y)
+	row.facts:SetWidth(math.max(1, leftW))
+	y = y + math.ceil(W.TextHeight(row.facts))
+	local leftBottom = y
+	-- The right: Earned lately.
+	local ry = stacked and (leftBottom + 18) or 4
+	row.recentTitle:ClearAllPoints()
+	row.recentTitle:SetPoint("TOPLEFT", f, "TOPLEFT", rightX, -ry)
+	ry = ry + math.ceil(W.TextHeight(row.recentTitle)) + 10
+	if row.recentCount == 0 then
+		for _, b in ipairs(row.recent) do
+			b:Hide()
+			b.name:Hide()
+			b.day:Hide()
+		end
+		row.recentNone:ClearAllPoints()
+		row.recentNone:SetPoint("TOPLEFT", f, "TOPLEFT", rightX, -ry)
+		row.recentNone:SetWidth(math.max(1, rightW))
+		row.recentNone:Show()
+		ry = ry + math.ceil(W.TextHeight(row.recentNone))
+	else
+		row.recentNone:Hide()
+		local cols = rightW >= 300 and 2 or 1
+		local cw = math.floor((rightW - (cols - 1) * 14) / cols)
+		local lines = math.ceil(row.recentCount / cols)
+		for i, b in ipairs(row.recent) do
+			local shown = i <= row.recentCount
+			b:SetShown(shown)
+			b.name:SetShown(shown)
+			b.day:SetShown(shown)
+			if shown then
+				local c, r = (i - 1) % cols, math.floor((i - 1) / cols)
+				local x = rightX + c * (cw + 14)
+				local top = ry + r * (RECENT_ICON + 12)
+				b:ClearAllPoints()
+				b:SetPoint("TOPLEFT", f, "TOPLEFT", x + 2, -(top + 2))
+				local tw = math.max(1, cw - RECENT_ICON - 14)
+				b.name:ClearAllPoints()
+				b.name:SetPoint("TOPLEFT", f, "TOPLEFT", x + RECENT_ICON + 12, -(top + 1))
+				b.name:SetWidth(tw)
+				b.day:ClearAllPoints()
+				b.day:SetPoint("TOPLEFT", b.name, "BOTTOMLEFT", 0, -2)
+				b.day:SetWidth(tw)
+			end
+		end
+		ry = ry + lines * (RECENT_ICON + 12) - 12 + 4
+	end
+	return math.max(stacked and ry or leftBottom, ry) + 14
+end
+
+KIND.achievementStanding = {
+	Build = BuildStanding,
+	Refresh = function(row) api:Guard("achievement standing", RefreshStanding, row) end,
+	Layout = LayoutStanding,
+	Natural = function() return 420 end,
+}
 
 ---------------------------------------------------------------------------
 -- a card
 ---------------------------------------------------------------------------
 
-local function CardEnter(card)
+-- What a goal is worth is on the tooltip; the goals themselves are the pips.
+local function CardTip(card)
 	local def = card.def
-	if not def then return end
-	GameTooltip:SetOwner(card, "ANCHOR_RIGHT")
-	if card.secret then
-		GameTooltip:AddLine(L["A hidden moment"], 1, 1, 1)
-		GameTooltip:AddLine(L["Good manners will reveal it."], 0.8, 0.8, 0.8, true)
-		GameTooltip:Show()
-		return
-	end
+	if not def or card.secret then return false end
 	local st = A.State()
 	local tier = st.earned[def.id] or 0
-	GameTooltip:AddLine(def.name, 1, 1, 1)
-	GameTooltip:AddLine(def.desc, 0.8, 0.8, 0.8, true)
 	local progress = A.Value(st, def)
 	for i, goal in ipairs(def.goals) do
 		local done = i <= tier
+		local worth = A.PointsOf(def, i) - A.PointsOf(def, i - 1)
+		local right = done and 0.5 or 0.8
 		GameTooltip:AddDoubleLine(#def.goals > 1 and L["Goal %d"]:format(i) or L["Goal"],
-			L["%d / %d"]:format(math.min(progress, goal), goal),
-			done and 0.5 or 0.6, done and 0.82 or 0.6, done and 0.55 or 0.6, done and 1 or 0.6, done and 1 or 0.6, done and 1 or 0.6)
+			L["%s / %s, worth %d points"]:format(Num(math.min(progress, goal)), Num(goal), worth),
+			done and 0.5 or 0.8, done and 0.82 or 0.8, done and 0.55 or 0.8, right, done and 1 or 0.8, done and 1 or 0.8)
 	end
-	if st.when[def.id] then
-		GameTooltip:AddLine(L["Completed on %s"]:format(date("%Y-%m-%d", st.when[def.id])), 0.5, 0.82, 0.55)
-	end
-	GameTooltip:Show()
+end
+
+local function Pip(card)
+	local p = CreateFrame("Frame", nil, card)
+	p.wash = W.Solid(p, "BACKGROUND", 0, { 0.937, 0.776, 0.424, 0.08 })
+	p.wash:SetAllPoints(p)
+	p.edges = W.Border(p, PIP_EDGE)
+	p.label = W.Text(p, T.fonts.disabledSmall, T.hint)
+	p.label:SetPoint("CENTER", p, "CENTER", 0, 0)
+	p.label:SetJustifyH("CENTER")
+	return p
 end
 
 local function Card(row)
@@ -169,30 +401,36 @@ local function Card(row)
 	card.fill = W.Solid(card, "BACKGROUND", 0, CARD_FILL)
 	card.fill:SetAllPoints(card)
 	card.edges = W.Border(card, CARD_EDGE)
-	W.Solid(card, "HIGHLIGHT", nil, { 1, 1, 1, 0.04 }):SetAllPoints(card)
+	W.Solid(card, "HIGHLIGHT", nil, { 1, 1, 1, 0.03 }):SetAllPoints(card)
 	card.icon = card:CreateTexture(nil, "ARTWORK")
 	card.icon:SetSize(ICON, ICON)
 	card.icon:SetPoint("TOPLEFT", card, "TOPLEFT", PAD, -PAD)
 	card.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-	card.iconEdge = W.Solid(card, "BORDER", 0, { 0, 0, 0, 1 })
-	card.iconEdge:SetPoint("TOPLEFT", card.icon, "TOPLEFT", -1, 1)
-	card.iconEdge:SetPoint("BOTTOMRIGHT", card.icon, "BOTTOMRIGHT", 1, -1)
-	card.title = W.Wrapping(W.Text(card, T.fonts.normal, T.white))
+	card.iconEdge = W.Solid(card, "BORDER", 0, T.rule)
+	card.iconEdge:SetPoint("TOPLEFT", card.icon, "TOPLEFT", -2, 2)
+	card.iconEdge:SetPoint("BOTTOMRIGHT", card.icon, "BOTTOMRIGHT", 2, -2)
+	card.title = W.Wrapping(W.Text(card, T.fonts.label, T.white))
 	if card.title.SetMaxLines then card.title:SetMaxLines(2) end
-	card.kind = W.Text(card, T.fonts.small, T.hint)
+	card.kind = W.Text(card, T.fonts.disabledSmall, T.hint)
 	card.kind:SetJustifyH("RIGHT")
 	card.kind:SetWordWrap(false)
 	card.desc = W.Wrapping(W.Text(card, T.fonts.normalSmall, T.inkSoft))
+	card.pips = { Pip(card), Pip(card), Pip(card) }
 	card.bar = Bar(card)
 	card.bar:SetHeight(BAR_H)
-	card.count = W.Text(card, T.fonts.small, T.ink)
+	card.count = W.Text(card, T.fonts.disabledSmall, T.inkSoft)
 	card.count:SetJustifyH("RIGHT")
-	card.done = W.Text(card, T.fonts.small, T.green)
-	card.step = W.Text(card, T.fonts.small, T.goldSoft)
-	card.step:SetJustifyH("RIGHT")
-	card.step:SetWordWrap(false)
-	card:SetScript("OnEnter", function(self) api:Guard("achievement card", CardEnter, self) end)
-	card:SetScript("OnLeave", function() GameTooltip:Hide() end)
+	card.count:SetWordWrap(false)
+	card.done = W.Text(card, T.fonts.disabledSmall, T.green)
+	card.shield = CreateFrame("Frame", nil, card)
+	card.shield:SetSize(SHIELD_W, SHIELD_H)
+	card.shield:SetPoint("TOPRIGHT", card, "TOPRIGHT", -PAD, -PAD)
+	card.shield.fill = W.Solid(card.shield, "BACKGROUND", 1, SHIELD_OFF)
+	card.shield.fill:SetAllPoints(card.shield)
+	card.shield.number = W.Text(card.shield, T.fonts.label, T.hint)
+	card.shield.number:SetPoint("CENTER", card.shield, "CENTER", 0, 0)
+	card.shield.number:SetJustifyH("CENTER")
+	Later(card, CardTip)
 	return card
 end
 
@@ -214,42 +452,60 @@ local function Dress(card, def, st)
 		card.title:SetText(def.name)
 		card.desc:SetText(def.desc)
 	end
-	-- Not started: the icon greyed, the name in plain ink.
+	-- Not started: the icon greyed, the name in secondary ink.
 	local started = tier > 0 or progress > 0
 	if card.icon.SetDesaturated then card.icon:SetDesaturated(not started) end
 	card.icon:SetAlpha(started and 1 or 0.55)
-	W.TextColour(card.title, tier > 0 and T.white or T.ink)
-	W.BorderColour(card.edges, complete and { T.gold[1], T.gold[2], T.gold[3], 0.75 } or CARD_EDGE)
-	-- Which goal is being worked toward, for an achievement of several.
-	card.step:SetText((not card.secret and not complete and #def.goals > 1)
-		and L["Goal %d of %d"]:format(tier + 1, #def.goals) or "")
+	W.TextColour(card.title, (started and not card.secret) and T.white or T.inkSoft)
+	W.BorderColour(card.edges, complete and CARD_DONE or CARD_EDGE)
+	W.Colour(card.iconEdge, complete and T.gold or PIP_EDGE)
+	-- The goals as pips, the ones reached lit: for an achievement of several.
+	local pipped = not card.secret and #def.goals > 1
+	for i, pip in ipairs(card.pips) do
+		local goal = pipped and def.goals[i] or nil
+		pip.shown = goal ~= nil
+		if goal then
+			local reached = i <= tier
+			pip.reached = reached
+			pip.label:SetText(Num(goal))
+			W.TextColour(pip.label, reached and T.gold or T.hint)
+			W.BorderColour(pip.edges, reached and PIP_DONE or PIP_EDGE)
+			pip.wash:SetShown(reached)
+			pip:SetSize(math.ceil(W.Measure(pip.label)) + 16, 20)
+		end
+		pip:SetShown(pip.shown)
+	end
 	local nextGoal = def.goals[tier + 1]
 	card.barShown = not card.secret and nextGoal ~= nil
 	if card.barShown then
 		card.bar.share = A.Closeness(st, def)
 		W.Colour(card.bar.fill, Rgb(theme.colour))
-		card.count:SetText(L["%d / %d"]:format(progress, nextGoal))
+		card.count:SetText(L["%s / %s"]:format(Num(progress), Num(nextGoal)))
 		card.done:SetText("")
 	else
 		card.count:SetText("")
 		card.done:SetText(complete and st.when[def.id]
-			and L["Completed on %s"]:format(date("%Y-%m-%d", st.when[def.id])) or "")
+			and L["Completed on %s"]:format(Dated(st.when[def.id])) or "")
 	end
 	card.bar:SetShown(card.barShown)
 	card.count:SetShown(card.barShown)
 	card.done:SetShown(not card.barShown and card.done:GetText() ~= "")
+	-- The points: what is earned so far, else what it can earn.
+	local got, most = A.PointsOf(def, tier), A.PointsOf(def, #def.goals)
+	card.shield.number:SetText(tostring(got > 0 and got or most))
+	W.Colour(card.shield.fill, got > 0 and SHIELD_ON or SHIELD_OFF)
+	W.TextColour(card.shield.number, got > 0 and T.gold or T.hint)
 end
 
 -- Places what is in a card at a width; answers its height. The name with its
--- kind and the goal worked toward at the right, the line under them, then
--- the bar and the count (or the day it was completed).
+-- kind at the right, the line under them, the goals, then the bar and the
+-- count (or the day it was completed); the points at the far right.
 local function Fit(card, width)
-	local x = PAD + ICON + 10
-	local inner = width - x - PAD
-	local stepW = card.step:GetText() ~= "" and math.ceil(W.Measure(card.step)) + 2 or 0
+	local x = PAD + ICON + 12
+	local inner = width - x - PAD - SHIELD_W - 12
 	local kindW = math.ceil(W.Measure(card.kind))
 	card.kind:ClearAllPoints()
-	card.kind:SetPoint("TOPRIGHT", card, "TOPRIGHT", -PAD, -(PAD + 2))
+	card.kind:SetPoint("TOPRIGHT", card, "TOPRIGHT", -(PAD + SHIELD_W + 12), -(PAD + 3))
 	card.kind:SetWidth(kindW + 2)
 	card.title:ClearAllPoints()
 	card.title:SetPoint("TOPLEFT", card, "TOPLEFT", x, -PAD)
@@ -258,20 +514,26 @@ local function Fit(card, width)
 	card.desc:ClearAllPoints()
 	card.desc:SetPoint("TOPLEFT", card, "TOPLEFT", x, -y)
 	card.desc:SetWidth(math.max(1, inner))
-	y = y + math.ceil(W.TextHeight(card.desc)) + 5
+	y = y + math.ceil(W.TextHeight(card.desc)) + 8
+	local px = x
+	local pipped = false
+	for _, pip in ipairs(card.pips) do
+		if pip.shown then
+			pipped = true
+			pip:ClearAllPoints()
+			pip:SetPoint("TOPLEFT", card, "TOPLEFT", px, -y)
+			px = px + pip:GetWidth() + 4
+		end
+	end
+	if pipped then y = y + 20 + 7 end
 	if card.barShown then
-		local countW = 64
+		local countW = 78
 		card.count:ClearAllPoints()
-		card.count:SetPoint("TOPRIGHT", card, "TOPRIGHT", -PAD, -(y - 4))
+		card.count:SetPoint("TOPRIGHT", card, "TOPRIGHT", -(PAD + SHIELD_W + 12), -(y - 4))
 		card.count:SetWidth(countW)
-		-- Which goal, left of the count on the bar's own line.
-		card.step:ClearAllPoints()
-		card.step:SetPoint("TOPRIGHT", card.count, "TOPLEFT", -6, 0)
-		card.step:SetWidth(math.max(1, stepW))
-		card.step:SetShown(stepW > 0)
 		card.bar:ClearAllPoints()
 		card.bar:SetPoint("TOPLEFT", card, "TOPLEFT", x, -y)
-		BarWidth(card.bar, inner - countW - 8 - (stepW > 0 and stepW + 6 or 0))
+		BarWidth(card.bar, inner - countW - 8)
 		y = y + BAR_H
 	elseif card.done:IsShown() then
 		card.done:ClearAllPoints()
@@ -279,138 +541,109 @@ local function Fit(card, width)
 		card.done:SetWidth(math.max(1, inner))
 		y = y + math.ceil(W.TextHeight(card.done)) - 2
 	end
-	return math.max(y + PAD - 2, PAD * 2 + ICON)
+	return math.max(y + PAD, PAD * 2 + ICON)
 end
 
 ---------------------------------------------------------------------------
 -- the board
 ---------------------------------------------------------------------------
 
-local function RecentEnter(b)
-	local def = b.def
-	if not def then return end
-	local st = A.State()
-	local goal = A.GoalOf(def, st.earned[def.id] or 0)
-	GameTooltip:SetOwner(b, "ANCHOR_BOTTOM")
-	GameTooltip:AddLine(def.name, 1, 1, 1)
-	if goal then GameTooltip:AddLine(goal, 1, 0.82, 0) end
-	if st.when[def.id] then
-		GameTooltip:AddLine(L["Completed on %s"]:format(date("%Y-%m-%d", st.when[def.id])), 0.7, 0.7, 0.7)
-	end
-	GameTooltip:Show()
+local SHOW_WORDS = { all = L["All"], earned = L["Earned"], progress = L["In progress"], locked = L["Not started"] }
+local SHOW_ORDER = { "all", "earned", "progress", "locked" }
+
+local function ChipLook(b, name, done, total, colour, on)
+	ChoiceLook(b, on)
+	b.label:SetText(name)
+	b.count:SetText(("%d/%d"):format(done, total))
+	b.dot:SetShown(colour ~= nil)
+	if colour then W.Colour(b.dot, colour) end
+	local nameW = math.ceil(W.Measure(b.label))
+	local countW = math.ceil(W.Measure(b.count))
+	local x = CHIP_PAD
+	b.dot:ClearAllPoints()
+	b.dot:SetPoint("LEFT", b, "LEFT", x, 0)
+	if colour then x = x + 8 + 7 end
+	b.label:ClearAllPoints()
+	b.label:SetPoint("LEFT", b, "LEFT", x, 1)
+	b.label:SetWidth(nameW + 2)
+	b.count:ClearAllPoints()
+	b.count:SetPoint("LEFT", b.label, "RIGHT", 7, 0)
+	b.count:SetWidth(countW + 2)
+	b:SetSize(x + nameW + 7 + countW + CHIP_PAD, CHIP_H)
+	W.TextColour(b.count, T.hint)
 end
 
-local function Figure(row)
-	local f = {}
-	f.value = W.Text(row.head, T.fonts.large, T.white)
-	f.label = W.Text(row.head, T.fonts.small, T.hint)
-	return f
+local function Chip(row, value)
+	local b = Choice(row.frame, ChoiceClick)
+	b.row, b.field, b.value = row, "theme", value
+	b.dot = b:CreateTexture(nil, "ARTWORK")
+	b.dot:SetTexture(ROUND_PIECE)
+	b.dot:SetSize(8, 8)
+	b.count = W.Text(b, T.fonts.disabledSmall, T.hint)
+	b.count:SetWordWrap(false)
+	return b
 end
 
 local function BuildBoard(row)
-	-- Where you stand.
-	row.head = CreateFrame("Frame", nil, row.frame)
-	local back = W.Solid(row.head, "BACKGROUND", 0, { 1, 0.82, 0, 0.045 })
-	back:SetAllPoints(row.head)
-	W.Border(row.head, { 1, 0.82, 0, 0.22 })
-	row.emblem = row.head:CreateTexture(nil, "ARTWORK")
-	row.emblem:SetSize(52, 52)
-	row.emblem:SetTexture("Interface\\AddOns\\Manners\\Textures\\Manners64")
-	row.rank = W.Text(row.head, T.fonts.large, T.gold)
-	row.rank:SetWordWrap(false)
-	row.figures = { Figure(row), Figure(row), Figure(row) }
-	row.rankBar = Bar(row.head)
-	row.rankBar:SetHeight(8)
-	row.toNext = W.Text(row.head, T.fonts.small, T.inkSoft)
-	row.streak = W.Text(row.head, T.fonts.small, T.goldSoft)
-	-- Earned lately.
-	row.recentTitle = W.Text(row.frame, T.fonts.normalSmall, T.gold)
-	row.recentTitle:SetText(L["Earned lately"])
-	row.recentNone = W.Wrapping(W.Text(row.frame, T.fonts.small, T.hint))
-	row.recentNone:SetText(L["Nothing earned yet. Return a favour to begin."])
-	row.recent = {}
-	for i = 1, RECENT do
-		local b = CreateFrame("Button", nil, row.frame)
-		b:SetSize(RECENT_ICON, RECENT_ICON)
-		b.edge = W.Solid(b, "BACKGROUND", 0, T.gold)
-		b.edge:SetPoint("TOPLEFT", b, "TOPLEFT", -2, 2)
-		b.edge:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", 2, -2)
-		b.icon = b:CreateTexture(nil, "ARTWORK")
-		b.icon:SetAllPoints(b)
-		b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-		b:SetScript("OnEnter", function(self) api:Guard("achievement recent", RecentEnter, self) end)
-		b:SetScript("OnLeave", function() GameTooltip:Hide() end)
-		row.recent[i] = b
-	end
-	-- The tabs.
-	row.kindCaption = W.Text(row.frame, T.fonts.small, T.hint)
-	row.kindCaption:SetText(L["Kind"])
-	row.showCaption = W.Text(row.frame, T.fonts.small, T.hint)
-	row.showCaption:SetText(L["Show"])
-	row.sortCaption = W.Text(row.frame, T.fonts.small, T.hint)
-	row.sortCaption:SetText(L["Sort by"])
-	row.kindTabs = { Tab(row, "theme", "all") }
-	for _, theme in ipairs(A.THEMES) do row.kindTabs[#row.kindTabs + 1] = Tab(row, "theme", theme.id) end
+	row.chips = {}
+	row.kindTabs = row.chips
+	row.chips[1] = Chip(row, "all")
+	for _, theme in ipairs(A.THEMES) do row.chips[#row.chips + 1] = Chip(row, theme.id) end
 	row.showTabs = {}
-	for _, v in ipairs({ "all", "earned", "progress", "locked" }) do row.showTabs[#row.showTabs + 1] = Tab(row, "filter", v) end
-	row.sortTabs = {}
-	for _, v in ipairs({ "theme", "closest", "recent", "name" }) do row.sortTabs[#row.sortTabs + 1] = Tab(row, "sort", v) end
-	row.none = W.Wrapping(W.Text(row.frame, T.fonts.small, T.hint))
+	for _, v in ipairs(SHOW_ORDER) do
+		local b = Choice(row.frame, ChoiceClick)
+		b.row, b.field, b.value = row, "filter", v
+		row.showTabs[#row.showTabs + 1] = b
+	end
+	row.sortCaption = W.Text(row.frame, T.fonts.normalSmall, T.inkSoft)
+	row.sortCaption:SetText(L["Sort by"])
+	row.sortCaption:SetWordWrap(false)
+	-- Sort by is the window's own dropdown, built whole from its definition.
+	local ids = (row.item.layout or {}).ids
+	local path = ids and ids[2]
+	local item = path and ns.WindowBind and ns.WindowBind.Item(path, {}, row.ctx) or nil
+	if item then
+		row.sortPart = W.Build("select", row.frame, item)
+		row.sortPart.parentRow = row
+		row.sortPart.label:Hide()
+	end
+	row.none = W.Wrapping(W.Text(row.frame, T.fonts.label, T.inkSoft))
 	row.none:SetText(L["Nothing matches. Choose another kind or show all."])
+	row.showAll = W.Button(row.frame, L["Show all"], function()
+		A.SetView("filter", "all")
+		Repaint(row)
+	end)
+	row.showAll.height = 28
 	row.cards = {}
 end
-
-local SHOW_WORDS = { all = L["All"], earned = L["Earned"], progress = L["In progress"], locked = L["Not started"] }
-local SORT_WORDS = { theme = L["Kind"], closest = L["Closest to the next goal"], recent = L["Most recently earned"],
-	name = L["Name"] }
 
 local function RefreshBoard(row)
 	local st = A.State()
 	local db = A.Database()
-	local points, medals, max, done, rank, nextRank = A.Totals(st)
-	row.rank:SetText(rank.name)
-	local figures = {
-		{ tostring(points), L["Points"] },
-		{ L["%d / %d"]:format(medals, max), L["Goals reached"] },
-		{ L["%d / %d"]:format(done, #A.DEFS), L["Completed"] },
-	}
-	for i, f in ipairs(row.figures) do
-		f.value:SetText(figures[i][1])
-		f.label:SetText(figures[i][2])
-	end
-	if nextRank then
-		row.rankBar.share = (points - rank.at) / math.max(1, nextRank.at - rank.at)
-		row.toNext:SetText(L["%d points to %s"]:format(nextRank.at - points, nextRank.name))
-	else
-		row.rankBar.share = 1
-		row.toNext:SetText("")
-	end
-	local streak = st.metrics.streak or 0
-	row.streak:SetText(streak > 1 and st.days[A.Day()] and L["Good manners %d days in a row."]:format(streak) or "")
-	-- Earned lately, newest first.
-	local earned = {}
+	-- A chip for every kind, with how many of it are complete.
+	local total, done = {}, {}
 	for _, def in ipairs(A.DEFS) do
-		if (st.earned[def.id] or 0) > 0 and st.when[def.id] then earned[#earned + 1] = def end
-	end
-	table.sort(earned, function(a, b) return st.when[a.id] > st.when[b.id] end)
-	row.recentCount = math.min(RECENT, #earned)
-	for i, b in ipairs(row.recent) do
-		local def = earned[i]
-		b.def = def
-		if def then
-			b.icon:SetTexture(A.ICONS .. def.icon)
-			W.Colour(b.edge, T.gold)
+		total[def.theme] = (total[def.theme] or 0) + 1
+		total.all = (total.all or 0) + 1
+		if (st.earned[def.id] or 0) >= #def.goals then
+			done[def.theme] = (done[def.theme] or 0) + 1
+			done.all = (done.all or 0) + 1
 		end
 	end
-	-- The tabs, each with how many it holds for a kind.
-	local counts = { all = #A.DEFS }
-	for _, def in ipairs(A.DEFS) do counts[def.theme] = (counts[def.theme] or 0) + 1 end
-	for _, b in ipairs(row.kindTabs) do
-		local name = b.value == "all" and L["Every kind"] or A.THEME[b.value].name
-		TabLook(b, ("%s  |cffb3aa99%d|r"):format(name, counts[b.value] or 0), db.theme == b.value)
+	for _, b in ipairs(row.chips) do
+		local theme = A.THEME[b.value]
+		ChipLook(b, theme and theme.name or L["All"], done[b.value] or 0, total[b.value] or 0,
+			theme and Rgb(theme.colour) or nil, db.theme == b.value)
 	end
-	for _, b in ipairs(row.showTabs) do TabLook(b, SHOW_WORDS[b.value], db.filter == b.value) end
-	for _, b in ipairs(row.sortTabs) do TabLook(b, SORT_WORDS[b.value], db.sort == b.value) end
+	for _, b in ipairs(row.showTabs) do
+		b.label:SetText(SHOW_WORDS[b.value])
+		ChoiceLook(b, db.filter == b.value)
+		b.label:ClearAllPoints()
+		b.label:SetPoint("CENTER", b, "CENTER", 0, 1)
+		b.label:SetJustifyH("CENTER")
+		b:SetSize(math.ceil(W.Measure(b.label)) + 26, CHIP_H)
+	end
+	if row.sortPart then row.sortPart:Refresh() end
 	-- The cards.
 	local list = A.List()
 	for i, def in ipairs(list) do
@@ -426,99 +659,71 @@ local function RefreshBoard(row)
 end
 
 local function LayoutBoard(row, width)
-	-- Where you stand: the emblem, the rank and its bar on the left, the three
-	-- figures on the right.
-	local headH = row.streak:GetText() ~= "" and 88 or 74
-	row.head:ClearAllPoints()
-	row.head:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, 0)
-	row.head:SetSize(width, headH)
-	row.emblem:ClearAllPoints()
-	row.emblem:SetPoint("TOPLEFT", row.head, "TOPLEFT", PAD, -PAD)
-	local figW = width >= 560 and 112 or 0
-	local left = PAD + 52 + 14
-	local barW = width - left - PAD - figW * 3
-	row.rank:ClearAllPoints()
-	row.rank:SetPoint("TOPLEFT", row.head, "TOPLEFT", left, -(PAD + 2))
-	row.rank:SetWidth(math.max(1, barW))
-	row.rankBar:ClearAllPoints()
-	row.rankBar:SetPoint("TOPLEFT", row.head, "TOPLEFT", left, -(PAD + 30))
-	BarWidth(row.rankBar, barW)
-	row.toNext:ClearAllPoints()
-	row.toNext:SetPoint("TOPLEFT", row.rankBar, "BOTTOMLEFT", 0, -6)
-	row.toNext:SetWidth(math.max(1, barW))
-	row.streak:ClearAllPoints()
-	row.streak:SetPoint("TOPLEFT", row.toNext, "BOTTOMLEFT", 0, -3)
-	row.streak:SetWidth(math.max(1, barW))
-	for i, f in ipairs(row.figures) do
-		local shown = figW > 0
-		f.value:SetShown(shown)
-		f.label:SetShown(shown)
-		if shown then
-			local x = width - PAD - figW * (4 - i)
-			f.value:ClearAllPoints()
-			f.value:SetPoint("TOPLEFT", row.head, "TOPLEFT", x, -(PAD + 8))
-			f.value:SetWidth(figW)
-			f.label:ClearAllPoints()
-			f.label:SetPoint("TOPLEFT", f.value, "BOTTOMLEFT", 0, -3)
-			f.label:SetWidth(figW)
-		end
+	local f = row.frame
+	-- The chips, wrapped.
+	local x, y = 0, 14
+	for _, b in ipairs(row.chips) do
+		local w = b:GetWidth()
+		if x > 0 and x + w > width then x, y = 0, y + CHIP_H + CHIP_GAP end
+		b:ClearAllPoints()
+		b:SetPoint("TOPLEFT", f, "TOPLEFT", x, -y)
+		b:Show()
+		x = x + w + CHIP_GAP
 	end
-	local y = headH + 10
-	-- Earned lately.
-	local titleW = math.ceil(W.Measure(row.recentTitle)) + 14
-	if row.recentCount == 0 then
-		row.recentTitle:ClearAllPoints()
-		row.recentTitle:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -y)
-		for _, b in ipairs(row.recent) do b:Hide() end
-		row.recentNone:ClearAllPoints()
-		row.recentNone:SetPoint("TOPLEFT", row.frame, "TOPLEFT", titleW, -y)
-		row.recentNone:SetWidth(math.max(1, width - titleW))
-		row.recentNone:Show()
-		y = y + math.max(14, math.ceil(W.TextHeight(row.recentNone))) + 14
-	else
-		row.recentTitle:ClearAllPoints()
-		row.recentTitle:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(y + 9))
-		row.recentNone:Hide()
-		for i, b in ipairs(row.recent) do
-			b:ClearAllPoints()
-			b:SetPoint("TOPLEFT", row.frame, "TOPLEFT", titleW + (i - 1) * (RECENT_ICON + 10), -(y + 2))
-			b:SetShown(i <= row.recentCount)
-		end
-		y = y + RECENT_ICON + 14
+	y = y + CHIP_H + 10
+	-- What to show on the left, Sort by on the right where both fit.
+	local segW = 0
+	for _, b in ipairs(row.showTabs) do segW = segW + b:GetWidth() + 4 end
+	segW = segW - 4
+	local sx = 0
+	for _, b in ipairs(row.showTabs) do
+		b:ClearAllPoints()
+		b:SetPoint("TOPLEFT", f, "TOPLEFT", sx, -y)
+		b:Show()
+		sx = sx + b:GetWidth() + 4
 	end
-	-- The tabs: the kind on a row of its own, what to show and the order
-	-- side by side where they fit.
-	y = y + PlaceTabs(row, row.kindCaption, row.kindTabs, y, width) + 6
-	local showW = 0
-	for _, b in ipairs(row.showTabs) do showW = showW + b:GetWidth() + TAB_GAP end
-	local split = math.ceil(W.Measure(row.showCaption)) + 10 + showW + 24
-	local sortW = math.ceil(W.Measure(row.sortCaption)) + 10
-	for _, b in ipairs(row.sortTabs) do sortW = sortW + b:GetWidth() + TAB_GAP end
-	if split + sortW <= width then
-		local h = PlaceTabs(row, row.showCaption, row.showTabs, y, split)
+	local capW = math.ceil(W.Measure(row.sortCaption))
+	local fieldW = 0
+	if row.sortPart then
+		fieldW = math.min(width, math.max(200, row.sortPart.fieldNeed or 0))
+	end
+	local sortW = capW + 8 + fieldW
+	local sy = y
+	local sxr = width - sortW
+	if row.sortPart then
+		if segW + 16 + sortW > width then
+			sy, sxr = y + CHIP_H + 8, 0
+		end
 		row.sortCaption:ClearAllPoints()
-		row.sortCaption:SetPoint("TOPLEFT", row.frame, "TOPLEFT", split, -(y + 5))
-		local x = split + math.ceil(W.Measure(row.sortCaption)) + 10
-		for _, b in ipairs(row.sortTabs) do
-			b:ClearAllPoints()
-			b:SetPoint("TOPLEFT", row.frame, "TOPLEFT", x, -y)
-			b:Show()
-			x = x + b:GetWidth() + TAB_GAP
-		end
-		y = y + h + 12
+		row.sortCaption:SetPoint("LEFT", f, "TOPLEFT", sxr, -(sy + FIELD_H / 2))
+		row.sortCaption:Show()
+		local pf = row.sortPart.frame
+		pf:ClearAllPoints()
+		pf:SetPoint("TOPLEFT", f, "TOPLEFT", sxr + capW + 8, -sy)
+		pf:SetSize(fieldW, FIELD_H)
+		row.sortPart.field:ClearAllPoints()
+		row.sortPart.field:SetAllPoints(pf)
+		pf:Show()
+		y = math.max(y + CHIP_H, sy + FIELD_H) + 12
 	else
-		y = y + PlaceTabs(row, row.showCaption, row.showTabs, y, width) + 6
-		y = y + PlaceTabs(row, row.sortCaption, row.sortTabs, y, width) + 12
+		row.sortCaption:Hide()
+		y = y + CHIP_H + 12
 	end
 	-- The cards, a row at a time, each row as tall as its tallest card.
 	if row.shown == 0 then
 		row.none:ClearAllPoints()
-		row.none:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -y)
+		row.none:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -(y + 6))
 		row.none:SetWidth(width)
 		row.none:Show()
-		return y + math.ceil(W.TextHeight(row.none))
+		local h = y + 6 + math.ceil(W.TextHeight(row.none)) + 10
+		row.showAll:ClearAllPoints()
+		row.showAll:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -h)
+		W.ButtonLabel(row.showAll, L["Show all"])
+		row.showAll:Show()
+		return h + 28 + 6
 	end
 	row.none:Hide()
+	row.showAll:Hide()
 	local cols = math.max(1, math.min(CARD_MAX_COLS, math.floor((width + GAP) / (CARD_MIN + GAP))))
 	local cardW = math.floor((width - (cols - 1) * GAP) / cols)
 	row.cols = cols
@@ -533,7 +738,7 @@ local function LayoutBoard(row, width)
 			local card = row.cards[i + c]
 			if card and i + c <= row.shown then
 				card:ClearAllPoints()
-				card:SetPoint("TOPLEFT", row.frame, "TOPLEFT", c * (cardW + GAP), -y)
+				card:SetPoint("TOPLEFT", f, "TOPLEFT", c * (cardW + GAP), -y)
 				card:SetSize(cardW, tallest)
 				card:Show()
 			end
@@ -548,47 +753,63 @@ KIND.achievementBoard = {
 	Build = BuildBoard,
 	Refresh = function(row) api:Guard("achievement board", RefreshBoard, row) end,
 	Layout = LayoutBoard,
+	Natural = function() return 420 end,
 }
 
 ---------------------------------------------------------------------------
 -- the statistics
 ---------------------------------------------------------------------------
 
-local TILE_MIN, TILE_H = 170, 50
+local LINE_H, STATS_MAX, COL_GAP = 40, 900, 34
 
 KIND.achievementStats = {
-	Build = function(row) row.tiles = {} end,
+	Build = function(row)
+		row.lines = {}
+		row.note = W.Wrapping(W.Text(row.frame, T.fonts.small, T.hint))
+		row.note:SetText(L["Counted for this character and class. A person counts once a day, so standing at a nameplate never adds up."])
+	end,
 	Refresh = function(row)
 		local st = A.State()
 		for i, stat in ipairs(A.STATS) do
-			local tile = row.tiles[i]
-			if not tile then
-				tile = CreateFrame("Frame", nil, row.frame)
-				W.Solid(tile, "BACKGROUND", 0, CARD_FILL):SetAllPoints(tile)
-				W.Border(tile, CARD_EDGE)
-				tile.value = W.Text(tile, T.fonts.large, T.white)
-				tile.value:SetPoint("TOPLEFT", tile, "TOPLEFT", 10, -8)
-				tile.label = W.Text(tile, T.fonts.small, T.hint)
-				tile.label:SetPoint("TOPLEFT", tile.value, "BOTTOMLEFT", 0, -3)
-				tile.label:SetWordWrap(false)
-				row.tiles[i] = tile
+			local line = row.lines[i]
+			if not line then
+				line = CreateFrame("Frame", nil, row.frame)
+				line.rule = W.Solid(line, "BORDER", 0, T.line2)
+				line.rule:SetPoint("BOTTOMLEFT", line, "BOTTOMLEFT", 0, 0)
+				line.rule:SetPoint("BOTTOMRIGHT", line, "BOTTOMRIGHT", 0, 0)
+				line.rule:SetHeight(1)
+				line.label = W.Wrapping(W.Text(line, T.fonts.label, T.inkSoft))
+				line.value = W.Text(line, T.fonts.label, T.white)
+				line.value:SetJustifyH("RIGHT")
+				line.value:SetWordWrap(false)
+				row.lines[i] = line
 			end
-			tile.value:SetText(tostring(st.metrics[stat[1]] or 0))
-			tile.label:SetText(stat[2])
+			line.value:SetText(Num(st.metrics[stat[1]] or 0))
+			line.label:SetText(stat[2])
 		end
 	end,
 	Layout = function(row, width)
-		local cols = math.max(1, math.min(4, math.floor((width + GAP) / (TILE_MIN + GAP))))
-		local w = math.floor((width - (cols - 1) * GAP) / cols)
-		for i, tile in ipairs(row.tiles) do
+		local span = math.min(width, STATS_MAX)
+		local cols = span >= 560 and 2 or 1
+		local w = math.floor((span - (cols - 1) * COL_GAP) / cols)
+		for i, line in ipairs(row.lines) do
 			local c, r = (i - 1) % cols, math.floor((i - 1) / cols)
-			tile:ClearAllPoints()
-			tile:SetPoint("TOPLEFT", row.frame, "TOPLEFT", c * (w + GAP), -r * (TILE_H + GAP))
-			tile:SetSize(w, TILE_H)
-			tile.label:SetWidth(w - 20)
-			tile:Show()
+			line:ClearAllPoints()
+			line:SetPoint("TOPLEFT", row.frame, "TOPLEFT", c * (w + COL_GAP), -r * LINE_H)
+			line:SetSize(w, LINE_H)
+			line.value:ClearAllPoints()
+			line.value:SetPoint("RIGHT", line, "RIGHT", 0, 1)
+			line.value:SetWidth(80)
+			line.label:ClearAllPoints()
+			line.label:SetPoint("LEFT", line, "LEFT", 0, 1)
+			line.label:SetWidth(math.max(1, w - 92))
+			line:Show()
 		end
-		local rows = math.ceil(#row.tiles / cols)
-		return rows * TILE_H + math.max(0, rows - 1) * GAP
+		local rows = math.ceil(#row.lines / cols)
+		row.note:ClearAllPoints()
+		row.note:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(rows * LINE_H + 14))
+		row.note:SetWidth(math.max(1, math.min(width, 640)))
+		return rows * LINE_H + 14 + math.ceil(W.TextHeight(row.note))
 	end,
+	Natural = function() return 420 end,
 }

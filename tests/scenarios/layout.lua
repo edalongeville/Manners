@@ -247,7 +247,8 @@ local function CheckShape(layout, problem, kinds)
 						problem(where .. ": " .. tostring(item[1]) .. " asks for a widget the window does not have: " .. tostring(item.widget))
 					end
 				elseif type(item) == "table" and item.composite ~= "never" and item.composite ~= "order"
-					and item.composite ~= "diaghero" and item.composite ~= "diagbuffs" then
+					and item.composite ~= "diaghero" and item.composite ~= "diagbuffs"
+					and not (kinds and kinds[item.composite]) then
 					problem(where .. " has a composite the window does not build: " .. tostring(item.composite))
 				end
 			end

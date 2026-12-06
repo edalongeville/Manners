@@ -154,7 +154,7 @@ do
 	if H.findOption(ns.optionsTable, "achievementOpen") then fail(scenario, "the page still sends the player to the ledger") end
 	local pages = MannersAPI:OptionsPages()
 	if not (pages and pages.achievements) then fail(scenario, "Achievements has no sidebar page") end
-	for _, path in ipairs({ "achievementBoard", "achievementStats", "achievementNotification", "achievementReset" }) do
+	for _, path in ipairs({ "achievementStanding", "achievementBoard", "achievementSort", "achievementStats", "achievementNotification", "achievementReset", "achievementUndo" }) do
 		if ns.WindowUI.PageOf("achievements." .. path) ~= "achievements" then
 			fail(scenario, path .. " is not on the Achievements page")
 		end
@@ -163,7 +163,7 @@ do
 	if not (A and #A.DEFS >= 30) then fail(scenario, "fewer than thirty achievements") return end
 	-- The board: a widget of its own, a card for every achievement it lists.
 	local W = ns.WindowWidgets
-	if not (W.KIND.achievementBoard and W.KIND.achievementStats) then
+	if not (W.KIND.achievementBoard and W.KIND.achievementStats and W.KIND.achievementStanding) then
 		fail(scenario, "the board and the statistics have no widget") return
 	end
 	local board = W.Build("achievementBoard", UIParent, H.findItem and H.findItem(ns, "achievements.achievementBoard") or {})
@@ -175,7 +175,9 @@ do
 	end
 	if board.cols ~= 2 then fail(scenario, "a 700 wide board has " .. tostring(board.cols) .. " columns, not two") end
 	board:Layout(1200)
-	if board.cols ~= 2 then fail(scenario, "a wide board has " .. tostring(board.cols) .. " columns: names get cut off past two") end
+	if board.cols ~= 3 then fail(scenario, "a wide board has " .. tostring(board.cols) .. " columns, not three") end
+	board:Layout(1600)
+	if board.cols ~= 3 then fail(scenario, "a very wide board has " .. tostring(board.cols) .. " columns: names get cut off past three") end
 	board:Layout(320)
 	if board.cols ~= 1 then fail(scenario, "a narrow board has " .. tostring(board.cols) .. " columns, not one") end
 	-- One returned favour: Much Obliged is earned and Earned finds it alone.
@@ -197,7 +199,9 @@ do
 	shown = 0
 	for _, card in ipairs(board.cards) do if card:IsShown() then shown = shown + 1 end end
 	if shown ~= #earned then fail(scenario, ("Earned shows %d cards for %d earned"):format(shown, #earned)) end
-	if (board.recentCount or 0) < 1 then fail(scenario, "Earned lately shows nothing after a medal") end
+	local standing = W.Build("achievementStanding", UIParent, {})
+	standing:Layout(700)
+	if (standing.recentCount or 0) < 1 then fail(scenario, "Earned lately shows nothing after a medal") end
 	-- A card of several goals says which one it works toward, never a medal.
 	A.SetView("filter", "all")
 	board:Refresh()
@@ -206,9 +210,8 @@ do
 	for _, card in ipairs(board.cards) do
 		if card:IsShown() and card.def and card.def.id == "returns" then returnsCard = card end
 	end
-	if not (returnsCard and returnsCard.step:GetText() == "Goal 1 of 3") then
-		fail(scenario, "Returning the Favour does not say which goal it works toward: "
-			.. tostring(returnsCard and returnsCard.step:GetText()))
+	if not (returnsCard and returnsCard.pips[3]:IsShown() and not returnsCard.pips[1].reached) then
+		fail(scenario, "Returning the Favour does not show its three goals as pips, none reached yet")
 	end
 	if A.GoalOf(A.DEFS[1], 1) ~= nil or (returnsCard and A.GoalOf(returnsCard.def, 2) ~= "goal 2 of 3") then
 		fail(scenario, "the goal reached is not named as a count")
@@ -224,13 +227,19 @@ do
 	if A.Database().sort ~= "closest" then fail(scenario, "the order was not kept") end
 	A.SetView("sort", "theme")
 	local stats = W.Build("achievementStats", UIParent, {})
-	if stats:Layout(700) <= 0 or #stats.tiles ~= #A.STATS then fail(scenario, "the statistics have no tiles") end
+	if stats:Layout(700) <= 0 or #stats.lines ~= #A.STATS then fail(scenario, "the statistics have no lines") end
 	local points = A.Totals(A.State())
 	if points < 15 then fail(scenario, "the earned medal gave " .. tostring(points) .. " points") end
 	H.findOption(ns.optionsTable, "achievementReset").func()
 	if (A.State().earned.first or 0) ~= 0 or (A.State().metrics.returns or 0) ~= 0 then
 		fail(scenario, "Start this character over kept its progress")
 	end
+	-- Undo puts the record back, once, until something is counted again.
+	local undo = H.findOption(ns.optionsTable, "achievementUndo")
+	if undo.hidden() then fail(scenario, "Undo is not offered after starting over") end
+	undo.func()
+	if (A.State().earned.first or 0) ~= 1 then fail(scenario, "Undo did not bring the achievements back") end
+	if not undo.hidden() then fail(scenario, "Undo is still offered after it was used") end
 end
 
 do

@@ -63,8 +63,8 @@ mutate(
 
 mutate(
     "Modules/Achievements/Achievements.lua",
-    "db.characters[CharacterKey()] = Fresh()",
-    "local _ = Fresh()",
+    "db.characters[key] = fresh",
+    "local _ = fresh",
     "achievements-module: Start this character over keeps the progress",
     expect="Start this character over kept its progress",
     script="runscenarios.py",
@@ -116,18 +116,18 @@ mutate(
 
 mutate(
     "Modules/Achievements/Board.lua",
-    "local CARD_MIN, CARD_MAX_COLS = 290, 2",
-    "local CARD_MIN, CARD_MAX_COLS = 290, 3",
-    "achievements-module: a wide board cramps three columns",
-    expect="names get cut off past two",
+    "local CARD_MIN, CARD_MAX_COLS = 330, 3",
+    "local CARD_MIN, CARD_MAX_COLS = 330, 4",
+    "achievements-module: a very wide board cramps four columns",
+    expect="names get cut off past three",
     script="runscenarios.py",
 )
 mutate(
     "Modules/Achievements/Board.lua",
-    "and L[\"Goal %d of %d\"]:format(tier + 1, #def.goals) or \"\")",
-    "and \"\" or \"\")",
-    "achievements-module: a card no longer says which goal it works toward",
-    expect="does not say which goal it works toward",
+    "pip.shown = goal ~= nil",
+    "pip.shown = false",
+    "achievements-module: a card no longer shows its goals as pips",
+    expect="does not show its three goals as pips",
     script="runscenarios.py",
 )
 mutate(

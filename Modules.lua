@@ -249,7 +249,8 @@ local SERVICE_WRITES = { Courtesy = true }
 -- The page draws its rows framed (WindowLayout's notes), repaints the window
 -- when a count moves, and names the spells given for Varied Gifts.
 local ACHIEVEMENT_KEYS = { L = true, addon = true, WindowLayout = true,
-	RefreshOptionsDisplay = true, SpellNameFor = true, Achievements = true, WindowWidgets = true }
+	RefreshOptionsDisplay = true, SpellNameFor = true, Achievements = true, WindowWidgets = true,
+	WindowBind = true }
 -- Its own reading of the list, for the tests and /manners debug.
 local ACHIEVEMENT_WRITES = { Achievements = true }
 

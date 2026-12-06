@@ -236,6 +236,15 @@ local function Bump()
 	if ns.RefreshOptionsDisplay and Active() then api:Guard("achievements repaint", ns.RefreshOptionsDisplay) end
 end
 
+-- Start this character over keeps the old record until something is counted
+-- again, so Undo can put it back.
+local resetUndo
+local function CanUndo()
+	local fresh = resetUndo and resetUndo.fresh
+	return fresh ~= nil and Database().characters[CharacterKey()] == fresh
+		and next(fresh.metrics) == nil and next(fresh.earned) == nil
+end
+
 local function Notify(def, tier)
 	local db = Database()
 	if db.notification == "none" then return end
@@ -493,7 +502,7 @@ local function List()
 		local keep = db.theme == "all" or def.theme == db.theme
 		if db.filter == "earned" then keep = keep and tier > 0
 		elseif db.filter == "progress" then keep = keep and tier < #def.goals and Value(st, def) > 0
-		elseif db.filter == "locked" then keep = keep and tier == 0 end
+		elseif db.filter == "locked" then keep = keep and tier == 0 and Value(st, def) == 0 end
 		if keep then rows[#rows + 1] = def end
 	end
 	local sorts = {
@@ -515,7 +524,10 @@ local function List()
 			return a.order < b.order
 		end,
 		name = function(a, b)
-			if a.name ~= b.name then return a.name < b.name end
+			-- A hidden one not earned yet sorts last, by no name of its own.
+			local na = a.hidden and (st.earned[a.id] or 0) == 0 and "~" or a.name
+			local nb = b.hidden and (st.earned[b.id] or 0) == 0 and "~" or b.name
+			if na ~= nb then return na < nb end
 			return a.order < b.order
 		end,
 	}
@@ -606,6 +618,16 @@ local function Options()
 		name = function() return L["Achievements"] end }
 	args.achievementStats = { type = "description", order = 100,
 		name = function() return L["Statistics"] end }
+	args.achievementSort = {
+		type = "select", name = L["Sort by"], order = 100.5, width = "full",
+		values = { theme = L["Kind"], closest = L["Closest to the next goal"],
+			recent = L["Most recently earned"], name = L["Name"] },
+		sorting = { "theme", "closest", "recent", "name" },
+		get = function() return Database().sort end,
+		set = function(_, value) SetView("sort", value) end,
+	}
+	args.achievementStanding = { type = "description", order = 0, fontSize = "medium",
+		name = function() return L["Your standing"] end }
 	args.achievementNotification = {
 		type = "select", name = L["Achievement notification"], order = 101, width = "full",
 		values = { none = L["None"], toast = L["Small toast"], chat = L["One line in chat"] },
@@ -628,6 +650,10 @@ local function Options()
 		disabled = function() return Database().notification == "none" end,
 		func = function() Notify(DEFS[1], 1) end,
 	}
+	args.achievementResetHelp = {
+		type = "description", order = 103.5, fontSize = "medium",
+		name = L["Forget this character's achievements and counts. Other characters keep theirs."],
+	}
 	args.achievementReset = {
 		type = "execute", name = L["Start this character over"], order = 104,
 		desc = L["Forget this character's achievements and counts. Other characters keep theirs."],
@@ -635,8 +661,28 @@ local function Options()
 		confirmText = L["Forget every achievement and count for this character? This cannot be undone."],
 		func = function()
 			local db = Database()
-			db.characters[CharacterKey()] = Fresh()
-			State().seeded = true
+			local key = CharacterKey()
+			local old = CanUndo() and resetUndo.old or db.characters[key]
+			local fresh = Fresh()
+			fresh.seeded = true
+			db.characters[key] = fresh
+			resetUndo = { old = old, fresh = fresh }
+			Bump()
+		end,
+	}
+	args.achievementUndoNote = {
+		type = "description", order = 105, fontSize = "medium",
+		hidden = function() return not CanUndo() end,
+		name = L["This character starts over. Other characters keep theirs."],
+	}
+	args.achievementUndo = {
+		type = "execute", name = L["Undo"], order = 106,
+		desc = L["Takes back what the line beside it says was done. Once, this session."],
+		hidden = function() return not CanUndo() end,
+		func = function()
+			if not CanUndo() then return end
+			Database().characters[CharacterKey()] = resetUndo.old
+			resetUndo = nil
 			Bump()
 		end,
 	}
@@ -657,34 +703,57 @@ end, {
 	title = L["Achievements"],
 	blurb = L["Quiet rewards for good manners: returning favours, helping strangers, answering and thanking."],
 	icon = "Interface\\Icons\\Achievement_Level_10",
+	-- Where you stand is drawn over every tab; the tabs are the board, the
+	-- statistics and the notification settings.
 	sections = {
-		{ key = "achievements.board", title = L["Your manners"], items = {
-			{ "achievements.achievementBoard", widget = "achievementBoard" },
+		{ key = "achievements.standing", items = {
+			{ "achievements.achievementStanding", widget = "achievementStanding" },
 		} },
-		{ key = "achievements.stats", title = L["Statistics"], fold = true, items = {
+		{ key = "achievements.board", items = {
+			{ composite = "achievementBoard", ids = { "achievements.achievementBoard", "achievements.achievementSort" } },
+		} },
+		{ key = "achievements.stats", items = {
 			{ "achievements.achievementStats", widget = "achievementStats" },
 		} },
-		{ key = "achievements.notifications", title = L["Achievement notification"], fold = true, items = {
+		{ key = "achievements.notifications", title = L["When you reach a goal"], items = {
 			"achievements.achievementNotification", "achievements.achievementSound",
 			{ "achievements.achievementTest", buttons = true },
+		} },
+		{ key = "achievements.character", title = L["This character"], items = {
+			"achievements.achievementResetHelp",
 			{ "achievements.achievementReset", buttons = true },
+			{ "achievements.achievementUndoNote", buttons = true },
+			{ "achievements.achievementUndo", buttons = true },
 		} },
 	},
+	noAll = true,
 	subpages = {
 		{ "achievements.board", title = L["Achievements"] },
-		{ "achievements.stats", "achievements.notifications", title = L["Statistics and settings"] },
+		{ "achievements.stats", title = L["Statistics"] },
+		{ "achievements.notifications", "achievements.character", title = L["Notifications"] },
 	},
 }, "modules")
 do
 	local layout = ns.WindowLayout
 	-- The simple view keeps the board: where you stand and what you earned.
 	if layout and layout.simple and type(layout.simple.items) == "table" then
+		layout.simple.items["achievements.achievementStanding"] = true
 		layout.simple.items["achievements.achievementBoard"] = true
 	end
 	-- The board and the statistics run the page's whole width.
 	if layout and type(layout.spans) == "table" then
+		layout.spans["achievements.standing"] = true
 		layout.spans["achievements.board"] = true
 		layout.spans["achievements.stats"] = true
+	end
+end
+
+do
+	local layout = ns.WindowLayout
+	if layout then
+		layout.offNotes = layout.offNotes or {}
+		layout.offNotes["achievements.achievementSound"] = L["Choose a notification first."]
+		layout.offNotes["achievements.achievementTest"] = L["Choose a notification first."]
 	end
 end
 
