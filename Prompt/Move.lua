@@ -3,28 +3,40 @@
 -- ns.Mover is the one set of tools every "move it where you want it" mode uses,
 -- out of a fight only:
 --
---   bar      a small bar at the top of the screen: what is moved, how, the Grid and
---            Snap switches, the host's own buttons and Done. It can be dragged out
---            of the way.
---   grid     a light grid drawn from the middle of the screen, behind the UI.
---   movers   a frame made a mover (Dress) wears an outline and its name; the host
---            says what it is, where it sits, what it snaps to and how a place is kept.
+--   bar      the bar at the top of the screen (MoveBar.lua): what is moved, Grid
+--            (dim, bright, off), Snap, Undo and Redo, the host's own buttons, Save and
+--            close and Close without saving. It can be dragged out of the way.
+--   grid     a light grid drawn from the middle of the screen, behind the UI, brighter
+--            round the pointer.
+--   movers   a frame made a mover (Dress) wears an outline, and its name while it is
+--            picked or under the pointer; the host says what it is, where it sits, what
+--            it snaps to and how a place is kept.
 --   snap     a drag snaps to other boxes' edges and centres (or just beside them,
---            a gap apart), to the middle of the screen, then to the grid; a guide
---            line shows what it snapped to. Alt held drags freely.
+--            a gap apart), to the screen's edges and middle, then to the grid; a guide
+--            line says what it snapped to. Alt held drags freely, Shift one way only.
+--   attach   a frame dropped in the slot beside the buff prompt (left, right, above,
+--            under) is attached: it moves with the prompt (the host's attachSet).
+--   undo     every change made here is one step (Checkpoint): Undo, Redo, and what was
+--            there at the start comes back with Close without saving. What is kept is
+--            written as it is made, so a fight's start ends the move with it kept.
 --   keys     the arrow keys nudge the mover last clicked (or the one under the
---            pointer) a point, ten with Shift; Escape ends the move. Only those
---            keys are taken: every other key goes on to the game.
---   panel    a right-click on a mover: its place typed in.
+--            pointer) a point, ten with Shift; Ctrl Z and Ctrl Y undo and redo; H puts
+--            the bar away; Escape asks to keep the new places once something moved,
+--            else ends the move. Only those keys are taken, and only while the move is
+--            up: every other key goes on to the game.
+--   panel    a right-click on a mover: its place typed in, its own choices.
 --
--- A HOST is the mode using the tools: { title, how(), done(), guard, refresh(),
--- closed(), extras = { { key, text, width, func, side } } }. A MOVER's SPEC, given to
--- Dress, is { name(), where() -> {x, y}, size() -> W, H, origin() -> px, py,
+-- A HOST is the mode using the tools: { title, how(), done(), discard(), guard,
+-- refresh(), closed(), extras = { { key, text, width, func } } }. A MOVER's SPEC, given
+-- to Dress, is { name(), where() -> {x, y}, size() -> W, H, origin() -> px, py,
 -- targets() -> boxes, screen, centre, canDrag(), hit() -> fn, nudgeHit() -> fn,
 -- save(x, y) -> ok, onto, restore(), back(), backLabel, hint, place(frame, x, y),
--- follow(frame), closeClick() }: places are in points from origin(), a box is
--- { cx, cy, hw, hh }. The grid and snap switches are moments.moveGrid and
--- moments.moveSnap, shared by every host.
+-- follow(frame), closeClick(), id, attachGet() -> side, attachSet(side),
+-- promptBox() -> { cx, cy, hw, hh } }: places are in points from origin(), a box is
+-- { cx, cy, hw, hh, name }. The grid and snap switches are moments.moveGrid (with
+-- moments.moveGridBright) and moments.moveSnap, shared by every host. What a host
+-- keeps is a TRACKER: Mover.Track({ get() -> data, set(data) }), so one step of
+-- undo is every tracker's data.
 --
 -- COMBAT: a fight's start ends the move before the lockdown (PromptMove.Close here,
 -- the cards' own in Modules/Combat): the keys are let go, the drag dropped unsaved,
@@ -47,14 +59,15 @@ ns.Mover = Mover
 
 -- How near a snap takes hold, a box's gap beside another, the grid's spacing,
 -- and a nudge: a point, ten with Shift.
-local SNAP, GAP, GRID, STEP, BIG = 8, 6, 32, 1, 10
-Mover.SNAP, Mover.GAP, Mover.GRID, Mover.STEP, Mover.BIG = SNAP, GAP, GRID, STEP, BIG
-local GOLD = { 1, 0.82, 0 }
+local SNAP, GAP, GRID, STEP, BIG, EDGE = 8, 6, 32, 1, 10, 8
+Mover.SNAP, Mover.GAP, Mover.GRID, Mover.STEP, Mover.BIG, Mover.EDGE = SNAP, GAP, GRID, STEP, BIG, EDGE
+local GOLD = { 0.937, 0.776, 0.424 }
+local GREEN = { 0.647, 0.867, 0.62 }
 local GUARD = "move tools"
 
 local open, host
 local selected, hovered, drag
-local bar, grid, guides, panel, keys, driver
+local grid, guides, keys, driver
 local movers = {}
 
 local function Saved()
@@ -63,12 +76,17 @@ local function Saved()
 end
 function Mover.GridOn() return Saved().moveGrid ~= false end
 function Mover.SnapOn() return Saved().moveSnap ~= false end
+-- The grid is dim (what it always was), bright, or off.
+function Mover.GridMode()
+	if not Mover.GridOn() then return "off" end
+	return Saved().moveGridBright == true and "bright" or "dim"
+end
 local function Round(v) return math.floor(v + 0.5) end
 
+-- Said at the foot of the screen (MoveBar.lua).
 local function Say(text)
-	if bar and bar.status then bar.status:SetText(text or "") end
+	if Mover.Say then Mover.Say(text) end
 end
-Mover.Say = Say
 
 ---------------------------------------------------------------------------
 -- snapping: pure, in the host's units from its origin
@@ -79,26 +97,33 @@ Mover.Say = Say
 -- an edge or the centre lined up with a box's, an edge a gap beside a box, the
 -- screen's middle; else, with the grid on, an edge or the centre on a grid line.
 -- Returns where the centre goes and the line to draw (nil for none).
-local function Axis(v, half, boxes, i, centre, gridOn)
-	local best, bestD, line
-	local function Try(o, t, shown)
+local function Axis(v, half, boxes, i, centre, gridOn, edges)
+	local best, bestD, line, why
+	local function Try(o, t, shown, label)
 		local d = math.abs(v + o - t)
-		if d <= SNAP and (not bestD or d < bestD) then best, bestD, line = t - o, d, shown end
+		if d <= SNAP and (not bestD or d < bestD) then best, bestD, line, why = t - o, d, shown, label end
 	end
 	for _, b in ipairs(boxes) do
-		local c, h = b[i], b[i + 2]
-		Try(-half, c - h, c - h)
-		Try(0, c, c)
-		Try(half, c + h, c + h)
-		Try(-half, c + h + GAP, c + h + GAP)
-		Try(half, c - h - GAP, c - h - GAP)
+		local c, h, name = b[i], b[i + 2], b[5]
+		local with = name and L["Lined up with %s"]:format(name) or nil
+		Try(-half, c - h, c - h, with)
+		Try(0, c, c, with)
+		Try(half, c + h, c + h, with)
+		Try(-half, c + h + GAP, c + h + GAP, name and (i == 1 and L["Beside %s"] or L["Just above %s"]):format(name) or nil)
+		Try(half, c - h - GAP, c - h - GAP, name and (i == 1 and L["Beside %s"] or L["Just under %s"]):format(name) or nil)
 	end
 	if centre then
-		Try(-half, centre, centre)
-		Try(0, centre, centre)
-		Try(half, centre, centre)
+		Try(-half, centre, centre, L["Middle of the screen"])
+		Try(0, centre, centre, L["Middle of the screen"])
+		Try(half, centre, centre, L["Middle of the screen"])
 	end
-	if best then return best, line end
+	-- The screen's own edges, a margin in (edges = { left, right, bottom, top } in these units).
+	if edges then
+		local lo, hi = edges[i * 2 - 1], edges[i * 2]
+		Try(-half, lo + EDGE, lo + EDGE, i == 1 and L["Near the left edge"] or L["Near the bottom edge"])
+		Try(half, hi - EDGE, hi - EDGE, i == 1 and L["Near the right edge"] or L["Near the top edge"])
+	end
+	if best then return best, line, why end
 	if gridOn and centre then
 		Try(-half, centre + Round((v - half - centre) / GRID) * GRID, nil)
 		Try(0, centre + Round((v - centre) / GRID) * GRID, nil)
@@ -108,13 +133,14 @@ local function Axis(v, half, boxes, i, centre, gridOn)
 	return v, nil
 end
 
--- Where a W x H box dragged to x, y lands, and the guide lines (nil, nil for none).
--- centre is { x, y } of the screen's middle, nil where the client cannot say.
-function Mover.Snap(x, y, W, H, boxes, centre, gridOn)
-	local gx, gy
-	x, gx = Axis(x, W / 2, boxes, 1, centre and centre[1], gridOn)
-	y, gy = Axis(y, H / 2, boxes, 2, centre and centre[2], gridOn)
-	return x, y, gx, gy
+-- Where a W x H box dragged to x, y lands, and the guide lines (nil, nil for none), each
+-- with the words for what it snapped to. centre is { x, y } of the screen's middle, nil
+-- where the client cannot say; edges the screen's { left, right, bottom, top }.
+function Mover.Snap(x, y, W, H, boxes, centre, gridOn, edges)
+	local gx, gy, wx, wy
+	x, gx, wx = Axis(x, W / 2, boxes, 1, centre and centre[1], gridOn, edges)
+	y, gy, wy = Axis(y, H / 2, boxes, 2, centre and centre[2], gridOn, edges)
+	return x, y, gx, gy, wx, wy
 end
 
 ---------------------------------------------------------------------------
@@ -170,29 +196,38 @@ local function SizeOf(frame)
 	return frame:GetWidth(), frame:GetHeight()
 end
 
--- Gold at rest, white under the pointer or picked, red over what it may not sit on.
+-- Gold at rest (stronger and thicker picked, brighter under the pointer), green while a
+-- frame is held over the slot beside the buff prompt (the prompt glows), red over what
+-- it may not sit on. The name shows only on the frame that is picked or under the pointer.
 local function Paint(frame)
 	local art = frame.moverArt
 	if not art then return end
 	local wrong = (drag and drag.frame == frame and drag.onto ~= nil) or (frame.flashUntil and GetTime() < frame.flashUntil)
+	local lit = frame == selected or frame == hovered or (drag and drag.frame == frame)
 	if wrong then
 		Colour(art, 1, 0.25, 0.2, 1, 0.18)
+	elseif frame.glow then
+		Colour(art, GREEN[1], GREEN[2], GREEN[3], 1, 0.16)
 	elseif frame == selected then
-		Colour(art, 1, 1, 1, 1, 0.14)
+		Colour(art, GOLD[1], GOLD[2], GOLD[3], 1, 0.14)
 	elseif frame == hovered then
-		Colour(art, 1, 1, 1, 0.85, 0.08)
+		Colour(art, GOLD[1], GOLD[2], GOLD[3], 0.85, 0.08)
 	else
-		Colour(art, GOLD[1], GOLD[2], GOLD[3], 0.75, 0.05)
+		Colour(art, GOLD[1], GOLD[2], GOLD[3], 0.5, 0.03)
 	end
+	local thick = (frame == selected or frame.glow) and 2 or 1
+	art.edges[1]:SetHeight(thick)
+	art.edges[2]:SetHeight(thick)
+	art.edges[3]:SetWidth(thick)
+	art.edges[4]:SetWidth(thick)
+	art.name:SetShown(lit and true or false)
 	local at = drag and drag.frame == frame and { drag.x, drag.y } or Where(frame)
 	if at and (frame == selected or (drag and drag.frame == frame)) then
 		art.where:SetText(("%d, %d"):format(Round(at[1]), Round(at[2])))
 	else
 		art.where:SetText("")
 	end
-	if frame == selected and bar and bar.coords then
-		bar.coords:SetText(at and ("%s: %d, %d"):format(frame.mover.name(), Round(at[1]), Round(at[2])) or "")
-	end
+	if frame == selected and Mover.SetNow then Mover.SetNow(frame, at) end
 end
 Mover.Paint = Paint
 
@@ -201,6 +236,8 @@ local function Select(frame)
 	selected = frame
 	if was and was ~= frame then Paint(was) end
 	if frame then Paint(frame) end
+	if not frame and Mover.SetNow then Mover.SetNow(nil) end
+	if Mover.PaintBar and open then Mover.PaintBar() end
 end
 Mover.Select = Select
 function Mover.Selected() return selected end
@@ -235,7 +272,15 @@ local function Horizontal(t, parent, y)
 end
 
 -- Lines every GRID points out from the middle of the screen, the middle ones
--- brighter. Drawn again only when the screen's size changed.
+-- brighter: gold, dim (the usual) or bright. Drawn again only when the screen's size or
+-- the brightness changed. While a move is up the lines round the pointer light up.
+local LitStep
+
+local function Shade(middle)
+	local bright = Saved().moveGridBright == true
+	return middle and (bright and 0.5 or 0.3) or (bright and 0.2 or 0.08)
+end
+
 local function DrawGrid()
 	local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
 	if type(sw) ~= "number" or type(sh) ~= "number" or sw <= 0 or sh <= 0 then return end
@@ -245,10 +290,13 @@ local function DrawGrid()
 		grid:SetFrameStrata("BACKGROUND")
 		grid:EnableMouse(false)
 		grid.lines = {}
+		grid.lit = {}
+		grid:SetScript("OnUpdate", function() LitStep() end)
 		grid:Hide()
 	end
-	if grid.w == sw and grid.h == sh then return end
-	grid.w, grid.h = sw, sh
+	local bright = Saved().moveGridBright == true
+	if grid.w == sw and grid.h == sh and grid.bright == bright then return end
+	grid.w, grid.h, grid.bright = sw, sh, bright
 	for _, t in ipairs(grid.lines) do t:Hide() end
 	local used = 0
 	local function Put(vertical, at, middle)
@@ -259,7 +307,7 @@ local function DrawGrid()
 			grid.lines[used] = t
 		end
 		if vertical then Vertical(t, grid, at) else Horizontal(t, grid, at) end
-		t:SetColorTexture(1, 1, 1, middle and 0.35 or 0.09)
+		t:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], Shade(middle))
 	end
 	local cx, cy = sw / 2, sh / 2
 	for k = 0, math.ceil(cx / GRID) do
@@ -273,7 +321,9 @@ local function DrawGrid()
 	grid.used = used
 end
 
-local function Guides(gx, gy, px, py)
+local GUIDE = { 0.965, 0.824, 0.478 }
+
+local function Guides(gx, gy, px, py, wx, wy, attach, d)
 	if not guides then
 		if gx == nil and gy == nil then return end
 		guides = CreateFrame("Frame", nil, UIParent)
@@ -281,18 +331,55 @@ local function Guides(gx, gy, px, py)
 		guides:SetFrameStrata("TOOLTIP")
 		guides:EnableMouse(false)
 		guides.x, guides.y = Line(guides, "OVERLAY"), Line(guides, "OVERLAY")
-		guides.x:SetColorTexture(0.3, 0.9, 1, 0.8)
-		guides.y:SetColorTexture(0.3, 0.9, 1, 0.8)
+		guides.xb, guides.yb = guides:CreateTexture(nil, "ARTWORK"), guides:CreateTexture(nil, "ARTWORK")
+		guides.xl = guides:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		guides.yl = guides:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+		for _, key in ipairs({ "xb", "yb" }) do guides[key]:Hide() end
+		for _, key in ipairs({ "xl", "yl" }) do guides[key]:SetTextColor(0.13, 0.1, 0.06) end
 	end
+	local c = attach and GREEN or GUIDE
+	guides.x:SetColorTexture(c[1], c[2], c[3], 0.9)
+	guides.y:SetColorTexture(c[1], c[2], c[3], 0.9)
 	if gx and px then Vertical(guides.x, guides, px + gx) else guides.x:Hide() end
 	if gy and py then Horizontal(guides.y, guides, py + gy) else guides.y:Hide() end
 	guides.gx, guides.gy = gx, gy
+	-- The words for what it snapped to, by the line: under the frame for a vertical line,
+	-- past its right edge for a horizontal one.
+	local function Label(fs, bg, show, text, point, x, y)
+		if show and text and text ~= "" then
+			fs:ClearAllPoints()
+			fs:SetPoint(point, guides, "BOTTOMLEFT", x, y)
+			fs:SetText(text)
+			bg:SetColorTexture(c[1], c[2], c[3], 1)
+			bg:ClearAllPoints()
+			bg:SetPoint("TOPLEFT", fs, "TOPLEFT", -5, 3)
+			bg:SetPoint("BOTTOMRIGHT", fs, "BOTTOMRIGHT", 5, -3)
+			fs:Show()
+			bg:Show()
+		else
+			fs:SetText("")
+			fs:Hide()
+			bg:Hide()
+		end
+	end
+	local on = d ~= nil and px ~= nil
+	local lowest = on and (py + d.y - d.H / 2 - 12) or 0
+	Label(guides.xl, guides.xb, gx and on, attach and Mover.LetGoText(attach) or wx, "TOPLEFT",
+		(px or 0) + (gx or 0) + 8, lowest)
+	Label(guides.yl, guides.yb, gy and on and not attach, wy, "BOTTOMLEFT",
+		(px or 0) + (d and (d.x + d.W / 2 + 14) or 0), (py or 0) + (gy or 0) + 5)
 end
 function Mover.Grid() return grid end
 
 function Mover.Guides()
 	if not guides then return nil, nil end
 	return guides.gx, guides.gy
+end
+
+-- The words by the guide lines, for what each snapped to (nil where none is shown).
+function Mover.GuideWords()
+	if not guides then return nil, nil end
+	return guides.xl:IsShown() and guides.xl:GetText() or nil, guides.yl:IsShown() and guides.yl:GetText() or nil
 end
 
 ---------------------------------------------------------------------------
@@ -306,6 +393,57 @@ local function Cursor()
 	local s = UIParent:GetEffectiveScale()
 	if type(x) ~= "number" or type(y) ~= "number" or type(s) ~= "number" or s <= 0 then return nil end
 	return x / s, y / s
+end
+
+-- The lines round the pointer, lit while a move is up: segments of the grid's own lines
+-- that fade out from the pointer. Out of a move, or with the grid off, none.
+local LIT = 150
+function LitStep()
+	local g = grid
+	if not g then return end
+	local cx, cy
+	if open and Mover.GridMode() ~= "off" then cx, cy = Cursor() end
+	if not cx then
+		if g.litOn then
+			for _, t in ipairs(g.lit) do t:Hide() end
+			g.litOn, g.lx, g.ly = false, nil, nil
+		end
+		return
+	end
+	if g.lx == cx and g.ly == cy and g.litOn then return end
+	g.lx, g.ly, g.litOn = cx, cy, true
+	local sw, sh = UIParent:GetWidth(), UIParent:GetHeight()
+	if type(sw) ~= "number" or type(sh) ~= "number" then return end
+	local mx, my = sw / 2, sh / 2
+	local used = 0
+	local function Seg(vertical, at, centre)
+		used = used + 1
+		local t = g.lit[used]
+		if not t then
+			t = Line(g, "ARTWORK")
+			g.lit[used] = t
+		end
+		local fade = 1 - math.abs(at - centre) / LIT
+		t:ClearAllPoints()
+		if vertical then
+			t:SetPoint("BOTTOMLEFT", g, "BOTTOMLEFT", at, math.max(0, cy - LIT))
+			t:SetSize(1, math.min(sh, cy + LIT) - math.max(0, cy - LIT))
+		else
+			t:SetPoint("BOTTOMLEFT", g, "BOTTOMLEFT", math.max(0, cx - LIT), at)
+			t:SetSize(math.min(sw, cx + LIT) - math.max(0, cx - LIT), 1)
+		end
+		t:SetColorTexture(0.965, 0.824, 0.478, 0.5 * fade)
+		t:Show()
+	end
+	for k = math.ceil((cx - LIT - mx) / GRID), math.floor((cx + LIT - mx) / GRID) do
+		local at = mx + k * GRID
+		if at >= 0 and at <= sw then Seg(true, at, cx) end
+	end
+	for k = math.ceil((cy - LIT - my) / GRID), math.floor((cy + LIT - my) / GRID) do
+		local at = my + k * GRID
+		if at >= 0 and at <= sh then Seg(false, at, cy) end
+	end
+	for i = used + 1, #g.lit do g.lit[i]:Hide() end
 end
 
 -- Where a mover is put at x, y in UIParent's units (its own way, or its centre there).
@@ -326,15 +464,25 @@ local function Step()
 	if d.cursor then cx, cy = Cursor() end
 	if cx then
 		x, y = cx + d.dx - d.px, cy + d.dy - d.py
+		-- Shift: one way only, the way the pointer has gone further.
+		if IsShiftKeyDown and IsShiftKeyDown() then
+			d.lock = math.abs(x - d.x0) >= math.abs(y - d.y0) and "x" or "y"
+			if d.lock == "x" then y = d.y0 else x = d.x0 end
+		else
+			d.lock = nil
+		end
 	else
 		-- No pointer to follow (the frame was moved for us): where it is now.
 		local fx, fy = d.frame:GetCenter()
 		if type(fx) ~= "number" or type(fy) ~= "number" then return end
 		x, y = fx - d.px, fy - d.py
 	end
-	local gx, gy
-	if Mover.SnapOn() and not (IsAltKeyDown and IsAltKeyDown()) then
-		x, y, gx, gy = Mover.Snap(x, y, d.W, d.H, d.boxes, d.centre, open and Mover.GridOn())
+	local gx, gy, wx, wy
+	local snapped = Mover.SnapOn() and not (IsAltKeyDown and IsAltKeyDown())
+	if snapped then
+		x, y, gx, gy, wx, wy = Mover.Snap(x, y, d.W, d.H, d.boxes, d.centre, open and Mover.GridOn(), d.screen)
+		-- One way only: the other way stays where the drag began, and its line is not drawn.
+		if d.lock == "x" then y, gy = d.y0, nil elseif d.lock == "y" then x, gx = d.x0, nil end
 	end
 	local s = d.screen
 	if s then
@@ -343,7 +491,12 @@ local function Step()
 	end
 	d.x, d.y = x, y
 	if cx then Put(d.frame, d.px + x, d.py + y) end
-	Guides(gx, gy, d.px, d.py)
+	-- Over the slot beside the buff prompt: let go to attach it (the prompt glows).
+	local side = snapped and not d.lock and d.spec.attachSet and d.spec.promptBox and Mover.AttachSide(x, y, d.W, d.H, d.spec.promptBox()) or nil
+	if side and d.spec.id and Mover.AttachTaken and Mover.AttachTaken(side, d.spec.id) then side = nil end
+	d.attach = side
+	if Mover.OnAttachHint then Mover.OnAttachHint(side) end
+	Guides(gx, gy, d.px, d.py, wx, wy, side, d)
 	if d.hit then d.onto = d.hit(x, y) end
 	Paint(d.frame)
 end
@@ -358,11 +511,15 @@ local function DragStart(self)
 	local W, H = SizeOf(self)
 	local boxes, screen, centre = spec.targets()
 	local cx, cy = Cursor()
+	-- Picked up from beside the buff prompt: it lets go (where it sits stays its own place).
+	local was = spec.attachGet and spec.attachGet() or nil
 	drag = { frame = self, spec = spec, px = px, py = py, x = at[1], y = at[2], W = W, H = H,
+		x0 = at[1], y0 = at[2], was = was, snap = Mover.Snapshot(),
 		boxes = boxes, screen = screen, centre = centre, cursor = cx ~= nil,
 		dx = cx and (px + at[1] - cx) or 0, dy = cy and (py + at[2] - cy) or 0,
 		hit = spec.hit and spec.hit() or nil }
 	Select(self)
+	local panel = Mover.Panel()
 	if panel then panel:Hide() end
 	Put(self, px + at[1], py + at[2])
 	if spec.follow then spec.follow(self) end
@@ -382,9 +539,27 @@ local function DragStop(self)
 	drag = nil
 	if driver then driver:Hide() end
 	Guides(nil, nil)
+	if Mover.OnAttachHint then Mover.OnAttachHint(nil) end
 	if InCombatLockdown() then return end
+	-- A press that never moved the frame is a click, not a change.
+	if d.x == d.x0 and d.y == d.y0 and not d.attach then
+		Paint(self)
+		return
+	end
+	Mover.Push(d.snap)
+	if d.attach then
+		d.spec.attachSet(d.attach)
+		Say(Mover.AttachedText(d.attach))
+		Paint(self)
+		return
+	end
+	if d.was then Mover.Detach(self, d.x, d.y) end
 	local _, onto = d.spec.save(d.x, d.y)
-	if onto then Say(L["Moved just clear of %s: a card under another can't be clicked in a fight."]:format(onto)) end
+	if onto then
+		Say(L["Moved just clear of %s: a card under another can't be clicked in a fight."]:format(onto))
+	elseif d.was then
+		Say(L["No longer attached to the buff prompt."])
+	end
 	Paint(self)
 end
 
@@ -394,6 +569,7 @@ function Mover.Cancel()
 	drag = nil
 	if driver then driver:Hide() end
 	Guides(nil, nil)
+	if Mover.OnAttachHint then Mover.OnAttachHint(nil) end
 	if d and not InCombatLockdown() and d.spec.restore then d.spec.restore() end
 end
 function Mover.Dragging() return drag ~= nil end
@@ -425,25 +601,55 @@ function Mover.Nudge(frame, dx, dy)
 		Say(L["It can't go there: it would sit on %s."]:format(onto or L["the edge of the screen"]))
 		return false
 	end
+	-- A run of nudges is one step of undo.
+	Mover.Checkpoint(true)
+	local was = Mover.Detach(frame)
 	spec.save(x, y)
-	Say("")
+	Say(was and L["No longer attached to the buff prompt."] or "")
 	Paint(frame)
+	local panel = Mover.Panel()
 	if panel and panel:IsShown() and panel.frame == frame then Mover.FillPanel() end
+	if Mover.PaintBar then Mover.PaintBar() end
 	return true
 end
 
 local ARROWS = { UP = { 0, 1 }, DOWN = { 0, -1 }, LEFT = { -1, 0 }, RIGHT = { 1, 0 } }
 
--- The move's keys: the arrows and Escape, nothing else; never in a fight.
+-- The move's keys: the arrows, Ctrl Z and Ctrl Y, H and Escape, nothing else; never in a
+-- fight, and only while the move is up (the frame takes the keyboard when it opens and
+-- lets go when it closes).
 local function KeyDown(self, key)
 	if InCombatLockdown() then return end
 	if key == "ESCAPE" then
 		self:SetPropagateKeyboardInput(false)
-		if panel and panel:IsShown() then
+		local panel = Mover.Panel()
+		if Mover.AskShown() then
+			-- The question is asked: Escape keeps moving.
+			Mover.Ask(false)
+		elseif panel and panel:IsShown() then
 			panel:Hide()
+		elseif Mover.Dirty() then
+			Mover.Ask(true)
 		elseif host and host.done then
 			ns.Guard(host.guard or GUARD, host.done)
 		end
+		return
+	end
+	-- Asked "Keep the new places?": only its buttons and Escape answer.
+	if Mover.AskShown() then
+		self:SetPropagateKeyboardInput(true)
+		return
+	end
+	local ctrl = IsControlKeyDown and IsControlKeyDown()
+	if ctrl and (key == "Z" or key == "Y") then
+		self:SetPropagateKeyboardInput(false)
+		local shift = IsShiftKeyDown and IsShiftKeyDown()
+		if key == "Y" or shift then Mover.Redo() else Mover.Undo() end
+		return
+	end
+	if key == "H" and not ctrl and not (IsAltKeyDown and IsAltKeyDown()) then
+		self:SetPropagateKeyboardInput(false)
+		if Mover.ToggleBar then Mover.ToggleBar() end
 		return
 	end
 	local arrow = ARROWS[key]
@@ -470,214 +676,135 @@ local function Keys()
 end
 function Mover.Keys() return keys end
 
-local function Button(parent, text, width, onClick)
-	local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
-	b:SetSize(width, 22)
-	b:SetText(text)
-	b:SetScript("OnClick", function() ns.Guard(host and host.guard or GUARD, onClick) end)
-	return b
+---------------------------------------------------------------------------
+-- undo, redo, and what comes back when the move is closed without saving
+---------------------------------------------------------------------------
+
+local trackers = {}
+local undo, redo, base = {}, {}, nil
+local lastStep
+
+-- A TRACKER is what a host keeps: get() the data now (a copy), set(data) put back, with
+-- whatever it takes to show it. The first is the buff prompt's own (PromptMove).
+function Mover.Track(t)
+	trackers[#trackers + 1] = t
 end
 
-local function Plate(frame)
-	local plate = frame:CreateTexture(nil, "BACKGROUND")
-	plate:SetAllPoints()
-	plate:SetColorTexture(0.05, 0.04, 0.03, 0.94)
-	local rim = frame:CreateTexture(nil, "BORDER")
-	rim:SetPoint("TOPLEFT", frame, "TOPLEFT", 0, 0)
-	rim:SetPoint("TOPRIGHT", frame, "TOPRIGHT", 0, 0)
-	rim:SetHeight(2)
-	rim:SetColorTexture(GOLD[1], GOLD[2], GOLD[3], 0.9)
+function Mover.Snapshot()
+	local snap = {}
+	for i, t in ipairs(trackers) do snap[i] = t.get() end
+	return snap
 end
 
-local function Box(parent, label)
-	local text = parent:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
-	text:SetText(label)
-	local box = CreateFrame("EditBox", nil, parent, "InputBoxTemplate")
-	box:SetSize(64, 20)
-	box:SetAutoFocus(false)
-	box:SetMaxLetters(6)
-	box:SetPoint("LEFT", text, "RIGHT", 8, 0)
-	box:SetScript("OnEscapePressed", function(self) self:ClearFocus() end)
-	box:SetScript("OnEnterPressed", function(self)
-		self:ClearFocus()
-		ns.Guard(GUARD, Mover.ApplyPanel)
-	end)
-	return text, box
-end
-
-local function Panel()
-	if panel then return panel end
-	panel = CreateFrame("Frame", "MannersCardPlace", UIParent)
-	panel:SetSize(260, 128)
-	panel:SetFrameStrata("TOOLTIP")
-	panel:SetFrameLevel(80)
-	panel:SetClampedToScreen(true)
-	panel:EnableMouse(true)
-	Plate(panel)
-	panel.title = panel:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	panel.title:SetPoint("TOPLEFT", panel, "TOPLEFT", 10, -8)
-	panel.hint = panel:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	panel.hint:SetPoint("TOPLEFT", panel.title, "BOTTOMLEFT", 0, -4)
-	panel.hint:SetWidth(240)
-	panel.hint:SetJustifyH("LEFT")
-	local xl, xb = Box(panel, "X")
-	xl:SetPoint("TOPLEFT", panel, "TOPLEFT", 12, -58)
-	local yl, yb = Box(panel, "Y")
-	yl:SetPoint("LEFT", xb, "RIGHT", 18, 0)
-	panel.x, panel.y = xb, yb
-	panel.set = Button(panel, L["Set"], 60, function() Mover.ApplyPanel() end)
-	panel.set:SetPoint("LEFT", yb, "RIGHT", 10, 0)
-	panel.back = Button(panel, L["Back in the row"], 120, function()
-		local frame = panel.frame
-		if not (frame and frame.mover.back) then return end
-		frame.mover.back()
-		Mover.FillPanel()
-		Paint(frame)
-	end)
-	panel.back:SetPoint("BOTTOMLEFT", panel, "BOTTOMLEFT", 10, 10)
-	panel.close = Button(panel, L["Close"], 70, function() panel:Hide() end)
-	panel.close:SetPoint("BOTTOMRIGHT", panel, "BOTTOMRIGHT", -10, 10)
-	panel:Hide()
-	return panel
-end
-function Mover.Panel() return panel end
-
-function Mover.FillPanel()
-	if not panel or not panel.frame then return end
-	local frame = panel.frame
-	local spec = frame.mover
-	panel.title:SetText(spec.name())
-	panel.hint:SetText(spec.hint or "")
-	panel.back:SetText(spec.backLabel or "")
-	local at = Where(frame)
-	panel.x:SetText(at and tostring(Round(at[1])) or "")
-	panel.y:SetText(at and tostring(Round(at[2])) or "")
-end
-
--- The typed place, as a drop: just clear of what it would sit on.
-function Mover.ApplyPanel()
-	if not panel or not panel.frame or InCombatLockdown() then return false end
-	local x, y = tonumber(panel.x:GetText()), tonumber(panel.y:GetText())
-	if not (x and y) then
-		Say(L["Type a number in X and in Y."])
-		return false
+local function Restore(snap)
+	if InCombatLockdown() or not snap then return end
+	for i, t in ipairs(trackers) do
+		if snap[i] ~= nil then ns.Guard(GUARD, t.set, snap[i]) end
 	end
-	local frame = panel.frame
-	local _, onto = frame.mover.save(x, y)
-	Say(onto and L["Moved just clear of %s: a card under another can't be clicked in a fight."]:format(onto) or "")
-	Select(frame)
-	Mover.FillPanel()
+	for _, frame in ipairs(movers) do Paint(frame) end
+	local panel = Mover.Panel()
+	if panel and panel:IsShown() then Mover.FillPanel() end
+	if Mover.PaintBar then Mover.PaintBar() end
+end
+
+-- `snap` (what was there before) joins the steps that can be undone; what was undone
+-- and not redone is forgotten.
+function Mover.Push(snap)
+	undo[#undo + 1] = snap
+	if #undo > 60 then table.remove(undo, 1) end
+	redo = {}
+	if Mover.PaintBar and open then Mover.PaintBar() end
+end
+
+-- Before a change is made: what is there now becomes a step. `run`: a run of changes
+-- (a nudge, the scale slider) within a second is one step.
+function Mover.Checkpoint(run)
+	if InCombatLockdown() or not open then return end
+	local now = GetTime()
+	if run and lastStep and now - lastStep < 0.9 then
+		lastStep = now
+		return
+	end
+	lastStep = run and now or nil
+	Mover.Push(Mover.Snapshot())
+end
+
+function Mover.Undo()
+	if #undo == 0 or InCombatLockdown() then return false end
+	redo[#redo + 1] = Mover.Snapshot()
+	lastStep = nil
+	Restore(table.remove(undo))
 	return true
 end
 
-function Mover.OpenPanel(frame)
-	if not frame or InCombatLockdown() then return end
-	local p = Panel()
-	p.frame = frame
-	Select(frame)
-	p:ClearAllPoints()
-	p:SetPoint("TOPLEFT", frame, "TOPRIGHT", 10, 0)
-	Mover.FillPanel()
-	p:Show()
+function Mover.Redo()
+	if #redo == 0 or InCombatLockdown() then return false end
+	undo[#undo + 1] = Mover.Snapshot()
+	lastStep = nil
+	Restore(table.remove(redo))
+	return true
 end
 
----------------------------------------------------------------------------
--- the bar
----------------------------------------------------------------------------
+function Mover.Dirty() return #undo > 0 end
+function Mover.CanUndo() return #undo > 0 end
+function Mover.CanRedo() return #redo > 0 end
 
-local function PaintBar()
-	if not bar then return end
-	bar.grid:SetText(Mover.GridOn() and L["Grid: on"] or L["Grid: off"])
-	bar.snap:SetText(Mover.SnapOn() and L["Snap: on"] or L["Snap: off"])
-	if host then
-		bar.title:SetText(type(host.title) == "function" and host.title() or host.title or "")
-		bar.how:SetText(host.how and host.how() or "")
-		for _, extra in ipairs(host.extras or {}) do
-			local b = bar.extras and bar.extras[extra.key]
-			if b then
-				b:SetText(type(extra.text) == "function" and extra.text() or extra.text)
-				-- A switch shows whether it is on by the lit button.
-				if extra.on and type(b.LockHighlight) == "function" then
-					if extra.on() then b:LockHighlight() else b:UnlockHighlight() end
-				end
-			end
-		end
+-- Everything as it was when the move opened (Close without saving).
+function Mover.Revert()
+	if not base or InCombatLockdown() then return false end
+	undo, redo, lastStep = {}, {}, nil
+	Restore(base)
+	return true
+end
+
+-- A frame that moves with the buff prompt lets go, keeping where it sits as its own
+-- place. True when it was attached.
+function Mover.Detach(frame)
+	local spec = frame and frame.mover
+	if spec and spec.attachGet and spec.attachGet() ~= nil then
+		spec.attachSet(nil)
+		return true
 	end
+	return false
 end
 
-local function Toggle(field)
+-- Which side of the buff prompt a W x H box centred at x, y sits on, when it sits in the
+-- slot a gap beside it exactly; box is the prompt's { cx, cy, hw, hh }.
+function Mover.AttachSide(x, y, W, H, box)
+	if not box then return nil end
+	local cx, cy, hw, hh = box[1], box[2], box[3], box[4]
+	local slots = {
+		right = { cx + hw + GAP + W / 2, cy }, left = { cx - hw - GAP - W / 2, cy },
+		above = { cx, cy + hh + GAP + H / 2 }, under = { cx, cy - hh - GAP - H / 2 },
+	}
+	for side, at in pairs(slots) do
+		if math.abs(x - at[1]) <= 2 and math.abs(y - at[2]) <= 2 then return side end
+	end
+	return nil
+end
+
+-- The bar's Grid button: dim, bright, off, dim. Snap flips.
+function Mover.CycleGrid()
+	local db = ns.db and ns.db.profile
+	if not (db and type(db.moments) == "table") then return end
+	local m = db.moments
+	if m.moveGrid == false then
+		m.moveGrid, m.moveGridBright = true, nil
+	elseif m.moveGridBright == true then
+		m.moveGrid, m.moveGridBright = false, nil
+	else
+		m.moveGridBright = true
+	end
+	if host and host.refresh then host.refresh() end
+	if ns.RefreshOptionsDisplay then ns.Guard("options repaint", ns.RefreshOptionsDisplay) end
+end
+
+function Mover.Toggle(field)
 	local db = ns.db and ns.db.profile
 	if not (db and type(db.moments) == "table") then return end
 	db.moments[field] = db.moments[field] == false
 	if host and host.refresh then host.refresh() end
 	if ns.RefreshOptionsDisplay then ns.Guard("options repaint", ns.RefreshOptionsDisplay) end
-end
-
--- The host's own buttons: side "right" (the default) chains left of Done, "left"
--- chains right of Snap. Made once each, shown only for the host that has them.
-local function LayoutExtras()
-	bar.extras = bar.extras or {}
-	for _, b in pairs(bar.extras) do b:Hide() end
-	local right, left = bar.done, bar.snap
-	for _, extra in ipairs(host.extras or {}) do
-		if not extra.shown or extra.shown() then
-			local b = bar.extras[extra.key]
-			if not b then
-				b = Button(bar, "", extra.width, function() extra.func() end)
-				bar.extras[extra.key] = b
-			end
-			b:ClearAllPoints()
-			if extra.side == "left" then
-				b:SetPoint("LEFT", left, "RIGHT", 6, 0)
-				left = b
-			else
-				b:SetPoint("RIGHT", right, "LEFT", -6, 0)
-				right = b
-			end
-			b:Show()
-		end
-	end
-end
-
-function Mover.Bar(onlyMade)
-	if bar or onlyMade then return bar end
-	bar = CreateFrame("Frame", "MannersCombatPromptMover", UIParent)
-	bar:SetSize(720, 112)
-	bar:SetPoint("TOP", UIParent, "TOP", 0, -40)
-	bar:SetFrameStrata("TOOLTIP")
-	bar:SetFrameLevel(60)
-	bar:SetClampedToScreen(true)
-	bar:SetMovable(true)
-	bar:EnableMouse(true)
-	bar:RegisterForDrag("LeftButton")
-	-- Out of the way of a mover: the bar can be dragged too (not kept).
-	bar:SetScript("OnDragStart", function(self) if not InCombatLockdown() then self:StartMoving() end end)
-	bar:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
-	Plate(bar)
-	local title = bar:CreateFontString(nil, "OVERLAY", "GameFontNormal")
-	title:SetPoint("TOPLEFT", bar, "TOPLEFT", 10, -8)
-	bar.title = title
-	bar.status = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	bar.status:SetPoint("TOPRIGHT", bar, "TOPRIGHT", -10, -10)
-	bar.status:SetPoint("LEFT", title, "RIGHT", 12, 0)
-	bar.status:SetJustifyH("RIGHT")
-	bar.status:SetTextColor(1, 0.55, 0.4)
-	bar.how = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-	bar.how:SetPoint("TOPLEFT", title, "BOTTOMLEFT", 0, -4)
-	bar.how:SetWidth(700)
-	bar.how:SetJustifyH("LEFT")
-	-- The picked box's name and place, in the points the tools keep it in.
-	bar.coords = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-	bar.coords:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", 10, 38)
-	bar.coords:SetJustifyH("LEFT")
-	bar.done = Button(bar, L["Done"], 80, function() if host and host.done then host.done() end end)
-	bar.done:SetPoint("BOTTOMRIGHT", bar, "BOTTOMRIGHT", -8, 8)
-	bar.grid = Button(bar, L["Grid: on"], 96, function() Toggle("moveGrid") end)
-	bar.grid:SetPoint("BOTTOMLEFT", bar, "BOTTOMLEFT", 8, 8)
-	bar.snap = Button(bar, L["Snap: on"], 96, function() Toggle("moveSnap") end)
-	bar.snap:SetPoint("LEFT", bar.grid, "RIGHT", 6, 0)
-	bar:Hide()
-	return bar
 end
 
 ---------------------------------------------------------------------------
@@ -723,9 +850,13 @@ function Mover.Open(h)
 	if open and host ~= h then Mover.Close(true) end
 	local opening = not open
 	open, host = true, h
+	if opening then
+		-- What is there now is what Close without saving brings back.
+		undo, redo, lastStep, base = {}, {}, nil, Mover.Snapshot()
+		if Mover.Quiet then Mover.Quiet() end
+	end
 	Mover.Bar():Show()
-	LayoutExtras()
-	PaintBar()
+	Mover.PaintBar()
 	if opening then Say("") end
 	if Mover.GridOn() then
 		DrawGrid()
@@ -755,7 +886,6 @@ end
 
 function Mover.IsOpen(h) return open == true and (h == nil or host == h) end
 function Mover.Host() return host end
-function Mover.Repaint() PaintBar() end
 
 -- The move over (Done, Escape, a fight's start before the lockdown): the drag
 -- dropped unsaved, the keys let go, the tools hidden. `quiet`: another host is
@@ -765,7 +895,8 @@ function Mover.Close(quiet)
 	if not open then return end
 	open = false
 	selected, hovered = nil, nil
-	if bar and bar.coords then bar.coords:SetText("") end
+	undo, redo, lastStep, base = {}, {}, nil, nil
+	if Mover.Quiet then Mover.Quiet() end
 	if keys then
 		if not InCombatLockdown() then
 			keys:SetPropagateKeyboardInput(true)
@@ -773,13 +904,16 @@ function Mover.Close(quiet)
 		end
 		keys:Hide()
 	end
+	local bar, panel = Mover.Bar(true), Mover.Panel()
 	if bar then bar:Hide() end
 	if grid then grid:Hide() end
 	if panel then panel:Hide() end
 	Guides(nil, nil)
+	if Mover.OnAttachHint then Mover.OnAttachHint(nil) end
 	for _, frame in ipairs(movers) do
 		frame.moverArt:Hide()
 		frame.flashUntil = nil
+		frame.glow = nil
 	end
 	local was = host
 	host = nil
@@ -867,6 +1001,13 @@ function PromptMove.Anchor()
 	return anchor
 end
 
+-- What sits beside the prompt attached (the consumables button, a card, a fight button)
+-- is placed again when the prompt's size changed: fn() is told out of a fight.
+local anchored = {}
+function PromptMove.OnAnchored(fn)
+	anchored[#anchored + 1] = fn
+end
+
 -- Out of a fight only (nothing of the cards moves under the lockdown); never while
 -- the prompt itself is being dragged.
 function PromptMove.SnapAnchor(first)
@@ -882,6 +1023,14 @@ function PromptMove.SnapAnchor(first)
 		anchor:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x * k, y * k)
 		if type(w) == "number" and type(h) == "number" and w > 0 and h > 0 then anchor:SetSize(w * k, h * k) end
 		anchor.at = { x * k, y * k }
+		-- The prompt grew or shrank: whatever is attached to it is put again.
+		local sized = ("%.2f:%.2f"):format(type(w) == "number" and w * k or 0, type(h) == "number" and h * k or 0)
+		if anchor.sized ~= sized then
+			anchor.sized = sized
+			if not first and not InCombatLockdown() then
+				for _, fn in ipairs(anchored) do ns.Guard("prompt move attached", fn) end
+			end
+		end
 	else
 		-- The client cannot say where the prompt is yet: with it, until it can.
 		anchor:SetAllPoints(b)
@@ -912,7 +1061,7 @@ local function Keep(change, x, y)
 	for _, f in ipairs(followers) do ns.Guard("prompt move followers", f.pin, dx, dy) end
 end
 
-local SPEC = {}
+local SPEC = { id = "prompt", presets = true }
 
 function SPEC.name() return L["Buff prompt"] end
 function SPEC.where()
@@ -987,6 +1136,42 @@ function SPEC.back()
 	end)
 end
 
+-- The prompt's own place and scale are one step of undo with everything else.
+Mover.Track({
+	get = function()
+		local p = ns.db.profile.prompt
+		return { point = p.point, relPoint = p.relPoint, x = p.x, y = p.y, scale = p.scale }
+	end,
+	set = function(d)
+		if InCombatLockdown() then return end
+		local p = ns.db.profile.prompt
+		p.point, p.relPoint, p.x, p.y, p.scale = d.point, d.relPoint, d.x, d.y, d.scale
+		Prompt:ApplyStyle()
+	end,
+})
+
+-- The buff prompt's size, and its box { cx, cy, hw, hh } from the middle of the screen,
+-- in UIParent's units; what attached frames are placed from.
+function PromptMove.Size() return SPEC.size() end
+function PromptMove.Box()
+	local x, y = CentreNow()
+	local w, h = SPEC.size()
+	if not (x and w) then return nil end
+	return { x, y, w / 2, h / 2 }
+end
+
+-- Where a w x h frame attached on `side` of the prompt sits from the prompt's centre.
+function PromptMove.AttachOffset(side, w, h)
+	local pw, ph = PromptMove.Size()
+	if not (pw and ph) then return nil end
+	local gap = Mover.GAP
+	if side == "right" then return pw / 2 + gap + w / 2, 0 end
+	if side == "left" then return -(pw / 2 + gap + w / 2), 0 end
+	if side == "above" then return 0, ph / 2 + gap + h / 2 end
+	if side == "under" then return 0, -(ph / 2 + gap + h / 2) end
+	return nil
+end
+
 -- The overlay on the prompt that takes the drag and the clicks while it is moved:
 -- a plain frame over the button (the button's own scripts stay as they are).
 local function Handle()
@@ -1013,10 +1198,6 @@ local HOST = {
 PromptMove.host = HOST
 
 function HOST.title() return L["Moving Manners"] end
-
-function HOST.how()
-	return L["Drag anything you see where you want it. Arrow keys nudge the one you clicked (Shift: 10). Right-click one to type its place. Hold Alt to drag without snapping. Done or Escape ends the move."]
-end
 
 function PromptMove.RegisterProvider(p)
 	providers[#providers + 1] = p
@@ -1063,7 +1244,81 @@ function HOST.done()
 end
 PromptMove.Finish = HOST.done
 
+-- Close without saving: everything as it was when the move opened, then the same end as
+-- Save and close.
+function HOST.discard()
+	if Mover.Dirty() then Mover.Revert() end
+	HOST.done()
+end
+PromptMove.Discard = HOST.discard
+
 function HOST.refresh() PromptMove.Sync() end
+
+-- A frame held over the slot beside the prompt makes the prompt glow.
+function Mover.OnAttachHint(side)
+	local h = handle
+	if not h then return end
+	local on = side ~= nil
+	if (h.glow == true) ~= on then
+		h.glow = on or nil
+		Paint(h)
+	end
+end
+
+-- The scale the place panel's slider sets (the same value as Look's Scale).
+function PromptMove.SetScale(value)
+	local p = ns.db and ns.db.profile.prompt
+	if not p or InCombatLockdown() or type(value) ~= "number" then return end
+	p.scale = value
+	Prompt:ApplyStyle()
+	if ns.RefreshOptionsDisplay then ns.Guard("options repaint", ns.RefreshOptionsDisplay) end
+end
+
+-- After a preset: the bar and the outlines say where things are now.
+function PromptMove.AfterPrompt()
+	if Mover.PaintBar then Mover.PaintBar() end
+end
+
+-- Who sits on `side` of the prompt, attached: a provider says { id = side } for what it
+-- holds attached. Nothing but the id asking is skipped.
+function PromptMove.AttachTaken(side, notId)
+	for _, p in ipairs(providers) do
+		if p.attached then
+			for id, at in pairs(p.attached()) do
+				if at == side and id ~= notId then return id end
+			end
+		end
+	end
+	return nil
+end
+
+-- One chip for every frame in the move, in the bar: { name, on, why, frame() }. A frame
+-- of a module that is not loaded, or whose switch is off, is listed off, with the reason.
+function PromptMove.Frames()
+	local out = { { name = L["Buff prompt"], on = true, frame = function() return handle end } }
+	local have = {}
+	for _, p in ipairs(providers) do
+		if p.module then have[p.module] = true end
+		if p.frames then
+			for _, e in ipairs(p.frames()) do out[#out + 1] = e end
+		end
+	end
+	if not have.combat then
+		local why = L["Needs the %s module."]:format(L["In a fight"])
+		out[#out + 1] = { name = L["Combat prompt"], on = false, why = why }
+		out[#out + 1] = { name = L["Fight buttons"], on = false, why = why }
+	end
+	if not have.mybuffs then
+		out[#out + 1] = { name = L["Consumables button"], on = false, why = L["Needs the %s module."]:format(L["My own buffs"]) }
+	end
+	for _, e in ipairs(out) do
+		e.pick = e.pick or function()
+			local f = e.frame and e.frame()
+			if f then Mover.Select(f) end
+		end
+	end
+	return out
+end
 
 function HOST.closed()
 	if handle then

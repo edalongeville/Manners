@@ -16,17 +16,17 @@ TOOLS = N + "the grid and snap switches are in the options and on the bar"
 TIMER = N + "a look shown goes by itself, the move stays until Done"
 
 mutate("Prompt/Move.lua",
-       "\t\tif d <= SNAP and (not bestD or d < bestD) then best, bestD, line = t - o, d, shown end\n",
-       "\t\tif d <= SNAP and not bestD then best, bestD, line = t - o, d, shown end\n",
+       "\t\tif d <= SNAP and (not bestD or d < bestD) then best, bestD, line, why = t - o, d, shown, label end\n",
+       "\t\tif d <= SNAP and not bestD then best, bestD, line, why = t - o, d, shown, label end\n",
        "combat-placement: the first line in reach wins over a nearer one",
        expect=SNAP, script=S)
 mutate("Prompt/Move.lua",
-       "\t\tTry(-half, c + h + GAP, c + h + GAP)\n",
+       "\t\tTry(-half, c + h + GAP, c + h + GAP, name and (i == 1 and L[\"Beside %s\"] or L[\"Just above %s\"]):format(name) or nil)\n",
        "",
        "combat-placement: no snap a gap beside another card",
        expect=SNAP, script=S)
 mutate("Prompt/Move.lua",
-       "\t\tTry(0, centre, centre)\n",
+       "\t\tTry(0, centre, centre, L[\"Middle of the screen\"])\n",
        "",
        "combat-placement: no snap to the middle of the screen",
        expect=SNAP, script=S)
@@ -41,13 +41,13 @@ mutate("Prompt/Move.lua",
        "combat-placement: the grid snaps nothing",
        expect=SNAP, script=S)
 mutate("Prompt/Move.lua",
-       "\tGuides(gx, gy, d.px, d.py)\n",
-       "\tGuides(nil, nil, d.px, d.py)\n",
+       "\tGuides(gx, gy, d.px, d.py, wx, wy, side, d)\n",
+       "\tGuides(nil, nil, d.px, d.py, wx, wy, side, d)\n",
        "combat-placement: no guide line while dragging",
        expect=DRAG, script=S)
 mutate("Prompt/Move.lua",
-       "\tif Mover.SnapOn() and not (IsAltKeyDown and IsAltKeyDown()) then\n",
-       "\tif Mover.SnapOn() then\n",
+       "\tlocal snapped = Mover.SnapOn() and not (IsAltKeyDown and IsAltKeyDown())\n",
+       "\tlocal snapped = Mover.SnapOn()\n",
        "combat-placement: Alt does not drag freely",
        expect=DRAG, script=S)
 mutate("Prompt/Move.lua",

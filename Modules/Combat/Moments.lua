@@ -63,6 +63,7 @@ local ns = assert(MannersAPI and MannersAPI:ModuleContext("combat"), "Manners mo
 local L = ns.L
 local Prompt = ns.Prompt
 local PromptMove = assert(ns.PromptMove, "the core's move tools load first")
+local Layout = assert(ns.CombatLayout, "Layout.lua loads first")
 local R = Prompt.regions
 local Sense = ns.Sense
 local Card = ns.MomentCard
@@ -1178,8 +1179,11 @@ function Moments.Pin(dx, dy)
 	local m = db and db.moments
 	if InCombatLockdown() or type(m) ~= "table" then return end
 	local _, H = Moments.CardSize(db.prompt)
-	m.promptX = Round((tonumber(m.promptX) or 0) - dx)
-	m.promptY = Round((tonumber(m.promptY) or DefaultY(H)) - dy)
+	-- A row attached to the buff prompt moves with it (its start is read from the side).
+	if not Layout.AttachGet("@row") then
+		m.promptX = Round((tonumber(m.promptX) or 0) - dx)
+		m.promptY = Round((tonumber(m.promptY) or DefaultY(H)) - dy)
+	end
 	for _, at in pairs(type(m.places) == "table" and m.places or {}) do
 		if type(at) == "table" and tonumber(at.x) and tonumber(at.y) then
 			at.x, at.y = at.x - dx, at.y - dy
@@ -1244,6 +1248,7 @@ function Moments.ForgetRow()
 	local db = Profile()
 	if InCombatLockdown() or not (db and type(db.moments) == "table") then return false end
 	db.moments.promptX, db.moments.promptY = nil, nil
+	Layout.AttachSet("@row", nil)
 	Place(db.prompt)
 	return true
 end
@@ -1256,6 +1261,7 @@ function Moments.ForgetCard(slot)
 		db.moments.places[slot.row.key] = nil
 		if next(db.moments.places) == nil then db.moments.places = nil end
 	end
+	Layout.AttachSet(slot.row.key, nil)
 	Place(db.prompt)
 	return true
 end
@@ -1519,6 +1525,30 @@ Place = function(p)
 	elseif grow == "up" then dx, dy = 0, H + ROW_GAP
 	elseif grow == "down" then dx, dy = 0, -(H + ROW_GAP) end
 	local ax, ay = tonumber(moments.promptX) or 0, tonumber(moments.promptY) or DefaultY(H)
+	-- Attached beside the buff prompt (the move's place panel, a drop in the slot): the
+	-- row starts there, and follows the prompt.
+	local rowSide = Layout.AttachGet("@row")
+	if rowSide then
+		local rx, ry = PromptMove.AttachOffset(rowSide, W, H)
+		if rx then
+			ax, ay = Round(rx), Round(ry)
+			at:ClearAllPoints()
+			at:SetPoint("CENTER", origin, "CENTER", ax, ay)
+		end
+	end
+	-- A card attached to the buff prompt has the place the side gives it.
+	if free and type(moments.attach) == "table" then
+		local own = {}
+		for k, v in pairs(places) do own[k] = v end
+		for _, slot in ipairs(order) do
+			local side = Layout.AttachGet(slot.row.key)
+			if side then
+				local x, y = PromptMove.AttachOffset(side, W, H)
+				if x then own[slot.row.key] = { x = Round(x), y = Round(y) } end
+			end
+		end
+		places = own
+	end
 	-- In one spot with two or more cards they sit one after another from the spot, in a
 	-- single line.
 	local fits, perLine, lines = Fit(order, free, places, ax, ay, dx, dy, W, H,
@@ -1589,6 +1619,7 @@ function Moments:ResetPosition()
 	if InCombatLockdown() or not db or type(db.moments) ~= "table" then return false end
 	db.moments.promptX, db.moments.promptY = nil, nil
 	db.moments.places = nil
+	db.moments.attach = nil
 	self:Refresh()
 	return true
 end

@@ -103,13 +103,31 @@ local function Arm(entry)
 	armedMacro = macro
 end
 
+-- Attached to a side of the buff prompt (the move's place panel): hung on the prompt's own
+-- spot (a plain frame, never a region), the side's place for a button this size.
+local SIDES = { left = true, right = true, above = true, under = true }
+local function AttachedAt(s)
+	local side = SIDES[s.attach] and s.attach or nil
+	if not side then return nil end
+	local size = tonumber(s.size) or 48
+	local ox, oy = PromptMove.AttachOffset(side, size, size)
+	if not ox then return nil end
+	return math.floor(ox + 0.5), math.floor(oy + 0.5)
+end
+
 local function Place(db)
 	local s = db.supplies
-	local key = table.concat({ tostring(s.point), tostring(s.relPoint), tostring(s.x), tostring(s.y), tostring(s.size) }, ":")
+	local ax, ay = AttachedAt(s)
+	local key = table.concat({ tostring(s.point), tostring(s.relPoint), tostring(s.x), tostring(s.y), tostring(s.size),
+		tostring(ax), tostring(ay) }, ":")
 	if key == placedKey then return end
 	placedKey = key
 	button:ClearAllPoints()
-	button:SetPoint(s.point or "BOTTOM", UIParent, s.relPoint or "BOTTOM", tonumber(s.x) or 0, tonumber(s.y) or 0)
+	if ax then
+		button:SetPoint("CENTER", PromptMove.Anchor(), "CENTER", ax, ay)
+	else
+		button:SetPoint(s.point or "BOTTOM", UIParent, s.relPoint or "BOTTOM", tonumber(s.x) or 0, tonumber(s.y) or 0)
+	end
 	button:SetSize(s.size, s.size)
 end
 
@@ -363,7 +381,31 @@ end
 function SPEC.canDrag() return Mover.IsOpen(PromptMove.host) and not InCombatLockdown() end
 function SPEC.targets()
 	local sw = UIParent:GetWidth()
-	return {}, Limit(), type(sw) == "number" and { 0, 0 } or nil
+	-- Beside the buff prompt it lines up with it, and sits in the slots that attach it.
+	local box = PromptMove.Box()
+	local boxes = box and { { box[1], box[2], box[3], box[4], L["the buff prompt"] } } or {}
+	return boxes, Limit(), type(sw) == "number" and { 0, 0 } or nil
+end
+SPEC.id = "@supplies"
+SPEC.promptBox = function() return PromptMove.Box() end
+function SPEC.attachGet()
+	local db = Profile()
+	local side = db and db.supplies.attach
+	return SIDES[side] and side or nil
+end
+function SPEC.attachSet(side)
+	local db = Profile()
+	if not db or InCombatLockdown() or (side ~= nil and not SIDES[side]) then return end
+	local s = db.supplies
+	if side == nil then
+		-- Let go: where it sits becomes its own place.
+		local x, y = CentreNow()
+		s.attach = nil
+		if x then s.point, s.relPoint, s.x, s.y = "CENTER", "CENTER", Round(x), Round(y) end
+	else
+		s.attach = side
+	end
+	Replace()
 end
 function SPEC.nudgeHit()
 	local screen, W, H = Limit(), button:GetWidth(), button:GetHeight()
@@ -380,6 +422,7 @@ function SPEC.save(x, y)
 	if not db or InCombatLockdown() or type(x) ~= "number" or type(y) ~= "number" then return false end
 	local s = db.supplies
 	s.point, s.relPoint, s.x, s.y = "CENTER", "CENTER", Round(x), Round(y)
+	s.attach = nil
 	Replace()
 	return true
 end
@@ -431,7 +474,44 @@ function Supplies.Stop()
 	Mover.Deselect(handle)
 end
 
+-- The place and what it is attached to are one step of undo with the rest of the move.
+Mover.Track({
+	get = function()
+		local db = Profile()
+		local s = db and db.supplies
+		if type(s) ~= "table" then return {} end
+		return { point = s.point, relPoint = s.relPoint, x = s.x, y = s.y, attach = s.attach }
+	end,
+	set = function(d)
+		local db = Profile()
+		if not db or InCombatLockdown() or type(db.supplies) ~= "table" then return end
+		local s = db.supplies
+		s.point, s.relPoint, s.x, s.y, s.attach = d.point, d.relPoint, d.x, d.y, d.attach
+		if button then Replace() end
+	end,
+})
+
+-- The prompt grew or shrank: a button attached to it is put again.
+PromptMove.OnAnchored(function()
+	local db = Profile()
+	if button and db and db.supplies.attach then Replace() end
+end)
+
 PromptMove.RegisterProvider({
+	module = "mybuffs",
+	frames = function()
+		local db = Profile()
+		local why
+		if not joined and not (db and ns.ItemsApart(db)) then
+			why = L["Turn on %s, in %s."]:format(L["Put consumables on a button of their own"], L["My own buffs"])
+		end
+		return { { name = L["Consumables button"], on = joined, why = why, frame = function() return handle end } }
+	end,
+	attached = function()
+		local db = Profile()
+		local side = db and db.supplies.attach
+		return SIDES[side] and { ["@supplies"] = side } or {}
+	end,
 	active = function() return joined end,
 	start = Supplies.Start,
 	stop = Supplies.Stop,
@@ -442,6 +522,7 @@ function Supplies:ResetSpot()
 	local db = Profile()
 	if not db or InCombatLockdown() then return end
 	for k, v in pairs(DEFAULT_SPOT) do db.supplies[k] = v end
+	db.supplies.attach = nil
 	Replace()
 end
 

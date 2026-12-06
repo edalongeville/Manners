@@ -88,6 +88,7 @@ Prompt\Macro.lua
 Prompt\Press.lua
 Prompt\Button.lua
 Prompt\Move.lua
+Prompt\MoveBar.lua
 Prompt\Panel.lua
 Prompt\List.lua
 Prompt\Rows.lua

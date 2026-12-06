@@ -21,7 +21,40 @@ function Layout.Spot(key)
 	local at = type(places) == "table" and key and places[key]
 	local x, y = type(at) == "table" and tonumber(at.x), type(at) == "table" and tonumber(at.y)
 	if x and y then return x, y end
+	-- Attached to a side of the buff prompt: the place that side gives a button this size.
+	local side = Layout.AttachGet(key)
+	if side and db then
+		local size = Layout.Size(db.prompt)
+		local ox, oy = ns.PromptMove.AttachOffset(side, size, size)
+		if ox then return math.floor(ox + 0.5), math.floor(oy + 0.5) end
+	end
 	return nil
+end
+
+-- A frame of the move that moves with the buff prompt: moments.attach[key] is the side
+-- of the prompt it sits on ("left", "right", "above", "under"), nil for none.
+local SIDES = { left = true, right = true, above = true, under = true }
+function Layout.AttachGet(key)
+	local db = ns.db and ns.db.profile
+	local attach = db and type(db.moments) == "table" and db.moments.attach
+	local side = type(attach) == "table" and key and attach[key]
+	return SIDES[side] and side or nil
+end
+
+function Layout.AttachSet(key, side)
+	local db = ns.db and ns.db.profile
+	if not (db and type(db.moments) == "table" and key) or (side ~= nil and not SIDES[side]) then return false end
+	local m = db.moments
+	if side == nil then
+		if type(m.attach) == "table" then
+			m.attach[key] = nil
+			if next(m.attach) == nil then m.attach = nil end
+		end
+		return true
+	end
+	m.attach = type(m.attach) == "table" and m.attach or {}
+	m.attach[key] = side
+	return true
 end
 
 -- Beside `relative`, or, for a button with a key, where it was dragged to: from the

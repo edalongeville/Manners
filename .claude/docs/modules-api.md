@@ -37,8 +37,14 @@ spot to place from), `PromptMove.Begin(page)` (every Move control, the one way i
 `PromptMove.Finish` (Done), `PromptMove.OnOptionsLeft(fn)` (what a look shown must end
 with), and `Mover.Open(PromptMove.host)`, `Mover.Close(quiet)`, `Mover.IsOpen`,
 `Mover.ShowGrid`, `Mover.Dress(frame, spec)` (a spec is `name`, `where`, `size`, `origin`,
-`targets`, `canDrag`, `hit`, `nudgeHit`, `save`, `restore`, `back`, `follow`) with the
-tools' names (`Mover.Snap`, `Nudge`, `KeyDown`, ...). Nothing is written on a secure
+`targets`, `canDrag`, `hit`, `nudgeHit`, `save`, `restore`, `back`, `follow`; to be attachable beside the
+buff prompt also `id`, `attachGet`, `attachSet(side)` and `promptBox`) with the
+tools' names (`Mover.Snap`, `Nudge`, `KeyDown`, ...). What a module keeps of its places is one
+`Mover.Track({ get, set })`, so Undo and Close without saving bring it back; a change made
+through the tools is a `Mover.Checkpoint()` first. A provider may also give `module`,
+`frames()` (its chips on the bar, off ones with a reason) and `attached()`; what is attached
+sits at `PromptMove.AttachOffset(side, w, h)` from `PromptMove.Anchor()`, and
+`PromptMove.OnAnchored(fn)` tells it the prompt changed size. Nothing is written on a secure
 frame in a fight.
 
 The saved feature paths remain under `MannersDB` so enabling a module restores

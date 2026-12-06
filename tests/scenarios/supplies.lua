@@ -405,3 +405,39 @@ do
 		if ns.db.profile.ownBuffs.apartName ~= true then fail(scenario, "the reset left the name switch off") end
 	end)
 end
+
+do
+	local scenario = "supplies: attached beside the buff prompt it hangs on the prompt's spot, lets go where it sits, and Undo brings it back"
+	fed(scenario, true, function(ns)
+		ns.addon:HandleSlash("unlock")
+		local h = ns.Supplies:Handle()
+		local spec = h and h.mover
+		if not (spec and spec.attachSet and spec.promptBox) then fail(scenario, "the button's mover has no way to attach") return end
+		local s = ns.db.profile.supplies
+		ns.Mover.Checkpoint()
+		spec.attachSet("left")
+		if s.attach ~= "left" or spec.attachGet() ~= "left" then fail(scenario, "the button was not attached") return end
+		local pts = button(ns).points
+		local last = pts[#pts]
+		if not (last and last[2] == ns.PromptMove.Anchor()) then fail(scenario, "an attached button is not hung on the prompt's spot") end
+		local ox, oy = ns.PromptMove.AttachOffset("left", s.size, s.size)
+		if not (last and ox and last[4] == math.floor(ox + 0.5) and last[5] == math.floor(oy + 0.5)) then
+			fail(scenario, "the button is not in the left slot: " .. tostring(last and last[4]) .. ", " .. tostring(last and last[5]))
+		end
+		if ns.PromptMove.AttachTaken("left", "@fight") ~= "@supplies" then fail(scenario, "the left side is not said to be taken") end
+		-- Let go: where it sits is its own place.
+		ns.Mover.Checkpoint()
+		spec.attachSet(nil)
+		if s.attach ~= nil or s.point ~= "CENTER" then fail(scenario, "letting go kept the attachment or lost the place") end
+		-- Undo twice: attached again, then as it began.
+		ns.Mover.Undo()
+		if s.attach ~= "left" then fail(scenario, "Undo did not bring the attachment back") end
+		ns.Mover.Undo()
+		if s.attach ~= nil or s.point ~= "BOTTOM" then fail(scenario, "Undo did not bring the first place back: " .. tostring(s.point)) end
+		-- Close without saving: back as it was when the move opened.
+		ns.Mover.Checkpoint()
+		spec.attachSet("above")
+		ns.PromptMove.Discard()
+		if s.attach ~= nil or ns.db.profile.prompt.locked ~= true then fail(scenario, "Close without saving kept the attachment") end
+	end)
+end

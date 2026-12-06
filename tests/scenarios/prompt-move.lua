@@ -261,8 +261,13 @@ do
 			Mover.KeyDown(Mover.Keys(), "RIGHT")
 			if p.x ~= -399 then fail(scenario, "no nudge without the combat module: " .. tostring(p.x)) end
 			local keys = Mover.Keys()
+			-- Something moved: Escape asks whether to keep it, and Save and close locks.
 			Mover.KeyDown(keys, "ESCAPE")
-			if p.locked ~= true or Mover.IsOpen() then fail(scenario, "Escape did not lock without the combat module") end
+			if not Mover.AskShown() then fail(scenario, "Escape after a nudge did not ask to keep the new places") end
+			local ask = Mover.AskFrame()
+			ask.save:GetScript("OnClick")(ask.save)
+			if p.locked ~= true or Mover.IsOpen() then fail(scenario, "Save and close did not lock without the combat module") end
+			if p.x ~= -399 then fail(scenario, "Save and close lost the nudge: " .. tostring(p.x)) end
 		end
 	end
 	done()
@@ -309,7 +314,18 @@ do
 		-- Picking a box makes the keys and the readout act on it.
 		a.handle:GetScript("OnMouseDown")(a.handle, "LeftButton")
 		local bar = Mover.Bar(true)
-		if not ((bar.coords:GetText() or ""):find(",", 1, true)) then fail(scenario, "no coordinates for the picked box") end
+		if not ((bar.coords:GetText() or ""):find("X ", 1, true)) then fail(scenario, "no coordinates for the picked box") end
+		-- While it is dragged the readout follows it.
+		do
+			local shown = bar.coords:GetText()
+			local cursor = { 600 + a.placedAt[1], 100 + a.placedAt[2] }
+			rawset(_G, "GetCursorPosition", function() return cursor[1], cursor[2] end)
+			a.handle:GetScript("OnDragStart")(a.handle)
+			cursor[1] = cursor[1] + 60
+			Mover.Step()
+			if bar.coords:GetText() == shown then fail(scenario, "the readout stays put while the picked box is dragged") end
+			Mover.Cancel()
+		end
 		local reset = bar.extras and bar.extras.reset
 		if not (reset and reset:IsShown()) then fail(scenario, "no Reset all on the shared bar") end
 		if bar.extras.layout then fail(scenario, "Each where I drag it is still on the bar") end

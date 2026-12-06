@@ -56,12 +56,13 @@ local function Round(v) return math.floor(v + 0.5) end
 local function Targets(slot)
 	local hw, hh, screen = Moments.Around()
 	local boxes = {}
-	if hw then boxes[1] = { 0, 0, hw, hh } end
+	if hw then boxes[1] = { 0, 0, hw, hh, L["the buff prompt"] } end
 	if slot then
 		for n = 1, Moments.MAX do
 			local o = Moments:Slot(n)
 			if o and o ~= slot and o.armed and o.placedAt and o.placedSize and o.button:IsShown() then
-				boxes[#boxes + 1] = { o.placedAt[1], o.placedAt[2], o.placedSize[1] / 2, o.placedSize[2] / 2 }
+				boxes[#boxes + 1] = { o.placedAt[1], o.placedAt[2], o.placedSize[1] / 2, o.placedSize[2] / 2,
+					tostring(o.name or o.row.key) }
 			end
 		end
 	end
@@ -91,7 +92,7 @@ end
 
 -- The spec the tools take for a card's handle (slot) or the spot's box (nil).
 local function SpecFor(frame, slot)
-	local spec = {}
+	local spec = { id = slot and slot.row.key or "@row" }
 	function spec.name() return Name(slot) end
 	function spec.where()
 		if slot then return slot.placedAt end
@@ -125,6 +126,35 @@ local function SpecFor(frame, slot)
 		spec.backLabel = L["Reset"]
 	end
 	spec.hint = L["From the buff prompt's centre, in points: right and up are positive."]
+	-- Beside the buff prompt, attached: it moves with the prompt.
+	function spec.promptBox()
+		local hw, hh = Moments.Around()
+		return hw and { 0, 0, hw, hh } or nil
+	end
+	function spec.attachGet() return Layout.AttachGet(spec.id) end
+	function spec.attachSet(side)
+		local db = Profile()
+		if InCombatLockdown() or not (db and type(db.moments) == "table") then return end
+		local m = db.moments
+		if side == nil then
+			-- Let go: where it sits becomes its own place.
+			local at = slot and slot.placedAt or Moments.rowAt
+			Layout.AttachSet(spec.id, nil)
+			if at and slot then
+				m.places = type(m.places) == "table" and m.places or {}
+				m.places[spec.id] = { x = Round(at[1]), y = Round(at[2]) }
+			elseif at then
+				m.promptX, m.promptY = Round(at[1]), Round(at[2])
+			end
+		else
+			Layout.AttachSet(spec.id, side)
+			if slot and type(m.places) == "table" then
+				m.places[spec.id] = nil
+				if next(m.places) == nil then m.places = nil end
+			end
+		end
+		Moments.Place(db.prompt)
+	end
 	-- A drag let go of unsaved: the cards go back to their places.
 	function spec.restore()
 		local db = Profile()
@@ -185,7 +215,7 @@ local function Cover(handle, button)
 end
 
 local function FightSpec(def, handle)
-	local spec = {}
+	local spec = { id = def.key }
 	local function Button() return def.module():Button() end
 	function spec.name() return def.label() end
 	function spec.where()
@@ -223,6 +253,7 @@ local function FightSpec(def, handle)
 	end
 	function spec.back()
 		SetSpot(def.key, nil)
+		Layout.AttachSet(def.key, nil)
 		def.module().Replace()
 		if ns.CureFight and ns.CureFight.Replace then ns.CureFight.Replace() end
 		Cover(handle, Button())
@@ -240,6 +271,26 @@ local function FightSpec(def, handle)
 		Cover(handle, Button())
 	end
 	spec.hint = L["From the buff prompt's centre, in points: right and up are positive."]
+	function spec.promptBox()
+		local hw, hh = Moments.Around()
+		return hw and { 0, 0, hw, hh } or nil
+	end
+	function spec.attachGet() return Layout.AttachGet(def.key) end
+	function spec.attachSet(side)
+		if InCombatLockdown() then return end
+		if side == nil then
+			-- Let go: where it sits becomes its own place.
+			local x, y = OffsetNow(Button())
+			Layout.AttachSet(def.key, nil)
+			if x then SetSpot(def.key, Round(x), Round(y)) end
+		else
+			Layout.AttachSet(def.key, side)
+			SetSpot(def.key, nil)
+		end
+		def.module().Replace()
+		if ns.CureFight and ns.CureFight.Replace then ns.CureFight.Replace() end
+		Cover(handle, Button())
+	end
 	return spec
 end
 
@@ -366,7 +417,75 @@ end
 
 -- The cards and the fight buttons share the move with the buff prompt: the same bar,
 -- grid, keys and Done (Prompt/Move.lua). What is theirs goes in with them: Reset all.
+-- The frames of the move the bar lists: the combat prompt (a card, or the spot's box in one
+-- spot) and the fight buttons; each off says why.
+local function CardFrame()
+	if not (Moments.Moving() and Moments.AnyArmed()) then return nil end
+	if stacked then
+		local anchor = Moments.Anchor()
+		return anchor:IsMouseEnabled() and anchor or nil
+	end
+	for n = 1, Moments.MAX do
+		local slot = Moments:Slot(n)
+		if slot and slot.handle and slot.handle:IsShown() then return slot.handle end
+	end
+	return nil
+end
+
+local function FightFrame()
+	for _, def in ipairs(FIGHT) do
+		local h = spots[def.key]
+		if h and h:IsShown() then return h end
+	end
+	return nil
+end
+
+-- What the move keeps of the combat frames, one step of undo: the row's start, each card's
+-- own place, the fight buttons' places, and what is attached to the buff prompt.
+local function CopyFlat(t)
+	if type(t) ~= "table" then return nil end
+	local out = {}
+	for k, v in pairs(t) do out[k] = v end
+	return out
+end
+local function CopyPlaces(t)
+	if type(t) ~= "table" then return nil end
+	local out = {}
+	for k, v in pairs(t) do out[k] = type(v) == "table" and { x = v.x, y = v.y } or v end
+	return out
+end
+Mover.Track({
+	get = function()
+		local db = Profile()
+		local m = db and db.moments
+		if type(m) ~= "table" then return {} end
+		return { promptX = m.promptX, promptY = m.promptY, places = CopyPlaces(m.places), attach = CopyFlat(m.attach) }
+	end,
+	set = function(d)
+		local db = Profile()
+		local m = db and db.moments
+		if InCombatLockdown() or type(m) ~= "table" then return end
+		m.promptX, m.promptY, m.places, m.attach = d.promptX, d.promptY, CopyPlaces(d.places), CopyFlat(d.attach)
+		Moments.Place(db.prompt)
+		ReplaceFight()
+	end,
+})
+
 PromptMove.RegisterProvider({
+	module = "combat",
+	frames = function()
+		local card, fight = CardFrame(), FightFrame()
+		return {
+			{ name = L["Combat prompt"], on = card ~= nil, frame = function() return CardFrame() end,
+				why = L["Turn on an action in In a fight to see its card here."] },
+			{ name = L["Fight buttons"], on = fight ~= nil, frame = function() return FightFrame() end,
+				why = L["Turn on a fight button in In a fight."] },
+		}
+	end,
+	attached = function()
+		local db = Profile()
+		return db and type(db.moments) == "table" and type(db.moments.attach) == "table" and db.moments.attach or {}
+	end,
 	-- With a card armed the preview is the move; with none, the fight buttons alone are.
 	active = function() return joined and (Moments.Moving() or not Moments.AnyArmed()) end,
 	start = function()
