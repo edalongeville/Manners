@@ -76,9 +76,9 @@ mutate(WIDGETS, "\th = PlaceOffNote(row, width, h)\n",
        "ux-redesign: a greyed control never says why",
        expect="ux-redesign: a greyed control says which switch greys it", script=S)
 
-mutate(WIDGETS, "\tif off then GameTooltip:AddLine(off, T.hint[1], T.hint[2], T.hint[3], true) end\n",
-       "",
-       "ux-redesign: the tooltip of a greyed control does not say why",
+mutate(WIDGETS, "\tlocal paras = TipParagraphs(row)\n\tif not paras then return end\n",
+       "\tlocal paras = not row.off and TipParagraphs(row)\n\tif not paras then return end\n",
+       "ux-redesign: a greyed control gets no tooltip",
        expect="ux-redesign: a greyed control says which switch greys it", script=S)
 
 mutate(WIDGETS, "\tif not (row.off and item and item.def and item.path) then return nil end\n",

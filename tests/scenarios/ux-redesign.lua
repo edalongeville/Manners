@@ -328,17 +328,21 @@ do
 			end
 		end
 		if not (row.height > tall) then fail(scenario, "the note is drawn over the next row, not under its own") end
-		-- The tooltip says it too.
+		-- The row says it under itself; its tooltip, a second into the hover,
+		-- still opens on a greyed switch and adds what the label leaves out.
 		local lines = {}
 		local tip = GameTooltip
 		local add, show, owner = tip.AddLine, tip.Show, tip.SetOwner
 		tip.AddLine = function(_, text) lines[#lines + 1] = tostring(text) end
 		tip.Show, tip.SetOwner = function() end, function() end
+		ns.WindowLayout.tips["who.groupBuffsUse"] = "A tip for the greyed switch."
+		UI.ShowPage("who")
 		local enter = row.hit and row.hit:GetScript("OnEnter")
 		if enter then enter(row.hit) end
+		Mock.runTimers(2)
 		tip.AddLine, tip.Show, tip.SetOwner = add, show, owner
-		if not table.concat(lines, "\n"):find(label, 1, true) then
-			fail(scenario, "the greyed switch's tooltip does not say why")
+		if not table.concat(lines, "\n"):find("A tip for the greyed switch.", 1, true) then
+			fail(scenario, "a greyed switch gets no tooltip")
 		end
 		s.group = true
 		ns.RefreshOptionsDisplay()

@@ -66,10 +66,10 @@ mutate("Options/Window/Search.lua",
 # --- O5: a greyed control's tooltip -------------------------------------------
 
 mutate("Options/Window/Widgets.lua",
-       "\tif off and desc and W.Trim(off) == W.Trim(desc) then off = nil end\n",
+       "\tset[Norm(W.OffNote(row))] = true\n",
        "",
        "window-fixes38: the tooltip says why twice",
-       expect="window-fixes38: a greyed control's tooltip says its reason once", script=S)
+       expect="window-fixes38: a greyed control says its reason once", script=S)
 
 # --- O6: What Manners can see says why ----------------------------------------
 

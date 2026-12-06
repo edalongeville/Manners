@@ -194,6 +194,9 @@ end
 -- with its switch.
 local function UnderOff(e)
 	if not e.parent or e.subs then return nil end
+	-- A row the layout draws greyed while its switch is off ("Waiting for the
+	-- switch above"), and a row inside a submenu, stay where they are.
+	if e.layout.waiting or e.layout.submenu then return nil end
 	if e.isControl and not UI.Disabled(e.item) then return nil end
 	local p = e.parent
 	while p do
@@ -207,6 +210,14 @@ end
 -- shown while any of its controls is. A rule that throws hides its entry
 -- (UI.Hidden).
 local function ShownByModel(e)
+	-- A submenu's row is there while one of the rows it holds is.
+	if e.layout.members then
+		for _, path in ipairs(e.layout.members) do
+			local w = where[path]
+			if w and ShownByModel(w.e) then return not UI.Hidden(e.item) end
+		end
+		return false
+	end
 	if e.subs then
 		for _, sub in ipairs(e.subs) do
 			if not IsNote(sub) and not UI.Hidden(sub) then return true end
@@ -238,6 +249,9 @@ end
 local function Shown(e)
 	if not ShownByModel(e) then return false end
 	if SimpleHides(e) then return false end
+	-- A row of a submenu is drawn while the submenu is open.
+	local sub = e.layout.submenu
+	if sub and not UI.State().open[ns.WindowWidgets.SubKey(sub)] then return false end
 	return UnderOff(e) == nil
 end
 UI.EntryShown = Shown
@@ -1417,6 +1431,7 @@ function UI.Reveal(path)
 	if w.sec.sub then UI.subOf[w.page] = w.sec.sub.key end
 	if UI.page ~= w.page then UI.ShowPage(w.page) end
 	if w.sec.fold then UI.State().open[w.sec.key] = true end
+	if w.e.layout.submenu then UI.State().open[ns.WindowWidgets.SubKey(w.e.layout.submenu)] = true end
 	UI.Refresh()
 	-- Left out by the simple view: nothing is lost, the full view opens on it.
 	if not UI.RowShown(path) and UI.HiddenBySimple(path) then

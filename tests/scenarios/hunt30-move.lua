@@ -229,6 +229,8 @@ do
 		Mock.tooltip = {}
 		local enter = move:GetScript("OnEnter")
 		if enter then enter(move) end
+		-- ...a second into the hover.
+		Mock.runTimers(2)
 		local tip = table.concat(Mock.tooltip or {}, "\n")
 		if not tip:find("cannot be moved or changed during a fight", 1, true) then
 			fail(scenario, "the button's tooltip does not say why in a fight: " .. tip)

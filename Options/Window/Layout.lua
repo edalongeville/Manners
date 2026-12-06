@@ -1184,6 +1184,20 @@ ns.WindowLayout = {
 		["appearance.classicArtNote"] = { hint = true },
 	},
 
+	-- What a control's tooltip adds, after a second of hover (Widgets.lua,
+	-- TipParagraphs): a sentence, or { when =, what =, on =, off = }, in place
+	-- of its desc. Never the label again, and nothing the page already shows.
+	-- A module adds its own (Modules/Pets/Options.lua).
+	tips = {
+		["who.group"] = L["Members of your party or raid who are missing a buff you can give, within reach of the spell."],
+		["click.enabled"] = L["One line from the set you choose below, said as the spell goes out. Thank-yous and asking for a buff have switches of their own."],
+		["appearance.showCount"] = L["A small number on the prompt: how many more are waiting behind the one shown."],
+		["appearance.showQueue"] = L["The next few people under the prompt, each with why they are offered."],
+		["appearance.classColor"] = L["Names on the prompt and its list in their class's colour, as the game's raid frames show them."],
+		["appearance.showIcon"] = L["Off: only the words show; a press still casts the spell."],
+		["appearance.font"] = L["Every font the game has for your client's language, and any font another addon adds to the shared list."],
+	},
+
 	-- Why a control is greyed out, drawn under it in grey while it is, and in
 	-- its tooltip (Widgets.lua, W.OffNote): for a control greyed by a switch
 	-- that is not the one right above it. A function is asked at paint time,

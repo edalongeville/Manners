@@ -27,6 +27,14 @@ local function AddBeastControls(args)
 		}
 	end
 
+	-- The rows that fold the long runs of switches (Options/Window/Widgets.lua,
+	-- KIND.submenu): the layout gives each its members and its master.
+	local function Menu(key, title, order)
+		args[key] = { type = "description", name = title, order = order, hidden = NotHunter }
+	end
+	Menu("beastCareMenu", L["Looking after it"], 15.9801)
+	Menu("beastHintsMenu", L["Reminders in chat"], 15.9802)
+	Menu("beastMomentsMenu", L["Which moments"], 15.9803)
 	-- The master, built by hand: Toggle greys a row while it is off.
 	args.beastAll = { type = "toggle", name = L["Everything for my pet"],
 		desc = L["Off, Manners leaves your pet to you: no care, no moments, no hints and no Mend Pet button in a fight. Each switch below keeps its own setting for when this is on again."],
@@ -164,6 +172,7 @@ local function AddCompanionControls(args)
 		L["After the gesture, how your companion answers: it nuzzles closer, chirps, spins with joy."], 15.98985)
 	Switch("beastCompanionWords", "companionWords", L["Say a line to my companion"],
 		L["With In character on and lines going in /say, something sweet said to your companion with each moment."], 15.98986)
+	args.beastCompanionMenu = { type = "description", name = L["Which moments"], order = 15.98979, hidden = NoJournal }
 	args.beastCompanion = { type = "toggle", name = L["Moments with my companion"],
 		desc = L["Now and then offers a moment with the companion pet that follows you: hello when it comes out, a pat on the road, a game when you stand still, a cuddle at the inn, a treat for a quest, a celebration when you level up. A press does an emote for it, and says something sweet when In character is on and lines go in /say; it targets it by its name and gives your target back. Never in a fight; letting it pass costs nothing."],
 		order = 15.9898, width = "full", hidden = NoJournal,
@@ -176,20 +185,119 @@ local function AddCompanionControls(args)
 		end }
 end
 
-local COMPANION_SECTION = { key = "pet.companion", title = L["My companion"], items = {
-	"who.beastCompanion", { "who.beastCompanionMode", indent = true }, { "who.beastCompanionPace", indent = true },
-	{ "who.beastCompanionHello", indent = true }, { "who.beastCompanionPraise", indent = true },
-	{ "who.beastCompanionRoad", indent = true }, { "who.beastCompanionPlay", indent = true },
-	{ "who.beastCompanionLevel", indent = true }, { "who.beastCompanionHome", indent = true },
-	{ "who.beastCompanionBack", indent = true }, { "who.beastCompanionQuest", indent = true },
-	{ "who.beastCompanionAnswer", indent = true },
-	{ "who.beastCompanionWords", indent = true },
-} }
+local COMPANION_MOMENTS = { "Hello", "Praise", "Road", "Play", "Level", "Home", "Back", "Quest" }
+local function CompanionSection()
+	local members = {}
+	for _, key in ipairs(COMPANION_MOMENTS) do members[#members + 1] = "who.beastCompanion" .. key end
+	local items = {
+		"who.beastCompanion",
+		{ "who.beastCompanionMode", indent = true, waiting = true },
+		{ "who.beastCompanionPace", indent = true, waiting = true },
+		{ "who.beastCompanionMenu", indent = true, widget = "submenu", master = "who.beastCompanion", members = members },
+	}
+	for _, path in ipairs(members) do
+		items[#items + 1] = { path, indent = 2, submenu = "who.beastCompanionMenu" }
+	end
+	items[#items + 1] = { "who.beastCompanionAnswer", indent = true, waiting = true }
+	items[#items + 1] = { "who.beastCompanionWords", indent = true, waiting = true }
+	return { key = "pet.companion", title = L["My companion"], items = items }
+end
+local COMPANION_SECTION = CompanionSection()
 -- The pieces under the switch, folded into it in the window (Layout.lua, parents).
 local function CompanionParents(layout)
 	for _, key in ipairs({ "Mode", "Pace", "Hello", "Praise", "Road", "Play", "Level", "Home", "Back", "Quest", "Answer", "Words" }) do
 		layout.parents["who.beastCompanion" .. key] = "who.beastCompanion"
 	end
+end
+
+-- What each moment's tooltip adds to its label: when it comes, what it does
+-- (Options/Window/Widgets.lua, TipParagraphs).
+local function AddCompanionTips(layout)
+	layout.tips = layout.tips or {}
+	for path, tip in pairs({
+		["who.beastCompanionHello"] = { when = L["Ten seconds after you log in with it out, or as soon as you summon it."],
+			what = L["You crouch beside it, or greet it with a soft whistle."] },
+		["who.beastCompanionPraise"] = { when = L["A fight of 45 seconds or more ends with your companion out from start to end."],
+			what = L["You tell it well done."] },
+		["who.beastCompanionRoad"] = { when = L["A quarter of an hour on the move without a fight, out of towns and dungeons, not away. How often moments come sets the wait."],
+			what = L["A scratch behind the ears or a pat on the head."] },
+		["who.beastCompanionPlay"] = { when = L["About a minute and a quarter standing still, not away, out of a fight."],
+			what = L["A little game together."] },
+		["who.beastCompanionLevel"] = { when = L["A few seconds after the level-up fanfare."],
+			what = L["You celebrate together."] },
+		["who.beastCompanionHome"] = { when = L["You reach an inn or a city after ten minutes or more away from one; walking in and out at its edge brings nothing."],
+			what = L["You settle down by the fire with it."] },
+		["who.beastCompanionBack"] = { when = L["A few seconds after you are alive again, however you came back."],
+			what = L["A hug for the companion that waited the whole time."] },
+		["who.beastCompanionQuest"] = { when = L["You hand in a quest."],
+			what = L["You slip it a little treat from the reward."] },
+	}) do layout.tips[path] = tip end
+end
+
+local function AddBeastTips(layout)
+	layout.tips = layout.tips or {}
+	for path, tip in pairs({
+		["who.beastPraise"] = { when = L["A fight of 45 seconds or more, or a boss, ends with your pet alive."],
+			what = L["/praise at your pet."] },
+		["who.beastComfort"] = { when = L["A fight ends with your pet under a quarter of its health."],
+			what = L["You kneel and comfort it."] },
+		["who.beastWelcome"] = { when = L["Revive Pet brings your pet back."],
+			what = L["You welcome it home."] },
+		["who.beastHello"] = { when = L["A few seconds after you log in with your pet out."],
+			what = L["/greet at your pet."] },
+		["who.beastRoad"] = { when = L["A quarter of an hour on the move without a fight, out of towns and dungeons. How often moments come sets the wait."],
+			what = L["/pet, a scratch behind the ears."] },
+		["who.beastMissed"] = { when = L["Your pet comes out after three days or more without it."],
+			what = L["/hug; you hold it close after the days apart."] },
+		["who.beastGrown"] = { when = L["Your pet gains a level or its loyalty rises."],
+			what = L["You mark it together."] },
+		["who.beastAnniversary"] = { when = L["7, 30, 100 and 365 days after Manners first met this pet, on the calendar."],
+			what = L["/cuddle and a quiet moment together."] },
+	}) do layout.tips[path] = tip end
+end
+
+-- A row greyed by the switch it waits for says so beside it; the folded runs
+-- say it on the row that opens them.
+local function Waiting(layout, paths, off)
+	layout.offNotes = layout.offNotes or {}
+	for _, path in ipairs(paths) do
+		layout.offNotes[path] = function()
+			if off() then return L["Waiting for the switch above"] end
+		end
+	end
+end
+
+-- Rows inside a submenu: indented, and named for the row that opens it.
+local function Under(items, menu, paths, indent)
+	for _, path in ipairs(paths) do items[#items + 1] = { path, indent = indent or true, submenu = menu } end
+end
+
+local CARE = { "who.beastCall", "who.beastRevive", "who.beastFeed", "who.beastMend", "who.beastMendFight" }
+local HINTS = { "who.beastLeaveFood", "who.beastGrowl", "who.beastTraining" }
+local MOMENTS = { "who.beastPraise", "who.beastComfort", "who.beastWelcome", "who.beastSorry", "who.beastHello",
+	"who.beastMorning", "who.beastRoad", "who.beastPlay", "who.beastShare", "who.beastFamily", "who.beastMissed",
+	"who.beastSaved", "who.beastGrown", "who.beastAnniversary" }
+
+-- Pet care: the switch for everything, the two folded runs under it, then the bond.
+local function CareItems()
+	local items = { "who.beastAll",
+		{ "who.beastCareMenu", widget = "submenu", master = "who.beastAll", members = CARE } }
+	Under(items, "who.beastCareMenu", CARE)
+	items[#items + 1] = { "who.beastHintsMenu", widget = "submenu", master = "who.beastAll", members = HINTS }
+	Under(items, "who.beastHintsMenu", HINTS)
+	items[#items + 1] = { "who.beastBond", indent = true, waiting = true }
+	items[#items + 1] = { "who.beastPace", indent = 2, waiting = true }
+	return items
+end
+
+local function MomentItems()
+	local items = { { "who.beastMomentsMenu", widget = "submenu", master = "who.beastBond", members = MOMENTS } }
+	Under(items, "who.beastMomentsMenu", MOMENTS)
+	for _, path in ipairs({ "who.beastAnswer", "who.beastWords", "who.beastMilestones" }) do
+		items[#items + 1] = { path, waiting = true }
+	end
+	items[#items + 1] = { "who.beastMemory", indent = true }
+	return items
 end
 
 	if ns.Beast and not ns.Beast.IsHunter() and not NoJournal() then
@@ -204,6 +312,9 @@ end
 		}, "modules")
 		ns.WindowLayout.keywords["who.beastCompanion"] = L["companion pet critter emote moment"]
 		CompanionParents(ns.WindowLayout)
+		AddCompanionTips(ns.WindowLayout)
+		Waiting(ns.WindowLayout, { "who.beastCompanionMode", "who.beastCompanionPace", "who.beastCompanionAnswer",
+			"who.beastCompanionWords" }, function() return ns.db.profile.beast.companion ~= true end)
 	end
 
 	if ns.Beast and ns.Beast.IsHunter() then
@@ -216,21 +327,8 @@ end
 			blurb = L["Looking after your pet, and the moments you share with it."],
 			icon = "Interface\\AddOns\\Manners\\Textures\\Menu\\Pet",
 			sections = {
-				{ key = "pet.care", title = L["Looking after my pet"], items = {
-					"who.beastAll",
-					{ "who.beastCall", indent = true }, { "who.beastRevive", indent = true },
-					{ "who.beastFeed", indent = true }, { "who.beastMend", indent = true },
-					{ "who.beastMendFight", indent = true }, { "who.beastLeaveFood", indent = true },
-					{ "who.beastGrowl", indent = true }, { "who.beastTraining", indent = true },
-					{ "who.beastBond", indent = true }, { "who.beastPace", indent = 2 },
-				} },
-				{ key = "pet.moments", title = L["Each moment with my pet"], fold = true, items = {
-					"who.beastPraise", "who.beastComfort", "who.beastWelcome", "who.beastSorry",
-					"who.beastHello", "who.beastMorning", "who.beastRoad", "who.beastPlay",
-					"who.beastShare", "who.beastFamily", "who.beastMissed", "who.beastSaved",
-					"who.beastGrown", "who.beastAnniversary", "who.beastAnswer", "who.beastWords",
-					"who.beastMilestones", { "who.beastMemory", indent = true },
-				} },
+				{ key = "pet.care", title = L["Looking after my pet"], items = CareItems() },
+				{ key = "pet.moments", title = L["Each moment with my pet"], fold = true, items = MomentItems() },
 				COMPANION_SECTION,
 			},
 		}
@@ -267,4 +365,11 @@ end
 		coreLayout.keywords["appearance.mendInFight"] = L["hunter pet mend fight button key"]
 		coreLayout.keywords["who.beastCompanion"] = L["companion pet critter emote moment"]
 		CompanionParents(coreLayout)
+		AddCompanionTips(coreLayout)
+		AddBeastTips(coreLayout)
+		Waiting(coreLayout, { "who.beastCompanionMode", "who.beastCompanionPace", "who.beastCompanionAnswer",
+			"who.beastCompanionWords" }, function() return ns.db.profile.beast.companion ~= true end)
+		Waiting(coreLayout, { "who.beastBond" }, function() return ns.db.profile.beast.all == false end)
+		Waiting(coreLayout, { "who.beastPace", "who.beastAnswer", "who.beastWords", "who.beastMilestones" },
+			function() return ns.db.profile.beast.all == false or ns.db.profile.beast.bond ~= true end)
 	end

@@ -608,32 +608,129 @@ function W.OffNote(row)
 	return note
 end
 
--- The control's name in gold and its desc under it, where it has one, and
--- why it is greyed out while it is.
+-- The delayed tooltip. A control's tooltip comes after about a second of
+-- hover and only adds: what the label does not say. It never repeats the
+-- label, and stays silent when the page already shows its text (a note on
+-- the page, the reason a greyed row gives under itself). The text is the
+-- layout's `tips[path]` (a sentence, or a table of when / what / on / off
+-- parts) or else the control's desc. Why a control is greyed is drawn under
+-- it (PlaceOffNote), never only here.
+W.TIP_DELAY = 1
+local tipState = { id = 0, shown = false }
+
+-- Lower-case words and numbers only, for comparing two texts.
+local function Norm(s)
+	s = tostring(s or ""):gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", "")
+	s = s:gsub("[%c%p%s]+", " "):gsub("^ ", ""):gsub(" $", "")
+	return s:lower()
+end
+W.TipNorm = Norm
+
+local function Hex(c)
+	return ("|cff%02x%02x%02x"):format(math.floor(c[1] * 255 + 0.5), math.floor(c[2] * 255 + 0.5), math.floor(c[3] * 255 + 0.5))
+end
+
+-- The texts the page draws as notes beside its rows: the description rows
+-- shown, and the reason under this greyed row.
+local function PageTexts(row)
+	local set = {}
+	local ui = ns.WindowUI
+	local state = ui and ui.State and ui.State()
+	local model = state and ui.Model and ui.Model(state.page)
+	for _, sec in ipairs(model and model.sections or {}) do
+		for _, e in ipairs(sec.entries) do
+			local r = e.row
+			if r and r.frame and r.frame:IsShown() then
+				if r.kind == "description" and r.text then set[Norm(r.text:GetText())] = true end
+			end
+		end
+	end
+	set[Norm(W.OffNote(row))] = true
+	set[""] = nil
+	return set
+end
+
+-- A tip's sentences, the ones that only say the label left out.
+local function Sentences(text, label)
+	local out = {}
+	text = W.Trim(text)
+	local pos = 1
+	while pos <= #text do
+		local s, e = text:find("^.-[%.!%?]%s+", pos)
+		local piece = s and text:sub(s, e) or text:sub(pos)
+		pos = (s and e or #text) + 1
+		piece = W.Trim(piece)
+		local n = Norm(piece)
+		if n ~= "" and not (label ~= "" and (n == label or (#n <= #label and label:find(n, 1, true)))) then
+			out[#out + 1] = piece
+		end
+	end
+	return table.concat(out, " ")
+end
+
+-- The paragraphs a control's tooltip carries, or nil when it has nothing to add.
+local function TipParagraphs(row)
+	local item = row.item
+	if not (item and item.def and item.path) then return nil end
+	local tips = ns.WindowLayout and ns.WindowLayout.tips
+	local entry = tips and tips[item.path]
+	local label = Norm(W.Trim(Bind().Text(item, "name")))
+	local shown = PageTexts(row)
+	local raw = entry
+	if type(entry) == "table" then
+		raw = table.concat({ entry.when or "", entry.what or "", entry.on or "", entry.off or "" }, " ")
+	elseif entry == nil then
+		raw = Bind().Text(item, "desc")
+	end
+	if type(raw) ~= "string" or W.Trim(raw) == "" or shown[Norm(raw)] then return nil end
+	local paras = {}
+	if type(entry) == "table" then
+		local label_of = { when = ns.L["When:"], what = ns.L["What:"], on = ns.L["On:"], off = ns.L["Off:"] }
+		for _, key in ipairs({ "when", "what", "on", "off" }) do
+			local text = entry[key] and Sentences(entry[key], label) or ""
+			if text ~= "" then paras[#paras + 1] = Hex(T.hint) .. label_of[key] .. "|r " .. text end
+		end
+	else
+		local text = Sentences(raw, label)
+		if text ~= "" then paras[1] = text end
+	end
+	if #paras == 0 then return nil end
+	return paras
+end
+
 local function TipShow(owner)
 	local row = owner.row
 	if not (row and row.item and row.item.def) then return end
-	local desc = Bind().Text(row.item, "desc")
-	local off = W.OffNote(row)
-	-- A control whose desc is already why it greys (Flash when someone buffs
-	-- me) says it once.
-	if off and desc and W.Trim(off) == W.Trim(desc) then off = nil end
-	if (not desc or desc == "") and not off then return end
+	if owner.IsVisible and not owner:IsVisible() then return end
+	local paras = TipParagraphs(row)
+	if not paras then return end
 	GameTooltip:SetOwner(owner, "ANCHOR_RIGHT")
-	local name = W.Trim(Bind().Text(row.item, "name"))
-	if name ~= "" then GameTooltip:AddLine(name, T.gold[1], T.gold[2], T.gold[3]) end
-	if desc and desc ~= "" then GameTooltip:AddLine(desc, 1, 1, 1, true) end
-	if off then GameTooltip:AddLine(off, T.hint[1], T.hint[2], T.hint[3], true) end
+	for _, text in ipairs(paras) do GameTooltip:AddLine(text, 1, 1, 1, true) end
 	GameTooltip:Show()
+	tipState.shown = true
+end
+
+-- Put away a tooltip shown, or one still waiting for its second.
+function W.HideTip()
+	tipState.id = tipState.id + 1
+	if tipState.shown then
+		tipState.shown = false
+		GameTooltip:Hide()
+	end
 end
 
 local function TipEnter(owner)
 	if owner.hover then owner.hover(owner, true) end
-	TipShow(owner)
+	tipState.id = tipState.id + 1
+	local id = tipState.id
+	C_Timer.After(W.TIP_DELAY, function()
+		if tipState.id == id then ns.Guard("options tooltip", TipShow, owner) end
+	end)
 end
 
 local function TipLeave(owner)
 	if owner.hover then owner.hover(owner, false) end
+	W.HideTip()
 	GameTooltip:Hide()
 end
 
@@ -651,6 +748,8 @@ function W.Tip(frame, row, hover)
 	W.TipsWhileOff(frame)
 	frame:SetScript("OnEnter", function(self) ns.Guard("options tooltip", TipEnter, self) end)
 	frame:SetScript("OnLeave", function(self) ns.Guard("options tooltip", TipLeave, self) end)
+	-- A press puts the tooltip away, as a scroll or a page change does.
+	if frame.HookScript then frame:HookScript("OnMouseDown", function() W.HideTip() end) end
 end
 
 ---------------------------------------------------------------------------
@@ -1229,4 +1328,140 @@ KIND.toggle = {
 		return h
 	end,
 	Natural = function(row) return (row.textX or 0) + W.Measure(row.label) + SW_W + (row.wordless and 0 or SW_WORD) + 12 end,
+}
+
+---------------------------------------------------------------------------
+-- submenu: a row that opens a nested list
+---------------------------------------------------------------------------
+
+-- A long run of switches under one master folds into a row of its own: its
+-- title, "3 of 5 on" at the right (or "Waiting for the switch above" while the
+-- master is off) and a caret. Open, All on and All off sit under it, and the
+-- layout's rows that name it (`submenu = <this row's path>`) follow it, drawn
+-- only while it is open. The layout gives the row `members` (the paths it
+-- counts and sets) and `master` (the switch they wait for).
+local SUB_H, SUB_BTN_H = 46, 30
+
+-- The state key a submenu's open flag is kept under, with the folds'.
+function W.SubKey(path) return "sub:" .. tostring(path) end
+
+local function SubOpen(row)
+	local ui = ns.WindowUI
+	return ui ~= nil and ui.State().open[W.SubKey(row.item.path)] == true
+end
+
+local function SubItems(row)
+	if not row.members then
+		row.members = {}
+		for _, path in ipairs((row.item.layout or {}).members or {}) do
+			local item = Bind().Item(path, {}, row.ctx)
+			if item then row.members[#row.members + 1] = item end
+		end
+	end
+	return row.members
+end
+
+-- Whether the switch the members wait for is on now, itself waiting for none.
+local function SubLive(row)
+	local path = (row.item.layout or {}).master
+	if not path then return true end
+	row.masterItem = row.masterItem or Bind().Item(path, {}, row.ctx)
+	local item = row.masterItem
+	return item ~= nil and Bind().Value(item) == true and not Bind().Disabled(item)
+end
+
+-- How many of the members drawn are on, and how many are drawn.
+local function SubCount(row)
+	local on, total = 0, 0
+	for _, item in ipairs(SubItems(row)) do
+		if not Bind().Hidden(item) then
+			total = total + 1
+			if Bind().Value(item) == true then on = on + 1 end
+		end
+	end
+	return on, total
+end
+
+local function SubAll(row, value)
+	if not SubLive(row) then return end
+	for _, item in ipairs(SubItems(row)) do
+		if not Bind().Hidden(item) and not Bind().Disabled(item) and (Bind().Value(item) == true) ~= value then
+			Bind().Commit(item, value)
+		end
+	end
+	if row.ctx.Repaint then row.ctx.Repaint() end
+end
+
+local function SubClicked(row)
+	local ui = ns.WindowUI
+	if not ui then return end
+	local open = ui.State().open
+	local key = W.SubKey(row.item.path)
+	open[key] = not open[key] or nil
+	if row.ctx.Repaint then row.ctx.Repaint() end
+end
+
+KIND.submenu = {
+	Build = function(row)
+		local hit = CreateFrame("Button", nil, row.frame)
+		hit:RegisterForClicks("LeftButtonUp")
+		hit:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, 0)
+		W.Solid(hit, "BACKGROUND", 1, T.well):SetAllPoints(hit)
+		W.Border(hit, T.rule)
+		W.Solid(hit, "HIGHLIGHT", nil, T.hover):SetAllPoints(hit)
+		row.label = W.Text(hit, T.fonts.label, T.ink)
+		row.label:SetPoint("LEFT", hit, "LEFT", 14, 0)
+		row.label:SetWordWrap(false)
+		row.summary = W.Text(hit, T.fonts.disabledSmall, T.hint)
+		row.summary:SetJustifyH("RIGHT")
+		row.summary:SetWordWrap(false)
+		row.summary:SetPoint("RIGHT", hit, "RIGHT", -34, 0)
+		row.chevron = hit:CreateTexture(nil, "ARTWORK")
+		row.chevron:SetTexture("Interface\ChatFrame\ChatFrameExpandArrow")
+		row.chevron:SetSize(12, 12)
+		Colour(row.chevron, T.hint)
+		row.chevron:SetPoint("RIGHT", hit, "RIGHT", -12, 0)
+		hit:SetScript("OnClick", function() ns.Guard("options submenu", SubClicked, row) end)
+		W.Tip(hit, row)
+		row.hit = hit
+		row.allOn = W.Button(row.frame, ns.L["All on"], function() SubAll(row, true) end)
+		row.allOff = W.Button(row.frame, ns.L["All off"], function() SubAll(row, false) end)
+		-- Why the two buttons and the rows under them are greyed.
+		row.wait = W.Text(row.frame, T.fonts.small, T.hint)
+		row.wait:SetWordWrap(false)
+		row.wait:SetText(ns.L["Waiting for the switch above"])
+	end,
+	Refresh = function(row)
+		row.label:SetText(W.Trim(W.Name(row)))
+		local live, open = SubLive(row), SubOpen(row)
+		local on, total = SubCount(row)
+		row.live, row.opened = live, open
+		row.summary:SetText(live and ns.L["%d of %d on"]:format(on, total) or ns.L["Waiting for the switch above"])
+		if open then
+			row.chevron:SetTexCoord(0, 1, 1, 1, 0, 0, 1, 0)
+		else
+			row.chevron:SetTexCoord(0, 1, 0, 1)
+		end
+		for _, b in ipairs({ row.allOn, row.allOff }) do
+			b:SetShown(open)
+			b:SetEnabled(live)
+			W.ButtonLook(b)
+		end
+		row.wait:SetShown(open and not live)
+	end,
+	Layout = function(row, width)
+		row.hit:SetSize(width, SUB_H)
+		row.label:SetWidth(math.max(40, width - 14 - math.ceil(W.Measure(row.summary)) - 34 - 12))
+		if not row.opened then return SUB_H end
+		row.allOn:ClearAllPoints()
+		row.allOn:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(SUB_H + 6))
+		row.allOff:ClearAllPoints()
+		row.allOff:SetPoint("LEFT", row.allOn, "RIGHT", 8, 0)
+		row.wait:ClearAllPoints()
+		row.wait:SetPoint("LEFT", row.allOff, "RIGHT", 14, 0)
+		row.allOn:SetHeight(SUB_BTN_H)
+		row.allOff:SetHeight(SUB_BTN_H)
+		return SUB_H + 6 + SUB_BTN_H + 4
+	end,
+	Natural = function() return 300 end,
 }

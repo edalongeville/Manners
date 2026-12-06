@@ -196,10 +196,11 @@ do
 end
 
 -- ------------------------------------------------------------------ O5
--- Flash when someone buffs me greys for the reason its tooltip already
--- gives, and the tooltip said it twice.
+-- Flash when someone buffs me greys for the reason its desc already gives:
+-- the row says it under itself, and its tooltip, a second into the hover, does
+-- not say it again.
 do
-	local scenario = "window-fixes38: a greyed control's tooltip says its reason once"
+	local scenario = "window-fixes38: a greyed control says its reason once"
 	session(scenario, { page = "appearance" }, function(ns, UI)
 		local p = ns.db.profile.prompt
 		p.style, p.accentMode, p.showIcon, p.effects = "glass", "icon", false, "calm"
@@ -232,6 +233,7 @@ do
 				entered = true
 			end
 		end
+		Mock.runTimers(2)
 		tip.AddLine, tip.Show, tip.SetOwner = add, show, owner
 		if not entered then
 			local keys = {}
@@ -246,8 +248,9 @@ do
 		for _, line in ipairs(lines) do
 			if line == reason then times = times + 1 end
 		end
+		if row.offNote and row.offNote:IsShown() and row.offNote:GetText() == reason then times = times + 1 end
 		if times ~= 1 then
-			fail(scenario, ("the tooltip says why %d times: %s"):format(times, table.concat(lines, " / ")))
+			fail(scenario, ("the row and its tooltip say why %d times: %s"):format(times, table.concat(lines, " / ")))
 		end
 	end)
 end

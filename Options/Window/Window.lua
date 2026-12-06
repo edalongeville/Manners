@@ -446,6 +446,7 @@ end
 function UI.ScrollTo(y)
 	local view = UI.view
 	y = math.max(0, math.min(tonumber(y) or 0, view.range or 0))
+	if view.scrollY ~= y then ns.WindowWidgets.HideTip() end
 	view.scrollY = y
 	view.scroll:SetVerticalScroll(y)
 	ns.WindowWidgets.PlaceThumb(view.bar)
@@ -677,6 +678,7 @@ local function Hidden()
 	UI.session.stoppedPreview = false
 	UI.EndPeek()
 	if UI.CloseResults then UI.CloseResults() end
+	ns.WindowWidgets.HideTip()
 	GameTooltip:Hide()
 	-- Nothing on screen for the prompt's repaint to keep up to date.
 	UI.rightNowPainted = nil
@@ -789,6 +791,7 @@ function UI.ShowPage(id)
 	-- Whatever asked for the page, the search's drop-down is not over it.
 	if UI.LeaveSearch then UI.LeaveSearch() end
 	local was = UI.page
+	ns.WindowWidgets.HideTip()
 	-- The new page is the one in view before the old one's rows are put
 	-- away: the client takes the focus from a box as it is hidden, the box
 	-- commits what was typed in it, and the repaint that asks for must paint

@@ -82,7 +82,10 @@ local function ExpectedGroups()
 	}
 end
 local FLAGS = { indent = true, pair = true, standIn = true, lead = true, columns = true, widget = true, big = true,
-	buttons = true, match = true, right = true, primary = true, hoverPreview = true }
+	buttons = true, match = true, right = true, primary = true, hoverPreview = true,
+	-- A row that folds a run of switches, the switches inside it, and a row
+	-- greyed (not taken away) while its switch is off (Widgets.lua, KIND.submenu).
+	submenu = true, master = true, members = true, waiting = true }
 
 -- What each of the frame's own slots has to be in the model.
 local SLOT_TYPES = {

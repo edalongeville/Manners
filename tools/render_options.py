@@ -77,7 +77,7 @@ MIN_RATIO = 4.5
 TOL = 0.5
 STATES = ("combat", "unlocked", "snoozed", "order", "press", "folds-open", "scrolled", "modal", "search",
           "returning", "topups", "carrying", "big", "wide", "ultrawide", "simple", "offer", "switching", "sub",
-          "platesoff", "learned", "firstrun", "look", "earlier", "tab")
+          "platesoff", "learned", "firstrun", "look", "earlier", "tab", "submenus")
 
 # Faces with the script of the languages Candara has no glyphs for, first in
 # the list for those languages; the Latin faces after them, for what is left.
@@ -1444,7 +1444,7 @@ def main():
     ap.add_argument("--flavour", default="", help="the client, e.g. mists (default: Forever, camelot)")
     ap.add_argument("--pages", default="", help="comma-separated page ids (default: every page)")
     ap.add_argument("--state", action="append", nargs="+", metavar="STATE",
-                    help="combat, unlocked, snoozed, order, press, folds-open, scrolled, modal, returning, topups, carrying, big, "
+                    help="combat, unlocked, snoozed, order, press, folds-open, submenus, scrolled, modal, returning, topups, carrying, big, "
                          "wide (1320 x 720: two columns), ultrawide (a 21:9 screen, 1740 x 720: three), "
                          "simple (the short list a new profile starts on), offer (the line offering it), "
                          "switching (Switch profile automatically on, with two profiles), "

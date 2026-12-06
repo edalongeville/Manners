@@ -15,7 +15,11 @@ stands now. Keep it short: what ships goes to the history file or away.
   `Manners-wt-menu2`, branch `menu-v2` (master plus PRODUCT.md and DESIGN.md under `.agents/context/`). Phase 1
   (pages, names, sidebar) and Phase 2 (the style: flat frame 1100 x 720, DESIGN.md's palette and sizes, labelled
   switches, folds with a summary, Ctrl F, the gilt WindowDress retired) are built; the Show the prompt and Move
-  buttons still sit in the header until Home (Phase 3) takes them. **Start with `D:/Projects/WOW_Addons/Manners-menu-spec/HANDOFF.md`**: the brief
+  buttons still sit in the header until Home (Phase 3) takes them. Phase 4 (delayed tooltips and sub-menus) is built:
+  a tooltip comes after one second of hover (`W.TIP_DELAY`, Widgets.lua), only adds (the layout's `tips`, or the desc),
+  and is silent on what the page shows; Pets folds its long runs into sub-menu rows (`widget = "submenu"`, `KIND.submenu`)
+  and greys what waits for a switch (`waiting = true`, reason "Waiting for the switch above"). Not done: tooltips on keyboard
+  focus (the window never holds the keyboard while idle), sub-menus on pages other than Pets. **Start with `D:/Projects/WOW_Addons/Manners-menu-spec/HANDOFF.md`**: the brief
   and the twelve phases (structure, style, Home, tooltips and sub-menus, the Look studio, Diagnostics,
   Achievements, the move editor, locales, docs and screenshots, verify, release). The same folder holds the
   HTML mockup (`mockup/menu-v3.html?class=MAGE`), `menu-ia.json` (every page's sections with the real control

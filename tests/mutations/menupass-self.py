@@ -18,8 +18,8 @@ mutate("Modules/MyBuffs/Layout.lua",
        expect="menupass-self: the consumables button's key", script=S)
 
 mutate("Modules/Pets/Options.lua",
-       "\t\t\t\t\t{ \"who.beastFeed\", indent = true }, { \"who.beastMend\", indent = true },\n\t\t\t\t\t{ \"who.beastMendFight\", indent = true }, { \"who.beastLeaveFood\", indent = true },\n",
-       "\t\t\t\t\t{ \"who.beastFeed\", indent = true }, { \"who.beastMend\", indent = true },\n\t\t\t\t\t{ \"who.beastLeaveFood\", indent = true }, { \"who.beastMendFight\", indent = true },\n",
+       "local CARE = { \"who.beastCall\", \"who.beastRevive\", \"who.beastFeed\", \"who.beastMend\", \"who.beastMendFight\" }\n",
+       "local CARE = { \"who.beastCall\", \"who.beastRevive\", \"who.beastFeed\", \"who.beastMendFight\", \"who.beastMend\" }\n",
        "menupass-self: the Mend Pet fight switch is moved away from Mend Pet",
        expect="menupass-self: Mend Pet's two switches", script=S)
 

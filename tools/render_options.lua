@@ -480,6 +480,22 @@ AFTER["folds-open"] = function(ns, _, page)
 	ns.OpenOptions(page)
 end
 
+-- Every sub-menu open (Widgets.lua, KIND.submenu), as a click on each row does it.
+function AFTER.submenus(ns)
+	local UI = ns.WindowUI
+	assert(UI and UI.Refresh, "this tree has no ns.WindowUI.Refresh")
+	for _, p in pairs(ns.WindowLayout and ns.WindowLayout.pages or {}) do
+		for _, section in ipairs(p.sections or {}) do
+			for _, item in ipairs(section.items or {}) do
+				if type(item) == "table" and item.members then
+					UI.State().open[ns.WindowWidgets.SubKey(item[1])] = true
+				end
+			end
+		end
+	end
+	UI.Refresh()
+end
+
 -- The third buff of the Buff order pressed up a place, as a click does it, and
 -- the picture taken a tenth of a second later: the buff that moved is still lit.
 function AFTER.press(ns, _, _, notes)
