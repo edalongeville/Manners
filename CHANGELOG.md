@@ -2,9 +2,11 @@
 
 ## Unreleased
 
-### Fixes
+### Highlights
 - **Moments with your companion:** when the emote finds no companion by its exact name, the next press
   looks for it by the start of its name instead.
+
+### Fixes
 - **Oath of Light (WoW Forever):** now lasts an hour, as the game's latest build says, so it is offered
   again at the right time.
 
