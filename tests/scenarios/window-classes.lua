@@ -373,7 +373,7 @@ do
 			local row = UI.RowFor(path)
 			if row and not (row.well and row.wellRule) then fail(scenario, path .. " is not drawn as a block") end
 		end
-		if not is(colour("general.howItWorks"), T.ink) then fail(scenario, "Start here's lead is not in the label colour") end
+		if not is(colour("general.howItWorks"), T.inkSoft) then fail(scenario, "Home's introduction is not in the secondary ink") end
 		local auto = UI.RowFor("who.autoNote")
 		if auto and auto.well then fail(scenario, "a grey note that is not a block has a well") end
 	end)

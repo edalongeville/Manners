@@ -167,7 +167,7 @@ do
 		local profiles, diagnostics = y("profiles"), y("diagnostics")
 		if not (last and profiles and diagnostics) then fail(scenario, "SKIPPED -- the rows are not placed") return end
 		-- With room to spare the foot is set down at the bottom, not under the list.
-		if not (profiles < last - 60 and diagnostics < profiles) then
+		if not (profiles < last - 50 and diagnostics < profiles) then
 			fail(scenario, ("the foot is at %s and %s, the list ends at %s"):format(tostring(profiles), tostring(diagnostics), tostring(last)))
 		end
 	end)

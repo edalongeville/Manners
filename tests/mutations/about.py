@@ -35,7 +35,7 @@ mutate("Options/Window/WindowChrome.lua",
        expect="the line is not in the middle of the room the build leaves", script=S)
 
 mutate("Options/Window/WindowChrome.lua",
-       "local FOOT_GAP, FOOT_ABOUT, FOOT_SMALLEST = 8, 13, 7\n",
+       "local FOOT_GAP, FOOT_ABOUT, FOOT_SMALLEST = 8, 14, 7\n",
        "local FOOT_GAP, FOOT_ABOUT, FOOT_SMALLEST = 8, 10, 7\n",
        "about: the line as small as it was",
        expect="the line is no bigger than the build", script=S)

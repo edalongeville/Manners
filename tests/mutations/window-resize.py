@@ -1,6 +1,6 @@
 # Mutations for the options window's resize grip (Options/Window/Window.lua,
 # UI.Resized, UI.SetWindowSize, UI.SavedSize; WindowPage.lua's width read at
-# every layout; WindowDress.lua's Retile). Caught by
+# every layout; PlaceBody's room). Caught by
 # tests/scenarios/window-resize.lua.
 
 S = "runscenarios.py"
@@ -9,7 +9,7 @@ mutate("Options/Window/WindowPage.lua",
        "\tCONTENT_W = ContentWidth()\n\tlocal m = UI.Model(UI.page)\n",
        "\tlocal m = UI.Model(UI.page)\n",
        "window-resize: the rows keep the old width",
-       expect="not 160 wider", script=S)
+       expect="not 40 wider", script=S)
 
 mutate("Options/Window/Window.lua",
        "\tUI.view.child:SetWidth(UI.WIDTH - UI.SIDEBAR - 13)\n",
@@ -18,10 +18,10 @@ mutate("Options/Window/Window.lua",
        expect="the scrolled page is as narrow as before", script=S)
 
 mutate("Options/Window/Window.lua",
-       "\tUI.Dress.Retile()\n\tlocal now = GetTime()\n",
-       "\tlocal now = GetTime()\n",
-       "window-resize: the rails stretched, not tiled",
-       expect="the header's rail is stretched", script=S)
+       "\tview.height = UI.HEIGHT - top - UI.FOOTER\n",
+       "\tview.height = 720 - top - UI.FOOTER\n",
+       "window-resize: the page's room ignores the window's height",
+       expect="the page's room went from", script=S)
 
 mutate("Options/Window/Window.lua",
        "\tUI.WIDTH, UI.HEIGHT = math.floor(w + 0.5), math.floor(h + 0.5)\n",
@@ -45,7 +45,7 @@ mutate("Options/Window/Window.lua",
        "\tUI.WIDTH, UI.HEIGHT = UI.SavedSize()\n\tf:SetSize(UI.WIDTH, UI.HEIGHT)\n",
        "\tf:SetSize(UI.WIDTH, UI.HEIGHT)\n",
        "window-resize: the size left at forgotten on opening",
-       expect="a window left at 960 x 700 opened at", script=S)
+       expect="a window left at 1200 x 760 opened at", script=S)
 
 mutate("Options/Window/Window.lua",
        "\treturn math.max(low, math.min(high, math.floor(v + 0.5)))\n",

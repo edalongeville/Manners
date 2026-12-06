@@ -8,18 +8,19 @@
 -- typed in is never pulled out from under the player.
 
 local _, ns = ...
+local L = ns.L
 local UI = ns.WindowUI
 
-local PAD_LEFT, PAD_TOP, PAD_BOTTOM = 18, 14, 26
+local PAD_LEFT, PAD_RIGHT, PAD_TOP, PAD_BOTTOM = 28, 28, 18, 28
 -- The page's width: the window's, less the sidebar, the bar and the padding.
 -- Worked out again at every layout, since the window can be resized
 -- (Window.lua, UI.Resized).
-local function ContentWidth() return UI.WIDTH - UI.SIDEBAR - 13 - PAD_LEFT - 17 end
+local function ContentWidth() return UI.WIDTH - UI.SIDEBAR - 13 - PAD_LEFT - PAD_RIGHT end
 local CONTENT_W = ContentWidth()
 local GAP, ROW_GAP, SECTION_GAP, INDENT = 18, 6, 10, 16
 -- Columns: a page wide enough for two columns of MIN_COLUMN flows its sections
 -- into two, and into three when there is room for three (UI.ColumnsFor). The
--- usual 820 window is one column of 612, as it always was. COLUMN_W is the
+-- usual 1100 window is one column of 815. COLUMN_W is the
 -- width of the column being laid out, the page's own while there is one.
 -- A page with fewer sections than columns does not stretch them past
 -- MAX_COLUMN: a line of text that long is hard to read back.
@@ -547,9 +548,13 @@ local function ToggleFold(sec)
 	UI.Refresh()
 end
 
+-- A fold: a caret, its title in ink, and at the right a summary in grey, on a
+-- row 44 high with a hairline under it (the mockup's fold).
+local FOLD_H = 44
+
 local function FoldButton(sec, child)
 	local b = CreateFrame("Button", nil, child)
-	b:SetHeight(26)
+	b:SetHeight(FOLD_H)
 	b.hover = UI.Solid(b, "BACKGROUND", C.hover)
 	b.hover:SetAllPoints()
 	b.hover:Hide()
@@ -560,10 +565,15 @@ local function FoldButton(sec, child)
 	b.chevron = b:CreateTexture(nil, "ARTWORK")
 	b.chevron:SetTexture("Interface\\ChatFrame\\ChatFrameExpandArrow")
 	b.chevron:SetSize(12, 12)
-	b.chevron:SetVertexColor(C.goldSoft[1], C.goldSoft[2], C.goldSoft[3], 1)
-	b.chevron:SetPoint("LEFT", b, "LEFT", 4, 0)
-	b.label = UI.Text(b, 13, C.goldSoft)
-	b.label:SetPoint("LEFT", b, "LEFT", 22, 0)
+	b.chevron:SetVertexColor(C.nav[1], C.nav[2], C.nav[3], 1)
+	b.chevron:SetPoint("LEFT", b, "LEFT", 6, 0)
+	b.label = UI.Text(b, GameFontNormal, C.ink)
+	b.label:SetPoint("LEFT", b, "LEFT", 28, 0)
+	b.label:SetWordWrap(false)
+	b.summary = UI.Text(b, GameFontDisableSmall, C.hint)
+	b.summary:SetJustifyH("RIGHT")
+	b.summary:SetPoint("RIGHT", b, "RIGHT", -8, 0)
+	b.summary:SetWordWrap(false)
 	b.dot = UI.Dot(b, C.gold)
 	b:SetScript("OnClick", UI.Guarded(function() ToggleFold(sec) end))
 	b:SetScript("OnEnter", function(self) self.hover:Show() end)
@@ -573,13 +583,12 @@ local function FoldButton(sec, child)
 end
 
 local function SectionTitle(sec, child)
-	sec.title = UI.Text(child, 13, C.gold)
+	sec.title = UI.Text(child, GameFontNormalLarge, C.ink)
+	sec.title:SetWordWrap(false)
 	sec.title:Hide()
-	sec.rule = child:CreateTexture(nil, "ARTWORK")
+	sec.rule = UI.Solid(child, "ARTWORK", C.line)
 	sec.rule:SetHeight(1)
-	UI.Gradient(sec.rule, "HORIZONTAL", C.goldRule, { 1, 0.82, 0, 0 })
 	sec.rule:Hide()
-	UI.Dress.Section(sec, child)
 end
 
 -- The hairline above the folds, captioned in grey with advIntro's sentence.
@@ -608,9 +617,11 @@ end
 local function BuildFrames(m)
 	if m.built then return end
 	local child = UI.view.child
-	m.title = UI.Text(child, 20, C.gold)
+	m.kicker = UI.Text(child, GameFontDisableSmall, C.hint)
+	m.kicker:Hide()
+	m.title = UI.Text(child, 30, C.ink)
 	m.title:Hide()
-	m.blurb = UI.Text(child, 12, C.hint)
+	m.blurb = UI.Text(child, GameFontHighlightSmall, C.nav)
 	m.blurb:Hide()
 	for _, sec in ipairs(m.sections) do
 		if sec.fold then sec.button = FoldButton(sec, child) end
@@ -626,7 +637,6 @@ local function HideTitle(sec)
 	if sec.title then
 		sec.title:Hide()
 		sec.rule:Hide()
-		if sec.stud then sec.stud:Hide() end
 	end
 end
 
@@ -643,6 +653,7 @@ function UI.HidePage(id)
 	local m = models[id]
 	if not (m and m.built) then return end
 	m.title:Hide()
+	m.kicker:Hide()
 	m.blurb:Hide()
 	UI.ShowCaption(m, false)
 	for _, sec in ipairs(m.sections) do HideSection(sec) end
@@ -869,12 +880,31 @@ local function SectionText(sec)
 end
 UI.SectionText = SectionText
 
+-- What a fold says of itself at its right: how many of its settings differ
+-- from the default, else how many it holds.
+local function FoldSummary(sec)
+	local count, changed = 0, 0
+	for _, e in ipairs(sec.entries) do
+		if e.isControl and e.visible then
+			count = count + 1
+			if UI.Differs(e.path, e.item) then changed = changed + 1 end
+		end
+	end
+	if count == 0 then return "" end
+	if changed > 0 then return L["%d changed"]:format(changed) end
+	if count == 1 then return L["1 setting"] end
+	return L["%d settings"]:format(count)
+end
+
 local function PlaceFold(sec, y)
 	local b = sec.button
 	b:SetWidth(COLUMN_W + 4)
 	b.label:SetText(SectionText(sec))
+	b.summary:SetText(FoldSummary(sec))
+	-- The title keeps what the summary leaves.
+	b.label:SetWidth(math.max(40, COLUMN_W - 40 - math.ceil(UI.TextWidth(b.summary, 13)) - 12))
 	b.dot:ClearAllPoints()
-	b.dot:SetPoint("LEFT", b.label, "LEFT", math.ceil(UI.TextWidth(b.label, 13)) + 8, 0)
+	b.dot:SetPoint("LEFT", b.label, "LEFT", math.min(math.ceil(UI.TextWidth(b.label, 16)), b.label:GetWidth()) + 8, 0)
 	b.dot:SetShown(UI.FoldChanged(sec))
 	-- Pointing right when shut, down when open.
 	if UI.State().open[sec.key] then
@@ -883,20 +913,21 @@ local function PlaceFold(sec, y)
 		b.chevron:SetTexCoord(0, 1, 0, 1)
 	end
 	sec.y = y
-	return y + 26
+	return y + FOLD_H
 end
 
--- The title, and its gold rule running on from it to its column's right
--- edge on the same line, fading out, as the mock-up and a model header row
--- (Widgets.lua) draw it. Measured here; AnchorSection puts both in the column.
+-- The title in ink at 21, and a hairline under it across its column, as the
+-- mockup and a model header row (Widgets.lua) draw it. Measured here;
+-- AnchorSection puts both in the column.
 local function PlaceTitle(sec, y)
 	sec.title:SetText(SectionText(sec))
-	local h = UI.TextHeight(sec.title, 13)
-	sec.ruleFrom = math.min(math.ceil(UI.TextWidth(sec.title, 13)) + 10, COLUMN_W)
+	sec.title:SetWidth(COLUMN_W)
+	local h = math.ceil(UI.TextHeight(sec.title, 21))
+	sec.ruleFrom = 0
 	sec.ruleTo = COLUMN_W
-	sec.ruleMiddle = y + math.floor(h / 2 + 0.5)
+	sec.ruleMiddle = y + h + 6
 	sec.y = y
-	return y + h + 6
+	return y + h + 14
 end
 
 -- A section laid out (LayoutSection) put where its column has it: its fold
@@ -921,7 +952,6 @@ local function AnchorSection(sec, ox, oy, column)
 		sec.rule:SetPoint("LEFT", child, "TOPLEFT", ox + PAD_LEFT + sec.ruleFrom, middle)
 		sec.rule:SetPoint("RIGHT", child, "TOPLEFT", ox + PAD_LEFT + sec.ruleTo, middle)
 		sec.rule:Show()
-		UI.Dress.PlaceSection(sec)
 	end
 	for _, e in ipairs(sec.entries) do
 		if e.stamp == stamp and e.row then
@@ -1215,6 +1245,18 @@ local function PaintChrome(sec, y, mode)
 	return FlowSpan(sec, y)
 end
 
+-- The name of the sidebar group a page is listed in (Buffing, The prompt,
+-- Optional modules), or nil for a page that stands alone.
+function UI.GroupLabelOf(id)
+	local layout = UI.Layout()
+	for gi, group in ipairs(layout.groups or {}) do
+		for _, page in ipairs(group) do
+			if page == id then return (layout.groupLabels or {})[gi] end
+		end
+	end
+	return nil
+end
+
 -- The line under the page's title, saying what the page is for; answers the
 -- y under it.
 local function PaintBlurb(m, y)
@@ -1225,7 +1267,7 @@ local function PaintBlurb(m, y)
 		m.blurb:ClearAllPoints()
 		m.blurb:SetPoint("TOPLEFT", UI.view.child, "TOPLEFT", PAD_LEFT, -y)
 		m.blurb:Show()
-		return y + UI.TextHeight(m.blurb, 12) + 8
+		return y + UI.TextHeight(m.blurb, 15) + 14
 	end
 	m.blurb:Hide()
 	return y
@@ -1244,11 +1286,19 @@ function UI.PaintPage(mode)
 	stamp = stamp + 1
 	COLUMN_W = CONTENT_W
 	local y = PAD_TOP
+	-- The group the page is in, small and grey over its title.
+	local kicker = UI.GroupLabelOf(m.id)
+	m.kicker:SetText(kicker or "")
+	m.kicker:ClearAllPoints()
+	m.kicker:SetPoint("TOPLEFT", UI.view.child, "TOPLEFT", PAD_LEFT, -y)
+	m.kicker:SetShown(kicker ~= nil)
+	if kicker then y = y + UI.TextHeight(m.kicker, 13) + 4 end
 	m.title:SetText(m.page.title or "")
+	m.title:SetWidth(CONTENT_W)
 	m.title:ClearAllPoints()
 	m.title:SetPoint("TOPLEFT", UI.view.child, "TOPLEFT", PAD_LEFT, -y)
 	m.title:Show()
-	y = y + UI.TextHeight(m.title, 18) + 10
+	y = y + UI.TextHeight(m.title, 30) + 8
 	y = PaintBlurb(m, y)
 	local chrome = MenuSections()
 	-- Over the page, in the simple view: more is in the full view.

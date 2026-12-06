@@ -11,7 +11,7 @@ local L = ns.L
 local MAX_RESULTS, DELAY = 8, 0.15
 -- Hung under the box, as in the game's own Settings window, and narrow enough
 -- to leave most of the page in view.
-local RESULT_W, RESULT_H = 320, 36
+local RESULT_W, RESULT_H = 380, 50
 
 local search = { token = 0, found = {}, buttons = {} }
 UI.search = search
@@ -200,6 +200,14 @@ end
 local function FillResult(b, hit)
 	b.ref = hit.ref
 	b.label:SetText(UI.Plain(hit.label))
+	local icon = ns.WindowWidgets.SpellIcon(UI.Plain(hit.label))
+	local x = icon and 40 or 8
+	b.icon:SetShown(icon ~= nil)
+	if icon then b.icon:SetTexture(icon) end
+	b.label:ClearAllPoints()
+	b.label:SetPoint("TOPLEFT", b, "TOPLEFT", x, -6)
+	b.label:SetWidth(RESULT_W - 16 - x)
+	b.where:SetWidth(RESULT_W - 16 - x)
 	local section = hit.section ~= "" and hit.section or nil
 	local where = UI.Plain(hit.page or "") .. (section and (" > " .. UI.Plain(section)) or "")
 	-- Hidden behind a switch: the result opens that switch.
@@ -363,8 +371,14 @@ local function ResultButton(panel, i)
 		b.mark:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
 		b.mark:SetWidth(2)
 	end
+	-- The game's icon of a named spell, in front of its result.
+	b.icon = b:CreateTexture(nil, "ARTWORK")
+	b.icon:SetSize(24, 24)
+	b.icon:SetPoint("LEFT", b, "LEFT", 8, 0)
+	b.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+	b.icon:Hide()
 	b.label = UI.Text(b, GameFontHighlight, C.ink)
-	b.label:SetPoint("TOPLEFT", b, "TOPLEFT", 8, -4)
+	b.label:SetPoint("TOPLEFT", b, "TOPLEFT", 8, -6)
 	b.label:SetWidth(RESULT_W - 24)
 	b.label:SetWordWrap(false)
 	b.where = UI.Text(b, GameFontDisableSmall, C.hint)
@@ -385,7 +399,7 @@ local function BuildResults()
 	panel:SetFrameLevel((f:GetFrameLevel() or 1) + 30)
 	panel:EnableMouse(true)
 	-- Opaque: the page under it would read through even a 2% gap.
-	local bg = UI.Solid(panel, "BACKGROUND", { 0.043, 0.043, 0.063, 1 })
+	local bg = UI.Solid(panel, "BACKGROUND", C.side)
 	bg:SetAllPoints()
 	-- A darker ring outside the edge, the depth the mock-up's shadow gives.
 	for i, alpha in ipairs({ 0.6, 0.3 }) do
@@ -395,7 +409,7 @@ local function BuildResults()
 	end
 	for _, side in ipairs({ { "TOPLEFT", "TOPRIGHT", 0 }, { "BOTTOMLEFT", "BOTTOMRIGHT", 0 },
 		{ "TOPLEFT", "BOTTOMLEFT", 1 }, { "TOPRIGHT", "BOTTOMRIGHT", 1 } }) do
-		local t = UI.Solid(panel, "BORDER", { 0.345, 0.345, 0.396, 1 })
+		local t = UI.Solid(panel, "BORDER", C.fieldEdge)
 		t:SetPoint(side[1])
 		t:SetPoint(side[2])
 		if side[3] == 1 then t:SetWidth(1) else t:SetHeight(1) end
@@ -415,7 +429,7 @@ local function BuildResults()
 	more.hover = UI.Solid(more, "BACKGROUND", C.hover)
 	more.hover:SetAllPoints()
 	more.hover:Hide()
-	more.label = UI.Text(more, GameFontHighlightSmall, C.gold)
+	more.label = UI.Text(more, GameFontHighlightSmall, C.ink)
 	more.label:SetPoint("LEFT", more, "LEFT", 8, 0)
 	more:SetScript("OnClick", UI.Guarded(function()
 		local state = search.changed
@@ -438,11 +452,12 @@ end
 -- Built into the top of the sidebar; answers how much of it the box takes.
 function UI.BuildSearch(parent)
 	local box = CreateFrame("EditBox", nil, parent)
-	box:SetSize(UI.SIDEBAR - 16, 24)
-	box:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -10)
+	box:SetSize(UI.SIDEBAR - 24, 32)
+	box:SetPoint("TOPLEFT", parent, "TOPLEFT", 12, -12)
 	box:SetAutoFocus(false)
 	box:SetFontObject(GameFontHighlight)
-	box:SetTextInsets(24, 6, 0, 0)
+	box:SetFont(UI.FontPath(), 16, "")
+	box:SetTextInsets(28, 52, 0, 0)
 	box:SetMaxLetters(60)
 	local bg = UI.Solid(box, "BACKGROUND", C.field)
 	bg:SetAllPoints()
@@ -458,11 +473,19 @@ function UI.BuildSearch(parent)
 	local icon = box:CreateTexture(nil, "ARTWORK")
 	icon:SetTexture("Interface\\Common\\UI-Searchbox-Icon")
 	icon:SetSize(14, 14)
-	icon:SetPoint("LEFT", box, "LEFT", 6, -1)
+	icon:SetPoint("LEFT", box, "LEFT", 8, -1)
 	icon:SetVertexColor(C.hint[1], C.hint[2], C.hint[3], 1)
 	search.placeholder = UI.Text(box, GameFontDisable, C.hint)
-	search.placeholder:SetPoint("LEFT", box, "LEFT", 24, 0)
+	search.placeholder:SetPoint("LEFT", box, "LEFT", 28, 0)
 	search.placeholder:SetText(L["Find a setting"])
+	-- The key that jumps here, as a small chip at the right (UI.BuildFindKey).
+	search.chip = UI.Text(box, GameFontDisableSmall, C.hint)
+	search.chip:SetPoint("RIGHT", box, "RIGHT", -8, 0)
+	search.chip:SetText(L["Ctrl F"])
+	-- Only where the words and the chip both fit the box (a longer language
+	-- leaves the chip out).
+	local room = UI.SIDEBAR - 24 - 28 - 8
+	if UI.TextWidth(search.placeholder, 16) + UI.TextWidth(search.chip, 13) + 12 > room then search.chip:Hide() end
 	-- The client's own words where it has them; the classic clients do not.
 	search.none = type(SETTINGS_SEARCH_NOTHING_FOUND) == "string" and SETTINGS_SEARCH_NOTHING_FOUND
 		or L["Nothing matches."]
@@ -475,5 +498,38 @@ function UI.BuildSearch(parent)
 	end)
 	search.box = box
 	BuildResults()
-	return 10 + 24 + 6
+	return 12 + 32 + 6
+end
+
+---------------------------------------------------------------------------
+-- Ctrl F: the key to Find a setting
+---------------------------------------------------------------------------
+
+-- The window takes keys only while it is shown, and none of them away: every
+-- key goes on to the game (SetPropagateKeyboardInput) except Ctrl F, which
+-- puts the cursor in the search box. Nothing is held while the window is shut,
+-- and a key box (WidgetsChoice.lua) takes keys only while it waits, as before
+-- (GitHub issue 106).
+function UI.FocusSearch()
+	local box = search.box
+	if not box or not UI.Shown() then return false end
+	box:SetFocus()
+	return true
+end
+
+function UI.BuildFindKey(f)
+	local function Keys(self, key)
+		local take = key == "F" and type(IsControlKeyDown) == "function" and IsControlKeyDown()
+			and not (type(IsShiftKeyDown) == "function" and IsShiftKeyDown())
+			and not (type(IsAltKeyDown) == "function" and IsAltKeyDown())
+		if self.SetPropagateKeyboardInput then self:SetPropagateKeyboardInput(not take) end
+		if take then UI.FocusSearch() end
+	end
+	f:SetScript("OnKeyDown", function(self, key) ns.Guard("options find key", Keys, self, key) end)
+	-- After the script: some clients take a key script as asking for keys.
+	f:EnableKeyboard(false)
+	f:SetScript("OnShow", function(self)
+		if self.SetPropagateKeyboardInput then self:SetPropagateKeyboardInput(true) end
+		self:EnableKeyboard(true)
+	end)
 end

@@ -248,9 +248,9 @@ end
 -- ------------------------------------------------------------------ the sidebar
 local function fits(scenario, ns, UI, label)
 	local side = UI.side
-	-- The room under the strip: the window's height less the header, the strip
-	-- and the footer (the sidebar's frame is anchored to those).
-	local room = UI.HEIGHT - UI.HEADER - (UI.strip.height or 0) - UI.FOOTER
+	-- The rail's room: the window's height less the header and the footer (the
+	-- strip is over the page only, and the rail's frame is anchored to those).
+	local room = UI.HEIGHT - UI.HEADER - UI.FOOTER
 	local compact = false
 	for id, b in pairs(side.buttons) do
 		if b:IsShown() then
@@ -304,7 +304,7 @@ do
 		end
 		local normalCompact = fits(scenario, ns, UI, "usual size")
 		local was = UI.HEIGHT
-		UI.HEIGHT = UI.HEADER + (UI.strip.height or 0) + UI.FOOTER + normal - 12
+		UI.HEIGHT = UI.HEADER + UI.FOOTER + normal - 12
 		ns.RefreshOptionsDisplay()
 		if not fits(scenario, ns, UI, "short of room") then
 			fail(scenario, "with 12 less than the pages need they were not laid out smaller")

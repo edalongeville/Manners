@@ -532,12 +532,12 @@ end
 
 -- 15: no key is not a fault.
 do
-	local scenario = "ux-redesign: no key is said in gold, with no red dot"
+	local scenario = "ux-redesign: no key is said in the window's ink, with no red dot"
 	session(scenario, { page = "general" }, function(ns, UI)
 		local row = UI.RowFor("general.bindStatus")
 		local text = row and row.text and row.text:GetText() or ""
-		if text:find("|cffff8080", 1, true) or not text:find("|cffffd100", 1, true) then
-			fail(scenario, "the line under step 2 is not gold: " .. text)
+		if text:find("|cffff8080", 1, true) or not text:find("|cfff3ede1", 1, true) then
+			fail(scenario, "the line under step 2 is not in ink: " .. text)
 		end
 		if ns.OptionsPage.Warn.general ~= nil then fail(scenario, "Start here still has a red dot for the key") end
 	end)

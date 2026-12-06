@@ -17,36 +17,37 @@ ns.WindowUI = UI
 -- content scrolls. The window can be made bigger by the grip in its corner
 -- (more of a page at once): UI.WIDTH and UI.HEIGHT are then its size as it
 -- stands, never less than the usual one (UI.MIN_W, UI.MIN_H).
-UI.WIDTH, UI.HEIGHT = 820, 600
+UI.WIDTH, UI.HEIGHT = 1100, 720
 UI.MIN_W, UI.MIN_H = UI.WIDTH, UI.HEIGHT
-UI.HEADER, UI.FOOTER, UI.SIDEBAR = 44, 34, 176
+UI.HEADER, UI.FOOTER, UI.SIDEBAR = 54, 34, 216
 UI.ICON = "Interface\\AddOns\\Manners\\Textures\\Manners64"
 
--- The window's own colours, from the approved mock-up: a dark panel, gold
--- headings over a thin gold rule, off-white labels, grey hints, red warnings.
+-- The window's own colours (.agents/context/DESIGN.md): a warm near-black
+-- ground, a darker rail, ink and two greys for words, one gold for the
+-- selection, an on state and the one primary action.
 local C = {
-	win = { 0.059, 0.059, 0.075, 0.97 },
-	headTop = { 0.118, 0.110, 0.133, 1 },
-	headBottom = { 0.071, 0.067, 0.086, 1 },
-	side = { 0.078, 0.078, 0.094, 1 },
-	content = { 0.051, 0.051, 0.067, 1 },
-	edge = { 0.302, 0.255, 0.173, 1 },
-	line = { 1, 1, 1, 0.09 },
-	faint = { 1, 1, 1, 0.05 },
-	gold = { 1, 0.82, 0, 1 },
-	goldSoft = { 0.902, 0.769, 0.369, 1 },
-	goldRule = { 1, 0.82, 0, 0.42 },
-	ink = { 0.922, 0.902, 0.855, 1 },
-	nav = { 0.910, 0.843, 0.639, 1 },
-	hint = { 0.557, 0.545, 0.518, 1 },
+	win = { 0.129, 0.122, 0.102, 1 },
+	headTop = { 0.098, 0.090, 0.075, 1 },
+	headBottom = { 0.098, 0.090, 0.075, 1 },
+	side = { 0.098, 0.090, 0.075, 1 },
+	content = { 0.129, 0.122, 0.102, 1 },
+	edge = { 0.286, 0.263, 0.216, 1 },
+	line = { 0.286, 0.263, 0.216, 1 },
+	faint = { 0.286, 0.263, 0.216, 0.55 },
+	gold = { 0.937, 0.776, 0.424, 1 },
+	goldSoft = { 0.937, 0.776, 0.424, 1 },
+	goldRule = { 0.286, 0.263, 0.216, 1 },
+	ink = { 0.953, 0.929, 0.882, 1 },
+	nav = { 0.820, 0.780, 0.710, 1 },
+	hint = { 0.702, 0.667, 0.600, 1 },
 	red = { 1, 0.5, 0.5, 1 },
 	dot = { 1, 0.29, 0.227, 1 },
-	strip = { 1, 0.82, 0, 0.055 },
-	stripEdge = { 1, 0.82, 0, 0.18 },
-	select = { 1, 0.82, 0, 0.13 },
-	hover = { 1, 1, 1, 0.09 },
-	field = { 0.024, 0.024, 0.031, 1 },
-	fieldEdge = { 0.239, 0.235, 0.271, 1 },
+	strip = { 0.937, 0.776, 0.424, 0.07 },
+	stripEdge = { 0.937, 0.776, 0.424, 0.30 },
+	select = { 0.937, 0.776, 0.424, 0.14 },
+	hover = { 1, 1, 1, 0.07 },
+	field = { 0.102, 0.094, 0.078, 1 },
+	fieldEdge = { 0.541, 0.498, 0.420, 1 },
 }
 UI.C = C
 
@@ -104,6 +105,16 @@ function UI.FontPath()
 	return STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
 end
 
+-- The size DESIGN.md gives a font object (GameFontHighlight is a label, 16),
+-- or nil for one it says nothing of.
+function UI.SizeOf(font)
+	local sizes = ns.WindowWidgets and ns.WindowWidgets.Theme.sizes or {}
+	for name, size in pairs(sizes) do
+		if _G[name] == font then return size end
+	end
+	return nil
+end
+
 -- A FontString in a font object, or in the normal font at `size`, coloured.
 function UI.Text(parent, font, colour, layer)
 	local fs = parent:CreateFontString(nil, layer or "ARTWORK")
@@ -111,6 +122,9 @@ function UI.Text(parent, font, colour, layer)
 		fs:SetFont(UI.FontPath(), font, "")
 	elseif font then
 		fs:SetFontObject(font)
+		-- At the size DESIGN.md gives that font object's name.
+		local size = UI.SizeOf(font)
+		if size then fs:SetFont(UI.FontPath(), size, "") end
 	end
 	if colour then fs:SetTextColor(colour[1], colour[2], colour[3], colour[4] or 1) end
 	fs:SetJustifyH("LEFT")
@@ -142,7 +156,10 @@ function UI.Measure(text, font)
 		fs:Hide()
 		UI.measurer = fs
 	end
-	fs:SetFontObject(font or GameFontNormal)
+	font = font or GameFontNormal
+	fs:SetFontObject(font)
+	local size = UI.SizeOf(font)
+	if size then fs:SetFont(UI.FontPath(), size, "") end
 	fs:SetText(text or "")
 	return UI.TextWidth(fs)
 end
@@ -370,7 +387,8 @@ local function PlaceBody(top, below)
 	local f = UI.frame
 	local side, view = UI.side, UI.view
 	side.frame:ClearAllPoints()
-	side.frame:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -top)
+	-- The rail starts under the header whatever the strip over the page says.
+	side.frame:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -UI.HEADER)
 	side.frame:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, UI.FOOTER)
 	side.frame:SetWidth(UI.SIDEBAR)
 	top = top + (below or 0)
@@ -391,7 +409,6 @@ local function BuildBody(f)
 	side.frame = CreateFrame("Frame", nil, f)
 	local bg = UI.Solid(side.frame, "BACKGROUND", C.side)
 	bg:SetAllPoints()
-	UI.Dress.Pane(side.frame, side.frame, UI.SIDEBAR, UI.HEIGHT - UI.HEADER - UI.FOOTER)
 	local edge = UI.Solid(side.frame, "BORDER", C.line)
 	edge:SetPoint("TOPRIGHT")
 	edge:SetPoint("BOTTOMRIGHT")
@@ -402,7 +419,6 @@ local function BuildBody(f)
 	view.scroll = CreateFrame("ScrollFrame", nil, f)
 	local back = UI.Solid(view.scroll, "BACKGROUND", C.content)
 	back:SetAllPoints()
-	UI.Dress.Pane(view.scroll, view.scroll, UI.WIDTH - UI.SIDEBAR - 13, UI.HEIGHT - UI.HEADER - UI.FOOTER)
 	view.scroll:EnableMouseWheel(true)
 	view.scroll:SetScript("OnMouseWheel", UI.Guarded(function(_, delta) UI.ScrollBy(-(delta or 0) * 48) end))
 	view.child = CreateFrame("Frame", nil, view.scroll)
@@ -417,7 +433,7 @@ local function BuildBody(f)
 	local track = UI.Solid(view.bar, "BACKGROUND", C.faint)
 	track:SetAllPoints()
 	view.thumb = view.bar:CreateTexture(nil, "ARTWORK")
-	view.thumb:SetColorTexture(0.29, 0.25, 0.188, 1)
+	view.thumb:SetColorTexture(0.541, 0.498, 0.420, 1)
 	view.thumb:SetSize(6, 40)
 	ns.WindowWidgets.DragBar(view.bar, view.thumb, function() return view.scrollY or 0, view.range or 0 end, UI.ScrollTo)
 	view.bar:EnableMouseWheel(true)
@@ -539,7 +555,6 @@ function UI.Resized(final)
 	if w < 1 or h < 1 then return end
 	UI.WIDTH, UI.HEIGHT = math.floor(w + 0.5), math.floor(h + 0.5)
 	UI.view.child:SetWidth(UI.WIDTH - UI.SIDEBAR - 13)
-	UI.Dress.Retile()
 	local now = GetTime()
 	if final or now - sizedAt >= 0.1 then
 		sizedAt = now
@@ -571,8 +586,7 @@ local function BuildGrip(f)
 		if f.SetMinResize then f:SetMinResize(UI.MIN_W, UI.MIN_H) end
 		if f.SetMaxResize then f:SetMaxResize(maxW, maxH) end
 	end
-	-- Over the moulding (WindowDress.lua puts it 30 levels up), in the corner
-	-- below the footer's Close.
+	-- Over the page, in the corner below the footer's Close.
 	local grip = CreateFrame("Button", nil, f)
 	UI.grip = grip
 	grip:SetSize(16, 16)
@@ -655,6 +669,8 @@ end
 
 local function Hidden()
 	ReleaseKeyboard()
+	-- The window takes keys (Ctrl F) only while it is shown.
+	if UI.frame then UI.frame:EnableKeyboard(false) end
 	ns.OptionsPage.reportOpen = false
 	ns.OptionsPage.shareOpen = false
 	ns.OptionsPage.selftestText = nil
@@ -704,8 +720,7 @@ function UI.Build()
 	UI.BuildSubBar(f)
 	UI.BuildSidebar()
 	UI.BuildFooter(f)
-	-- What the window wears over all of it (WindowDress.lua).
-	UI.Dress.Window(f)
+	UI.BuildFindKey(f)
 	BuildGrip(f)
 	f:SetScript("OnHide", UI.Guarded(Hidden))
 	f:SetScript("OnUpdate", function(_, elapsed) Fade(elapsed or 0) end)
@@ -812,7 +827,7 @@ local function PaintAll()
 	end
 	UI.PaintHeader()
 	local top = UI.HEADER + UI.PaintStrip()
-	UI.FitSidebar(top)
+	UI.FitSidebar(UI.HEADER)
 	PlaceBody(top, UI.PaintSubBar(top))
 	UI.PaintPage()
 	-- The page's paint judged which of its sub-divisions have something to

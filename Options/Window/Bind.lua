@@ -117,12 +117,16 @@ function B.Value(item, ...)
 end
 
 -- name, desc, confirmText or usage, evaluated; nil when there is none.
-function B.Text(item, field)
+function B.Text(item, field, raw)
 	local value = item.def[field]
 	if type(value) == "function" then value = value(item.info) end
 	if type(value) == "number" then value = tostring(value) end
 	if type(value) ~= "string" then return nil end
-	return value
+	-- The model's quiet grey (a colour code in a label, #808080) is a step
+	-- lighter in the window, which holds its words to 4.5:1 on its ground,
+	-- and its yellow (#ffd100) is the window's ink: gold is for selection.
+	if raw then return value end
+	return (value:gsub("|cff808080", "|cffb3aa99"):gsub("|cffffd100", "|cfff3ede1"))
 end
 
 -- Sorts the way AceConfig's dropdown does without a `sorting`: by the label.

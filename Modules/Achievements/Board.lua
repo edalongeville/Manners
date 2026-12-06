@@ -407,7 +407,7 @@ local function RefreshBoard(row)
 	for _, def in ipairs(A.DEFS) do counts[def.theme] = (counts[def.theme] or 0) + 1 end
 	for _, b in ipairs(row.kindTabs) do
 		local name = b.value == "all" and L["Every kind"] or A.THEME[b.value].name
-		TabLook(b, ("%s  |cff8e8b84%d|r"):format(name, counts[b.value] or 0), db.theme == b.value)
+		TabLook(b, ("%s  |cffb3aa99%d|r"):format(name, counts[b.value] or 0), db.theme == b.value)
 	end
 	for _, b in ipairs(row.showTabs) do TabLook(b, SHOW_WORDS[b.value], db.filter == b.value) end
 	for _, b in ipairs(row.sortTabs) do TabLook(b, SORT_WORDS[b.value], db.sort == b.value) end
@@ -434,7 +434,7 @@ local function LayoutBoard(row, width)
 	row.head:SetSize(width, headH)
 	row.emblem:ClearAllPoints()
 	row.emblem:SetPoint("TOPLEFT", row.head, "TOPLEFT", PAD, -PAD)
-	local figW = width >= 560 and 92 or 0
+	local figW = width >= 560 and 112 or 0
 	local left = PAD + 52 + 14
 	local barW = width - left - PAD - figW * 3
 	row.rank:ClearAllPoints()

@@ -347,6 +347,7 @@ Page.RESET.advanced = {
 -- another, another tab clicked in the old dialog -- and YES is a yes to the
 -- page that was asked about.
 local askedFor
+local RESET_ASK = L["Put every setting on this page back to its default? Where the prompt sits, the lines you wrote and the never-offer list are kept."]
 
 local function Copy(value)
 	if type(value) ~= "table" then return value end
@@ -373,6 +374,16 @@ local function ResetField(path)
 		into[name] = Copy(default)
 	end
 	if serviceFireShield and type(into[name]) == "table" then into[name].fireshield = true end
+end
+
+-- What a page's reset puts back, in the words of the sidebar: its own title,
+-- and for Buffs I give People's too. Nil for a page the window does not name.
+function Page.ResetScope(pageId)
+	local alias = ns.WindowLayout and ns.WindowLayout.pageAliases
+	pageId = alias and alias[pageId] or pageId
+	if pageId == "who" then return L["Buffs I give and People"] end
+	local page = ns.WindowLayout and ns.WindowLayout.pages and ns.WindowLayout.pages[pageId]
+	return page and page.title or nil
 end
 
 -- Put page `pageId` back to its defaults, with no question asked (the button's
@@ -434,12 +445,16 @@ function Page.BuildAdvancedTab()
 				name = L["Reset this page"],
 				order = 0.7,
 				hidden = function() return Page.RESET[ns.OptionsTab()] == nil end,
-				-- Asked as it is pressed, which is when the page is noted.
+				-- Asked as it is pressed, which is when the page is noted. The
+				-- question names what goes back: Buffs I give's reset also puts
+				-- People's fields back, which its own page no longer shows.
 				confirm = function()
 					askedFor = ns.OptionsTab()
-					return true
+					local scope = Page.ResetScope(askedFor)
+					if not scope then return true end
+					return RESET_ASK .. "\n\n" .. L["This puts back: %s."]:format(scope)
 				end,
-				confirmText = L["Put every setting on this page back to its default? Where the prompt sits, the lines you wrote and the never-offer list are kept."],
+				confirmText = RESET_ASK,
 				-- Run with no question asked, it puts back the page in view.
 				func = function()
 					local pageId = askedFor or ns.OptionsTab()

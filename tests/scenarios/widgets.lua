@@ -26,7 +26,7 @@ local function session(scenario)
 	ns.Prompt:ExitTest()
 	local ctx = { changes = {}, holds = {}, pages = {}, relayouts = 0 }
 	ctx.Window = CreateFrame("Frame", "MannersOptionsTest", UIParent)
-	ctx.Window:SetSize(820, 600)
+	ctx.Window:SetSize(1100, 720)
 	ctx.OnChange = function(item) ctx.changes[#ctx.changes + 1] = item.path end
 	ctx.OnHold = function(on) ctx.holds[#ctx.holds + 1] = on end
 	ctx.ScrollPage = function(delta) ctx.pages[#ctx.pages + 1] = delta end
@@ -125,7 +125,8 @@ run("widgets: notes keep their colours and take the font their size asks for", f
 			if medium.text:GetFontObject() ~= GameFontHighlight then
 				fail(scenario, "a medium note is not in GameFontHighlight")
 			end
-			local _, base = (lead.item.def.fontSize == "medium" and GameFontHighlight or GameFontHighlightSmall):GetFont()
+			local sizes = ns.WindowWidgets.Theme.sizes
+			local base = lead.item.def.fontSize == "medium" and sizes.GameFontHighlight or sizes.GameFontHighlightSmall
 			local _, size = lead.text:GetFont()
 			if size ~= base + 2 then
 				fail(scenario, ("the lead is drawn at %s, not a size up from %d"):format(tostring(size), base))
@@ -133,7 +134,7 @@ run("widgets: notes keep their colours and take the font their size asks for", f
 			-- A lead that gives its own number of points: a title (What's new).
 			local title = build(scenario, ns, ctx, "description", "general.newsHead1", { lead = 8 })
 			if title then
-				local _, tbase = (title.item.def.fontSize == "medium" and GameFontHighlight or GameFontHighlightSmall):GetFont()
+				local tbase = title.item.def.fontSize == "medium" and sizes.GameFontHighlight or sizes.GameFontHighlightSmall
 				local _, tsize = title.text:GetFont()
 				if tsize ~= tbase + 8 then
 					fail(scenario, ("a title's lead is drawn no larger than a plain lead: %s for a base of %d and 8 points up")
@@ -152,8 +153,8 @@ run("widgets: notes keep their colours and take the font their size asks for", f
 		if header then
 			local _, size = header.text:GetFont()
 			local c = header.text._textColor or {}
-			if size ~= 13 or not (same(c[1], T.gold[1]) and same(c[2], T.gold[2]) and same(c[3], T.gold[3])) then
-				fail(scenario, "a section title is not gold Friz 13")
+			if size ~= 21 or not (same(c[1], T.ink[1]) and same(c[2], T.ink[2]) and same(c[3], T.ink[3])) then
+				fail(scenario, "a section title is not ink 21")
 			end
 			if not (header.rule and header.rule.points and #header.rule.points == 2) then
 				fail(scenario, "a section title has no rule running on from it")

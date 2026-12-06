@@ -861,7 +861,7 @@ local function PaintTabs(row)
 		local b = row.tabs[tab] or BuildTab(row, tab)
 		b.shown = n > 0
 		b:SetShown(b.shown)
-		b.label:SetText(("%s  |cff8e8b84%d|r"):format(TabTitle(tab), n))
+		b.label:SetText(("%s  |cffb3aa99%d|r"):format(TabTitle(tab), n))
 		b.hover = b.hover and b:IsMouseOver() or false
 		TabLook(b)
 	end
@@ -918,7 +918,7 @@ local function PlaceHead(row, cat, y, width)
 		head.rule:SetHeight(1)
 		row.heads[cat] = head
 	end
-	head.text:SetText(("%s  |cff8e8b84%d|r"):format(ns.Looks.CATEGORY_TITLE[cat] or cat, row.counts[cat] or 0))
+	head.text:SetText(("%s  |cffb3aa99%d|r"):format(ns.Looks.CATEGORY_TITLE[cat] or cat, row.counts[cat] or 0))
 	head:ClearAllPoints()
 	head:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -y)
 	head:SetSize(width, HEAD_H)

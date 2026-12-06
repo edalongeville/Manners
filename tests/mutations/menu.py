@@ -105,8 +105,8 @@ mutate("Options/Window/Widgets.lua",
        expect="menu: a field grows with a row wider than the usual page", script=S)
 
 mutate("Options/Window/WidgetsChoice.lua",
-       "math.min(W.Grow(300, width), math.floor(width * 0.6))",
-       "math.min(300, math.floor(width * 0.6))",
+       "math.min(W.Grow(260, width), math.floor(width * 0.45))",
+       "math.min(260, math.floor(width * 0.45))",
        "menu: a dropdown that never grows",
        expect="menu: a field grows with a row wider than the usual page", script=S)
 
@@ -282,7 +282,7 @@ mutate(PAGE,
        expect="menu: search finds a setting the simple view leaves out", script=S)
 
 mutate("Options/Window/WindowChrome.lua",
-       "\tif side.viewItem then side.view = ns.WindowWidgets.Build(\"toggle\", side.frame, side.viewItem) end\n",
+       "\tif side.viewItem then\n\t\tside.view = ns.WindowWidgets.Build(\"toggle\", side.mask, side.viewItem)\n\t\tside.view.compact = true\n\t\t-- The track says the state in the rail, as the module switches' do.\n\t\tside.view.wordless = true\n\tend\n",
        "",
        "menu: no Simple view switch in the window",
        expect="no Simple view switch under the search box", script=S)
@@ -394,19 +394,19 @@ mutate("Commands.lua",
        expect="/manners debug does not say why the reminder keeps quiet", script=S)
 
 mutate(WIDGETS,
-       "\tTextColour(row.text, layout.notice and T.goldSoft or (layout.hint and T.hint or T.ink))\n",
-       "\tTextColour(row.text, layout.hint and T.hint or T.ink)\n",
+       "\tTextColour(row.text, layout.notice and T.ink or (layout.hint and T.hint or (up > 0 and T.ink or T.inkSoft)))\n",
+       "\tTextColour(row.text, layout.hint and T.hint or (up > 0 and T.ink or T.inkSoft))\n",
        "menu: the simple view's line back in grey",
-       expect="menu: the simple view's line over the page is in gold on a gold-tinted well", script=S)
+       expect="menu: the simple view's line over the page is in ink on a lighter well with a light rule", script=S)
 
 mutate(WIDGETS,
        "notice and T.noticeWell or T.well",
        "T.well",
        "menu: the simple view's line on the plain grey well",
-       expect="menu: the simple view's line over the page is in gold on a gold-tinted well", script=S)
+       expect="menu: the simple view's line over the page is in ink on a lighter well with a light rule", script=S)
 
 mutate(PAGE,
        "{ slots.more, notice = true, block = true }",
        "{ slots.more, hint = true, block = true }",
        "menu: the simple view's line drawn as a hint",
-       expect="menu: the simple view's line over the page is in gold on a gold-tinted well", script=S)
+       expect="menu: the simple view's line over the page is in ink on a lighter well with a light rule", script=S)

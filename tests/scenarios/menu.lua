@@ -13,7 +13,7 @@ dofile(dir .. "/tests/frametree.lua")
 local FT = FrameTree
 
 -- The page's padding and the gap between two columns (WindowPage.lua).
-local PAD_LEFT, PAD_BOTTOM, COLUMN_GAP = 18, 26, 28
+local PAD_LEFT, PAD_BOTTOM, COLUMN_GAP = 28, 28, 28
 
 local function near(a, b, eps) return type(a) == "number" and type(b) == "number" and math.abs(a - b) < (eps or 0.5) end
 
@@ -93,7 +93,7 @@ local function places(UI)
 	return table.concat(out, "\n")
 end
 
-local function contentWidth(UI) return UI.WIDTH - UI.SIDEBAR - 13 - PAD_LEFT - 17 end
+local function contentWidth(UI) return UI.WIDTH - UI.SIDEBAR - 13 - PAD_LEFT - 28 end
 
 do
 	local scenario = "menu: a window dragged wide flows a page's sections into two columns, and three when very wide"
@@ -150,10 +150,10 @@ do
 		if before == "" then fail(scenario, "no row on the page") return end
 		UI.SetWindowSize(1320, 720)
 		if places(UI) == before then fail(scenario, "nothing moved in a window 1320 wide") end
-		UI.SetWindowSize(820, 600)
+		UI.SetWindowSize(1100, 720)
 		local after = places(UI)
 		if after ~= before then
-			fail(scenario, "back at 820 x 600 the rows are not where they were")
+			fail(scenario, "back at 1100 x 720 the rows are not where they were")
 		end
 		if not near(UI.view.range, range) then
 			fail(scenario, ("the page scrolled %s before and %s after"):format(tostring(range), tostring(UI.view.range)))
@@ -312,7 +312,7 @@ do
 		if asked > 0 then fail(scenario, asked .. " rule(s) of the model asked while the grip was held") end
 		local total = UI.view.range + UI.view.height
 		-- Less the sub-divisions bar over the page, as tall as its chips' rows.
-		if not near(UI.view.height, 720 - (600 - 522) - (UI.subbar.height or 0), 1) then
+		if not near(UI.view.height, 720 - (UI.HEADER + UI.FOOTER) - (UI.subbar.height or 0), 1) then
 			fail(scenario, "the page's room is " .. tostring(UI.view.height) .. " in a window 720 tall")
 		end
 		-- Let go: painted in full, and the rows are where the drag left them.
@@ -328,7 +328,7 @@ do
 	with(scenario, { page = "when" }, function(ns, UI)
 		local W = ns.WindowWidgets
 		if type(W.Grow) ~= "function" then fail(scenario, "no W.Grow") return end
-		for _, case in ipairs({ { 300, 400, 300 }, { 300, 612, 300 }, { 300, 712, 350 }, { 300, 2000, 450 }, { 360, 772, 440 } }) do
+		for _, case in ipairs({ { 300, 400, 300 }, { 300, 500, 300 }, { 300, 612, 300 }, { 300, 712, 350 }, { 300, 2000, 450 }, { 360, 772, 440 } }) do
 			local got = W.Grow(case[1], case[2])
 			if got ~= case[3] then
 				fail(scenario, ("a field of %d in a row of %d is %s wide, not %d"):format(case[1], case[2], tostring(got), case[3]))
@@ -340,16 +340,12 @@ do
 		end
 		local usual = field()
 		if not usual then fail(scenario, "no dropdown to measure on When to offer") return end
-		-- One column of 772.
-		UI.SetWindowSize(980, 600)
-		local grown = field()
-		if not (grown and grown > usual + 40) then
-			fail(scenario, ("the dropdown is %s wide in the usual window and %s in one 980 wide"):format(tostring(usual), tostring(grown)))
-		end
-		-- Two columns of 544: no wider than the usual page.
-		UI.SetWindowSize(1320, 600)
-		if not near(field(), usual) then
-			fail(scenario, ("the dropdown is %s wide in the usual window and %s in a column of a wide one"):format(tostring(usual), tostring(field())))
+		-- Two columns of about 500: no wider than in the one column.
+		UI.SetWindowSize(1320, 720)
+		local narrow = field()
+		-- (A field grows with the row: 361 in the usual window, its own width in a column.)
+		if not (narrow and usual > narrow + 40) then
+			fail(scenario, ("the dropdown is %s wide in the usual window and %s in a column of a wide one"):format(tostring(usual), tostring(narrow)))
 		end
 	end)
 end
@@ -958,21 +954,22 @@ end
 
 
 do
-	local scenario = "menu: the simple view's line over the page is in gold on a gold-tinted well"
+	local scenario = "menu: the simple view's line over the page is in ink on a lighter well with a light rule"
 	with(scenario, { page = "who", newProfile = true }, function(ns, UI)
 		local row = UI.MenuRow("more")
 		if not shownRow(row) then fail(scenario, "the simple view's line is not shown") return end
+		local T = ns.WindowWidgets.Theme
 		local c = row.text and row.text._textColor
-		if not (c and math.abs(c[1] - 0.902) < 0.01 and math.abs(c[2] - 0.769) < 0.01 and math.abs(c[3] - 0.369) < 0.01) then
-			fail(scenario, "the line's text is not the soft gold")
+		if not (c and math.abs(c[1] - T.ink[1]) < 0.01 and math.abs(c[2] - T.ink[2]) < 0.01 and math.abs(c[3] - T.ink[3]) < 0.01) then
+			fail(scenario, "the line's text is not the window's ink")
 		end
 		local w = row.well and row.well._color
-		if not (w and math.abs(w[1] - 1) < 0.01 and math.abs(w[2] - 0.82) < 0.01 and math.abs(w[3]) < 0.01 and (w[4] or 1) >= 0.05) then
-			fail(scenario, "the line's well is not a gold tint")
+		if not (w and (w[4] or 1) >= 0.05 and (w[4] or 1) > T.well[4]) then
+			fail(scenario, "the line's well is not lighter than a plain note's")
 		end
 		local r = row.wellRule and row.wellRule._color
-		if not (r and math.abs(r[1] - 1) < 0.01 and math.abs(r[2] - 0.82) < 0.01 and math.abs(r[3]) < 0.01) then
-			fail(scenario, "the line's rule is not gold")
+		if not (r and math.abs(r[1] - T.fieldEdge[1]) < 0.01 and math.abs(r[2] - T.fieldEdge[2]) < 0.01 and math.abs(r[3] - T.fieldEdge[3]) < 0.01) then
+			fail(scenario, "the line's rule is not the light edge")
 		end
 		if row.frame:GetScript("OnClick") or row.frame:GetScript("OnMouseUp") then
 			fail(scenario, "the line became clickable; it stays a note")

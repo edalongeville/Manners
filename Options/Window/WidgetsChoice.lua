@@ -224,12 +224,14 @@ local function Widest(row)
 	return w
 end
 
+local FIELD_H = 32
+
 KIND.select = {
 	Build = function(row)
 		row.label = W.Wrapping(W.Text(row.frame, T.fonts.label, T.ink))
 		local field = CreateFrame("Button", nil, row.frame)
 		field:RegisterForClicks("LeftButtonUp")
-		field:SetHeight(24)
+		field:SetHeight(FIELD_H)
 		field.look = W.Field(field)
 		local value = W.Text(field, T.fonts.small, T.ink)
 		value:SetPoint("LEFT", field, "LEFT", 9, 0)
@@ -239,7 +241,7 @@ KIND.select = {
 		chevron:SetTexture("Interface\\Buttons\\Arrow-Down-Up")
 		chevron:SetSize(12, 12)
 		chevron:SetPoint("RIGHT", field, "RIGHT", -7, -2)
-		W.Colour(chevron, T.gold)
+		W.Colour(chevron, T.inkSoft)
 		field:SetScript("OnClick", function(self) ns.Guard("options menu", SelectClicked, self) end)
 		W.Tip(field, row, FieldHover)
 		row.field, row.value, row.chevron = field, value, chevron
@@ -252,28 +254,43 @@ KIND.select = {
 		row.values = Bind().Values(row.item)
 		-- What its longest choice needs, for a layout that lines up two
 		-- dropdowns (WindowPage.lua, MatchFields).
-		row.fieldNeed = math.ceil(Widest(row)) + 40
+		row.fieldNeed = math.ceil(Widest(row)) + 52
 		row.value:SetText(W.WithIcon(ChoiceLabel(row)))
 		TextColour(row.value, row.off and T.dim or T.ink)
 		-- The tint is what colours the arrow, so greying it out takes the tint.
 		row.chevron:SetDesaturated(row.off and true or false)
-		W.Colour(row.chevron, row.off and T.dim or T.gold)
+		W.Colour(row.chevron, row.off and T.dim or T.inkSoft)
 		W.FieldLook(row.field.look, row.off and "off" or nil)
 		row.field:SetEnabled(not row.off)
 	end,
-	-- The field fills a narrow column (half of a pair) and takes about
-	-- three-fifths of a wide one, never less than its longest choice needs; in
-	-- a row wider than the usual page it grows with it (W.Grow).
+	-- The words at the left and the field at the right, on one row, as the
+	-- mockup draws a choice; the field stacked under the words where the two do
+	-- not fit side by side (a narrow column, a long German label). The field is
+	-- as wide as its longest choice needs, and grows with a wide window
+	-- (W.Grow).
 	Layout = function(row, width)
-		local lh = W.PlaceLabel(row.label, row.frame, width)
-		local fw = width
-		if width > 320 then fw = math.max(200, math.min(W.Grow(300, width), math.floor(width * 0.6))) end
-		fw = math.min(width, math.max(fw, math.ceil(Widest(row)) + 40, row.matchField or 0))
+		local need = math.max(180, math.ceil(Widest(row)) + 52, row.matchField or 0)
+		local fw = math.min(width, math.max(need, math.min(W.Grow(260, width), math.floor(width * 0.45))))
+		row.label:SetWidth(width)
+		local natural = row.label:GetText() ~= "" and math.ceil(W.Measure(row.label)) or 0
+		row.field:SetHeight(FIELD_H)
 		row.field:ClearAllPoints()
+		if natural + 24 + fw <= width then
+			row.label:ClearAllPoints()
+			row.label:SetWidth(math.max(1, width - fw - 24))
+			local h = math.max(40, FIELD_H + 8)
+			row.label:SetPoint("LEFT", row.frame, "TOPLEFT", 0, -h / 2)
+			row.field:SetPoint("TOPRIGHT", row.frame, "TOPRIGHT", 0, -(h - FIELD_H) / 2)
+			row.field:SetWidth(fw)
+			row.fieldTop, row.fieldHeight = (h - FIELD_H) / 2, FIELD_H
+			return h
+		end
+		local lh = W.PlaceLabel(row.label, row.frame, width)
+		fw = math.min(width, math.max(fw, 200))
 		row.field:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -lh)
 		row.field:SetWidth(fw)
-		row.fieldTop, row.fieldHeight = lh, 24
-		return lh + 24
+		row.fieldTop, row.fieldHeight = lh, FIELD_H
+		return lh + FIELD_H + 4
 	end,
 	Natural = function(row) return math.max(W.Measure(row.label), Widest(row) + 40) end,
 }
@@ -296,14 +313,14 @@ local function GridBox(row, i)
 	hit.box:SetPoint("TOPLEFT", hit, "TOPLEFT", 0, 0)
 	-- The icon of a spell the choice names (W.SpellIcon), between box and words.
 	hit.icon = hit:CreateTexture(nil, "ARTWORK")
-	hit.icon:SetSize(18, 18)
+	hit.icon:SetSize(22, 22)
 	hit.icon:SetPoint("TOPLEFT", hit, "TOPLEFT", 25, 0)
 	hit.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 	hit.icon:Hide()
 	hit.text = W.Text(hit, T.fonts.label, T.ink)
-	hit.text:SetPoint("TOPLEFT", hit, "TOPLEFT", 25, -2)
+	hit.text:SetPoint("TOPLEFT", hit, "TOPLEFT", 28, -2)
 	hit.text:SetWordWrap(false)
-	hit.textX = 25
+	hit.textX = 28
 	hit:SetScript("OnClick", function(self) ns.Guard("options toggle", GridClicked, self) end)
 	W.Tip(hit, row)
 	row.boxes[i] = hit
@@ -312,10 +329,10 @@ end
 
 local function GridColumns(row, width)
 	local n, widest = row.count or 0, 0
-	for i = 1, n do widest = math.max(widest, W.Measure(row.boxes[i].text) + (row.boxes[i].textX - 25)) end
+	for i = 1, n do widest = math.max(widest, W.Measure(row.boxes[i].text) + (row.boxes[i].textX - 28)) end
 	local layout = row.item.layout or {}
 	local cols = math.max(1, math.min(n, layout.columns or 4))
-	while cols > 1 and math.floor(width / cols) < widest + 31 do cols = cols - 1 end
+	while cols > 1 and math.floor(width / cols) < widest + 34 do cols = cols - 1 end
 	return cols, widest
 end
 
@@ -333,14 +350,22 @@ KIND.multiselect = {
 			hit.key = v[1]
 			hit.text:SetText(v[2])
 			TextColour(hit.text, row.off and T.dim or T.ink)
-			local icon = W.SpellIcon(v[2])
+			-- A class's own icon where the choice is a class (its key is the
+			-- class token), else the icon of a spell the words name.
+			local coords = type(v[1]) == "string" and _G.CLASS_ICON_TCOORDS and _G.CLASS_ICON_TCOORDS[v[1]] or nil
+			local icon = coords and "Interface\\GLUES\\CHARACTERCREATE\\UI-CharacterCreate-Classes" or W.SpellIcon(v[2])
 			if icon then
 				hit.icon:SetTexture(icon)
+				if coords then
+					hit.icon:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
+				else
+					hit.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+				end
 				hit.icon:SetDesaturated(row.off and true or false)
 				hit.icon:SetAlpha(row.off and 0.55 or 1)
 			end
 			hit.icon:SetShown(icon ~= nil)
-			local x = icon and 47 or 25
+			local x = icon and 54 or 28
 			if x ~= hit.textX then
 				hit.textX = x
 				hit.text:ClearAllPoints()
@@ -362,17 +387,17 @@ KIND.multiselect = {
 			local hit = row.boxes[i]
 			local c, r = (i - 1) % cols, math.floor((i - 1) / cols)
 			hit:ClearAllPoints()
-			hit:SetPoint("TOPLEFT", row.frame, "TOPLEFT", c * colWidth, -(lh + r * 24))
+			hit:SetPoint("TOPLEFT", row.frame, "TOPLEFT", c * colWidth, -(lh + r * 30))
 			hit.text:SetWidth(math.max(1, colWidth - 6 - hit.textX))
-			hit:SetSize(math.min(colWidth - 6, hit.textX + math.ceil(W.Measure(hit.text))), 18)
+			hit:SetSize(math.min(colWidth - 6, hit.textX + math.ceil(W.Measure(hit.text))), 24)
 		end
 		local rows = math.ceil((row.count or 0) / cols)
-		row.fieldTop, row.fieldHeight = lh, 18
-		return lh + math.max(0, rows * 24 - 6)
+		row.fieldTop, row.fieldHeight = lh, 24
+		return lh + math.max(0, rows * 30 - 6)
 	end,
 	Natural = function(row)
 		local cols, widest = GridColumns(row, math.huge)
-		return math.max(W.Measure(row.label), cols * (widest + 31))
+		return math.max(W.Measure(row.label), cols * (widest + 34))
 	end,
 }
 

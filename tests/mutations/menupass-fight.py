@@ -24,7 +24,7 @@ mutate("Options/Window/Layout.lua",
        expect="menupass-fight: everything about a fight", script=S)
 
 mutate("Options/Window/WindowChrome.lua",
-       "\tif side.bottom and side.bottom > room then\n",
+       "\tif bottom and bottom > room then\n",
        "\tif false then\n",
        "menupass-fight: the sidebar never goes compact",
        expect="menupass-fight: the sidebar fits", script=S)

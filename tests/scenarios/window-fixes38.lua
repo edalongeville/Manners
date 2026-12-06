@@ -108,10 +108,12 @@ do
 		H.owe(ns, "Zora Zeal")
 		H.owe(ns, "Yuri Yew")
 		ns.addon:Tick()
+		-- The window shows the model's yellow as its own ink.
+		local function shownAs(text) return (tostring(text):gsub("|cffffd100", "|cfff3ede1")) end
 		local want = ns.OptionsPage.RightNow()
 		if want == before then
 			fail(scenario, "SKIPPED -- two favours did not change the line: " .. tostring(want))
-		elseif rowText(UI, "who.rightNow") ~= want then
+		elseif rowText(UI, "who.rightNow") ~= shownAs(want) then
 			fail(scenario, "after the scan the page still reads " .. rowText(UI, "who.rightNow")
 				.. ", where the prompt now says " .. tostring(want))
 		end
@@ -122,7 +124,7 @@ do
 		if line:find(ns.L["Right now: nobody to offer."], 1, true) then
 			fail(scenario, "unlocked, the line says nobody is about: " .. line)
 		end
-		if rowText(UI, "who.rightNow") ~= line then
+		if rowText(UI, "who.rightNow") ~= shownAs(line) then
 			fail(scenario, "unlocked, the page still reads " .. rowText(UI, "who.rightNow"))
 		end
 		ns.db.profile.prompt.locked = true

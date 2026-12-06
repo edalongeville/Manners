@@ -11,7 +11,7 @@ local fail, load, drive = H.fail, H.load, H.drive
 local function context()
 	local ctx = { changes = {}, holds = {}, pages = {}, relayouts = 0 }
 	ctx.Window = CreateFrame("Frame", "MannersOptionsSpellIconTest", UIParent)
-	ctx.Window:SetSize(820, 600)
+	ctx.Window:SetSize(1100, 720)
 	ctx.OnChange = function() end
 	ctx.OnHold = function() end
 	ctx.ScrollPage = function() end

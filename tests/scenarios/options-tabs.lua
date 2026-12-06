@@ -179,8 +179,8 @@ do
 			return
 		end
 		local box = row.box
-		if not (box.knob and box.track and box.capL and box.capR) then
-			fail(scenario, "the toggle is not drawn as a switch (no knob or track)")
+		if not (box.knob and box.track and box.fill and box.edge and box.word) then
+			fail(scenario, "the toggle is not drawn as a labelled switch (no knob, track or word)")
 			return
 		end
 		local profile = ns.db.profile.filters
@@ -192,18 +192,24 @@ do
 			if (profile.skipPvP == true) ~= want then row.hit:Click() end
 			local on = profile.skipPvP == true
 			if on ~= want then fail(scenario, "the click did not set the switch") end
-			local expect = on and "TOPRIGHT" or "TOPLEFT"
+			local expect = on and "RIGHT" or "LEFT"
 			if side() ~= expect then
 				fail(scenario, ("with the setting %s the knob sits at %s, not %s"):format(tostring(on), tostring(side()), expect))
 			end
-			local colour = box.track._color or {}
+			local colour = box.fill[1]._color or {}
 			local gold = ns.WindowWidgets.Theme.gold
 			local isGold = math.abs((colour[1] or 0) - gold[1]) < 0.01 and math.abs((colour[2] or 0) - gold[2]) < 0.01
 			if isGold ~= on then fail(scenario, "the track is " .. (isGold and "gold" or "dark") .. " with the setting " .. tostring(on)) end
+			-- The track says its state in words, On or Off.
+			local word = box.word:GetText()
+			if word ~= (on and ns.L["On"] or ns.L["Off"]) then
+				fail(scenario, ("with the setting %s the switch says %q"):format(tostring(on), tostring(word)))
+			end
 		end
-		-- The label stays to the right, where the off-notes line up with it.
-		if row.textX ~= 25 or box:GetWidth() >= row.textX or box:GetHeight() ~= 18 then
-			fail(scenario, ("the switch is %sx%s with the words at %s"):format(tostring(box:GetWidth()), tostring(box:GetHeight()), tostring(row.textX)))
+		-- The words are at the left, the track at the right, and the row is 40 high at least.
+		if row.textX ~= 0 or row.frame:GetHeight() < 40 or box:GetHeight() ~= 22 then
+			fail(scenario, ("the switch is %sx%s in a row %s high with the words at %s"):format(tostring(box:GetWidth()),
+				tostring(box:GetHeight()), tostring(row.frame:GetHeight()), tostring(row.textX)))
 		end
 	end)
 end

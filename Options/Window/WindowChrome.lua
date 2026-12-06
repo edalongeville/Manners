@@ -173,9 +173,8 @@ function UI.BuildHeader(f)
 	h:SetScript("OnDragStop", UI.Guarded(function() UI.Dropped() end))
 	header.frame = h
 
-	local band = h:CreateTexture(nil, "BACKGROUND")
+	local band = UI.Solid(h, "BACKGROUND", C.headTop)
 	band:SetAllPoints()
-	UI.Gradient(band, "VERTICAL", C.headBottom, C.headTop)
 	local rule = UI.Solid(h, "BORDER", C.edge)
 	rule:SetPoint("BOTTOMLEFT")
 	rule:SetPoint("BOTTOMRIGHT")
@@ -183,23 +182,43 @@ function UI.BuildHeader(f)
 
 	local icon = h:CreateTexture(nil, "ARTWORK")
 	icon:SetTexture(UI.ICON)
-	icon:SetSize(26, 26)
-	icon:SetPoint("LEFT", h, "LEFT", 10, 0)
+	icon:SetSize(34, 34)
+	icon:SetPoint("LEFT", h, "LEFT", 16, 0)
 	-- The addon's name, which is not translated.
-	local title = UI.Text(h, 16, C.gold)
-	title:SetPoint("LEFT", icon, "RIGHT", 8, 0)
+	local title = UI.Text(h, 22, C.ink)
+	title:SetPoint("LEFT", icon, "RIGHT", 10, 0)
 	title:SetText("Manners")
-	UI.Dress.Header(h, title)
+	header.title = title
+	-- A hairline, then the class and the profile it plays on: "<Class> · <Profile>".
+	local sep = UI.Solid(h, "ARTWORK", C.edge)
+	sep:SetSize(1, 26)
+	sep:SetPoint("LEFT", title, "RIGHT", 14, 0)
+	header.sep = sep
+	local who = h:CreateTexture(nil, "ARTWORK")
+	who:SetSize(24, 24)
+	who:SetPoint("LEFT", sep, "RIGHT", 14, 0)
+	header.classIcon = who
+	local whoText = UI.Text(h, GameFontHighlightSmall, C.nav)
+	whoText:SetPoint("LEFT", sep, "RIGHT", 14, 0)
+	whoText:SetWordWrap(false)
+	header.who = whoText
 
 	-- The X hides this window, not the header it sits on.
-	local close = CreateFrame("Button", nil, h, "UIPanelCloseButton")
-	close:SetSize(24, 24)
-	close:SetPoint("RIGHT", h, "RIGHT", -6, 0)
-	close:SetScript("OnClick", function() f:Hide() end)
+	local close = W.Button(h, "X", function() f:Hide() end)
+	close.minWidth = 34
+	close.height = 34
+	W.ButtonLabel(close, "X")
+	close:SetSize(34, 34)
+	close:SetPoint("RIGHT", h, "RIGHT", -12, 0)
 	header.close = close
 
 	header.enabledItem = UI.Item(layout.enabled)
-	if header.enabledItem then header.enabled = W.Build("toggle", h, header.enabledItem) end
+	if header.enabledItem then
+		header.enabled = W.Build("toggle", h, header.enabledItem)
+		header.enabled.compact = true
+		header.enabled.wordless = true
+		header.enabled:Refresh()
+	end
 
 	header.previewItem = UI.Item(layout.preview)
 	header.preview = W.Button(h, L["Show me the prompt"], UI.Guarded(PreviewClicked))
@@ -207,7 +226,8 @@ function UI.BuildHeader(f)
 	header.preview:HookScript("OnEnter", UI.Guarded(function() UI.HoverPreview(true) end))
 	header.preview:HookScript("OnLeave", UI.Guarded(function() UI.HoverPreview(false) end))
 	-- Sized once to the longer of its two labels, so it does not jump.
-	header.previewWidth = math.ceil(math.max(UI.Measure(L["Show me the prompt"]), UI.Measure(L["Stop preview"]))) + 26
+	header.previewWidth = math.ceil(math.max(UI.Measure(L["Show me the prompt"], GameFontHighlight),
+		UI.Measure(L["Stop preview"], GameFontHighlight))) + 28
 
 	header.moveItem = UI.Item(layout.move)
 	header.move = W.Button(h, L["Move"], UI.Guarded(MoveClicked))
@@ -216,7 +236,7 @@ function UI.BuildHeader(f)
 	header.move:HookScript("OnEnter", UI.Guarded(MoveTip))
 	header.move:HookScript("OnLeave", function() GameTooltip:Hide() end)
 	-- Sized once to its label, so it does not jump.
-	header.moveWidth = math.ceil(UI.Measure(L["Move"])) + 26
+	header.moveWidth = math.ceil(UI.Measure(L["Move"], GameFontHighlight)) + 28
 
 	header.snoozeItems = {}
 	for _, path in ipairs(layout.snooze or {}) do
@@ -231,7 +251,7 @@ function UI.BuildHeader(f)
 	snooze.chevron:SetTexture("Interface\\Buttons\\Arrow-Down-Up")
 	snooze.chevron:SetSize(CHEVRON, CHEVRON)
 	snooze.chevron:SetPoint("RIGHT", snooze, "RIGHT", -11, -2)
-	snooze.chevron:SetVertexColor(C.gold[1], C.gold[2], C.gold[3], 1)
+	snooze.chevron:SetVertexColor(C.nav[1], C.nav[2], C.nav[3], 1)
 	-- The words centred in what the chevron leaves.
 	if snooze.label then
 		snooze.label:ClearAllPoints()
@@ -240,11 +260,36 @@ function UI.BuildHeader(f)
 	header.snooze = snooze
 end
 
--- Placed from the right edge in: the X, the switch, Snooze, Move,
--- the preview.
+-- The class and the profile in use: "<Class> · <Profile>", with the class's
+-- own icon before it.
+local function PaintWho()
+	local class = ns.PlayerClass and ns.PlayerClass()
+	local names = _G.LOCALIZED_CLASS_NAMES_MALE or _G.LOCALIZED_CLASS_NAMES_FEMALE or {}
+	local name = class and names[class] or (type(UnitClass) == "function" and (UnitClass("player"))) or ""
+	local profile = ns.db and ns.db.GetCurrentProfile and ns.db:GetCurrentProfile()
+	local text = name
+	if type(profile) == "string" and profile ~= "" then text = (name ~= "" and (name .. " \194\183 ") or "") .. profile end
+	header.who:SetText(text)
+	local coords = class and _G.CLASS_ICON_TCOORDS and _G.CLASS_ICON_TCOORDS[class]
+	if coords then
+		header.classIcon:SetTexture("Interface\\GLUES\\CHARACTERCREATE\\UI-CharacterCreate-Classes")
+		header.classIcon:SetTexCoord(coords[1], coords[2], coords[3], coords[4])
+		header.classIcon:Show()
+		header.who:ClearAllPoints()
+		header.who:SetPoint("LEFT", header.classIcon, "RIGHT", 8, 0)
+	else
+		header.classIcon:Hide()
+		header.who:ClearAllPoints()
+		header.who:SetPoint("LEFT", header.sep, "RIGHT", 14, 0)
+	end
+end
+
+-- Placed from the right edge in: the X, the switch, Snooze, Move, the
+-- preview.
 function UI.PaintHeader()
 	local B = ns.WindowBind
-	local h, right = header.frame, UI.WIDTH - 6 - 24 - 10
+	PaintWho()
+	local h, right = header.frame, UI.WIDTH - 12 - 34 - 18
 	local switch = header.enabled
 	if switch then
 		local item = header.enabledItem
@@ -252,12 +297,12 @@ function UI.PaintHeader()
 		switch.frame:SetShown(shown)
 		if shown then
 			switch.Refresh(switch)
-			local w = math.min(260, math.ceil(switch.NaturalWidth(switch) or 160) + 4)
-			local height = switch.Layout(switch, w) or 20
+			local w = math.min(300, math.ceil(switch.NaturalWidth(switch) or 160) + 4)
+			local height = switch.Layout(switch, w) or 28
 			switch.frame:ClearAllPoints()
 			switch.frame:SetPoint("TOPLEFT", h, "TOPLEFT", right - w, -math.floor((UI.HEADER - height) / 2))
 			switch.frame:SetSize(w, height)
-			right = right - w - 12
+			right = right - w - 18
 		end
 	end
 
@@ -271,8 +316,8 @@ function UI.PaintHeader()
 		local ends = ns.SnoozeEndsAt and ns.SnoozeEndsAt()
 		header.snoozeLabel = ends and L["Snoozed %s"]:format(ends) or L["Snooze"]
 		UI.SetButtonText(snooze, header.snoozeLabel)
-		local w = math.ceil(UI.Measure(header.snoozeLabel)) + 26 + CHEVRON_ROOM
-		snooze:SetSize(w, 22)
+		local w = math.ceil(UI.Measure(header.snoozeLabel, GameFontHighlight)) + 28 + CHEVRON_ROOM
+		snooze:SetSize(w, 32)
 		snooze:ClearAllPoints()
 		snooze:SetPoint("TOPLEFT", h, "TOPLEFT", right - w, -11)
 		right = right - w - 10
@@ -284,7 +329,7 @@ function UI.PaintHeader()
 	if moveShown then
 		UI.SetButtonText(move, B.Text(moveItem, "name") or L["Move"])
 		move:SetEnabled(not UI.Disabled(moveItem))
-		move:SetSize(header.moveWidth, 22)
+		move:SetSize(header.moveWidth, 32)
 		move:ClearAllPoints()
 		move:SetPoint("TOPLEFT", h, "TOPLEFT", right - header.moveWidth, -11)
 		right = right - header.moveWidth - 10
@@ -296,7 +341,7 @@ function UI.PaintHeader()
 	if shown then
 		UI.SetButtonText(preview, B.Text(item, "name") or L["Show me the prompt"])
 		preview:SetEnabled(not UI.Disabled(item))
-		preview:SetSize(header.previewWidth, 22)
+		preview:SetSize(header.previewWidth, 32)
 		preview:ClearAllPoints()
 		preview:SetPoint("TOPLEFT", h, "TOPLEFT", right - header.previewWidth, -11)
 	end
@@ -312,7 +357,8 @@ UI.strip = strip
 function UI.BuildStrip(f)
 	local W = ns.WindowWidgets
 	local s = CreateFrame("Frame", nil, f)
-	s:SetPoint("TOPLEFT", f, "TOPLEFT", 0, -UI.HEADER)
+	-- Over the page only: the rail beside it keeps its whole height.
+	s:SetPoint("TOPLEFT", f, "TOPLEFT", UI.SIDEBAR + 1, -UI.HEADER)
 	s:SetPoint("TOPRIGHT", f, "TOPRIGHT", 0, -UI.HEADER)
 	s:SetHeight(1)
 	local band = UI.Solid(s, "BACKGROUND", C.strip)
@@ -322,8 +368,8 @@ function UI.BuildStrip(f)
 	rule:SetPoint("BOTTOMRIGHT")
 	rule:SetHeight(1)
 	strip.frame = s
-	strip.line1 = UI.Text(s, GameFontHighlight)
-	strip.line2 = UI.Text(s, GameFontHighlight)
+	strip.line1 = UI.Text(s, GameFontHighlightSmall)
+	strip.line2 = UI.Text(s, GameFontHighlightSmall)
 	-- Wrapped inside a word too, for a language with no spaces to break at.
 	for _, line in ipairs({ strip.line1, strip.line2 }) do
 		line:SetWordWrap(true)
@@ -334,7 +380,7 @@ function UI.BuildStrip(f)
 	strip.lock = W.Button(s, lockName, UI.Guarded(function()
 		if strip.lockItem then ns.WindowBind.Run(strip.lockItem) end
 	end))
-	strip.lockWidth = math.ceil(UI.Measure(lockName)) + 26
+	strip.lockWidth = math.ceil(UI.Measure(lockName, GameFontHighlight)) + 28
 	-- Show friendly nameplates, beside the line that says they are off: Start
 	-- here's own button run from here, so the click and its fight rule are one.
 	strip.platesItem = UI.Item(PLATES_BUTTON)
@@ -342,7 +388,7 @@ function UI.BuildStrip(f)
 	strip.plates = W.Button(s, platesName, UI.Guarded(function()
 		if strip.platesItem and not UI.Disabled(strip.platesItem) then ns.WindowBind.Run(strip.platesItem) end
 	end))
-	strip.platesWidth = math.ceil(UI.Measure(platesName)) + 26
+	strip.platesWidth = math.ceil(UI.Measure(platesName, GameFontHighlight)) + 28
 	strip.height = 0
 end
 
@@ -383,7 +429,7 @@ end
 -- Lays the strip out and answers its height: none at all when nothing needs
 -- saying.
 function UI.PaintStrip()
-	local s, width = strip, UI.WIDTH - 24
+	local s, width = strip, UI.WIDTH - UI.SIDEBAR - 1 - 56
 	local line, r, g, b, kind = StateLine()
 	local lockShown = strip.lockItem ~= nil and not UI.Hidden(strip.lockItem)
 	strip.kind = line and kind or nil
@@ -411,18 +457,18 @@ function UI.PaintStrip()
 			lineH = UI.TextHeight(s.line1)
 			-- One row with Lock it, as the mock-up has it: a line shorter
 			-- than the button sits level with its middle.
-			local drop = side and math.max(0, math.floor((20 - lineH) / 2)) or 0
+			local drop = side and math.max(0, math.floor((30 - lineH) / 2)) or 0
 			s.line1:ClearAllPoints()
-			s.line1:SetPoint("TOPLEFT", s.frame, "TOPLEFT", 12, -(y + drop))
+			s.line1:SetPoint("TOPLEFT", s.frame, "TOPLEFT", 28, -(y + drop))
 			s.line1:Show()
 		else
 			s.line1:Hide()
 		end
 		if side then
-			side:SetSize(sideWidth, 20)
+			side:SetSize(sideWidth, 30)
 			side:ClearAllPoints()
-			side:SetPoint("TOPRIGHT", s.frame, "TOPRIGHT", -12, -(y + math.max(0, (lineH - 20) / 2)))
-			lineH = math.max(lineH, 20)
+			side:SetPoint("TOPRIGHT", s.frame, "TOPRIGHT", -28, -(y + math.max(0, (lineH - 30) / 2)))
+			lineH = math.max(lineH, 30)
 		end
 		y = y + lineH + 3
 	else
@@ -431,9 +477,9 @@ function UI.PaintStrip()
 	if combat then
 		s.line2:SetWidth(width)
 		s.line2:SetText(combat)
-		s.line2:SetTextColor(1, 0.82, 0, 1)
+		s.line2:SetTextColor(C.gold[1], C.gold[2], C.gold[3], 1)
 		s.line2:ClearAllPoints()
-		s.line2:SetPoint("TOPLEFT", s.frame, "TOPLEFT", 12, -y)
+		s.line2:SetPoint("TOPLEFT", s.frame, "TOPLEFT", 28, -y)
 		s.line2:Show()
 		y = y + UI.TextHeight(s.line2) + 3
 	else
@@ -458,13 +504,13 @@ UI.subbar = subbar
 -- A tab's height and padding, the gaps between tabs and rows, and the bar's
 -- margins: its first tab in line with the page's own left edge, the tabs
 -- standing on the bar's bottom rule.
-local CHIP_H, CHIP_PAD, CHIP_GAP, ROW_GAP, BAR_PAD, BAR_LEFT = 24, 10, 2, 4, 7, 18
+local CHIP_H, CHIP_PAD, CHIP_GAP, ROW_GAP, BAR_PAD, BAR_LEFT = 32, 14, 2, 4, 8, 28
 local WHITE = { 1, 1, 1 }
 -- A tab at rest: a raised dark face in a bronze edge. The one in view: the
 -- page's own colour, a gold edge on top, and no edge under it, so it reads as
 -- the front of the page below.
-local TAB_TOP, TAB_BOTTOM = { 0.16, 0.15, 0.17 }, { 0.09, 0.09, 0.105 }
-local TAB_EDGE, TAB_EDGE_ON = { 0.36, 0.30, 0.20 }, { 0.62, 0.50, 0.26 }
+local TAB_TOP, TAB_BOTTOM = { 0.165, 0.153, 0.133 }, { 0.165, 0.153, 0.133 }
+local TAB_EDGE, TAB_EDGE_ON = { 0.286, 0.263, 0.216 }, { 0.937, 0.776, 0.424 }
 local TAB_HOVER = { 1, 1, 1, 0.07 }
 
 function UI.BuildSubBar(f)
@@ -614,7 +660,7 @@ function UI.PaintSubBar(top)
 	local used, height = 0, 0
 	if #subs > 0 then
 		local current, warned = UI.SubInView(id), SubWarnings(id)
-		local right = UI.WIDTH - UI.SIDEBAR - 1 - 12 - BAR_PAD
+		local right = UI.WIDTH - UI.SIDEBAR - 1 - 28 - BAR_PAD
 		local x, y = BAR_LEFT, BAR_PAD
 		local function Add(key, label, selected, dot)
 			used = used + 1
@@ -691,18 +737,17 @@ local function ModuleTip(sw)
 end
 
 local function ModuleSwitch(b, id, module)
+	local W = ns.WindowWidgets
 	local sw = CreateFrame("Button", nil, b)
 	sw.page, sw.switch, sw.module = id, module.switch, module.id
-	sw:SetSize(30, 16)
-	sw:SetHitRectInsets(-6, -6, -6, -6)
-	sw:SetPoint("TOPRIGHT", b, "TOPRIGHT", -7, -6)
-	sw.track = UI.Solid(sw, "BACKGROUND", C.fieldEdge)
-	sw.track:SetAllPoints()
-	sw.knob = UI.Solid(sw, "ARTWORK", C.ink)
-	sw.knob:SetSize(12, 12)
-	sw.state = UI.Text(sw, GameFontDisableSmall, C.ink)
-	sw.state:SetPoint("RIGHT", sw, "LEFT", -6, 0)
-	sw.state:SetText(L["Reload"])
+	sw:SetSize(40, 22)
+	sw:SetHitRectInsets(-6, -6, -4, -4)
+	sw:SetPoint("RIGHT", b, "RIGHT", -8, 0)
+	-- The labelled switch of the rest of the window; its word is "Reload"
+	-- while a change waits, and nothing otherwise (the track says the state).
+	sw.box = W.Switch(sw)
+	sw.box:SetPoint("RIGHT", sw, "RIGHT", 0, 0)
+	sw.track, sw.state = sw.box.track, sw.box.word
 	sw:SetScript("OnClick", UI.Guarded(function(self)
 		local api, B = _G.MannersAPI, ns.WindowBind
 		local item = UI.Item(self.switch)
@@ -729,40 +774,40 @@ local function PaintModuleSwitch(b)
 	local B = ns.WindowBind
 	sw.on = item ~= nil and B.Value(item) == true
 	sw.pending = api ~= nil and api:ModulePending(sw.module) == true
-	local colour = sw.on and C.gold or C.fieldEdge
-	sw.track:SetColorTexture(colour[1], colour[2], colour[3], sw.pending and 0.55 or 1)
-	local dark = sw.on and C.field or C.ink
-	sw.knob:SetColorTexture(dark[1], dark[2], dark[3], 1)
-	sw.knob:ClearAllPoints()
-	sw.knob:SetPoint(sw.on and "RIGHT" or "LEFT", sw, sw.on and "RIGHT" or "LEFT", sw.on and -2 or 2, 0)
+	local disabled = item ~= nil and UI.Disabled(item) or false
+	ns.WindowWidgets.SwitchLook(sw.box, sw.on, disabled)
+	sw.state:SetText(L["Reload"])
 	sw.state:SetShown(sw.pending)
-	sw:SetEnabled(not (item and UI.Disabled(item)))
-	sw:SetAlpha(sw:IsEnabled() and 1 or 0.55)
+	sw.track:SetAlpha(sw.pending and 0.7 or (disabled and 0.5 or 1))
+	sw:SetEnabled(not disabled)
 end
+
+-- A rail row is at least 29 high, the whole row the target; the open page
+-- has the gold wash and bar, a quiet hover otherwise.
+local RAIL_ROW = 30
 
 local function PageButton(id)
 	local side = UI.side
 	local b = CreateFrame("Button", nil, side.frame)
 	b.id = id
-	b:SetWidth(UI.SIDEBAR - 8)
+	b:SetWidth(UI.SIDEBAR - 16)
 	b.hover = UI.Solid(b, "BACKGROUND", C.hover)
 	b.hover:SetAllPoints()
 	b.hover:Hide()
 	b.selected = UI.Solid(b, "BACKGROUND", C.select, 1)
 	b.selected:SetAllPoints()
 	b.bar = UI.Solid(b, "ARTWORK", C.gold)
-	b.bar:SetPoint("TOPLEFT", b, "TOPLEFT", 0, -4)
-	b.bar:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 4)
+	b.bar:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
+	b.bar:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)
 	b.bar:SetWidth(3)
-	UI.Dress.PageButton(b)
 	b.icon = b:CreateTexture(nil, "ARTWORK")
 	b.icon:SetSize(20, 20)
-	b.icon:SetPoint("TOPLEFT", b, "TOPLEFT", 8, -5)
-	b.name = UI.Text(b, GameFontNormal, C.nav)
-	b.name:SetWidth(UI.SIDEBAR - 8 - 36 - 16)
-	b.name:SetPoint("TOPLEFT", b, "TOPLEFT", 36, -8)
+	b.icon:SetPoint("TOPLEFT", b, "TOPLEFT", 10, -5)
+	b.name = UI.Text(b, GameFontHighlightSmall, C.nav)
+	b.name:SetWidth(UI.SIDEBAR - 16 - 40 - 8)
+	b.name:SetPoint("TOPLEFT", b, "TOPLEFT", 38, -6)
 	b.sub = UI.Text(b, GameFontDisableSmall, C.hint)
-	b.sub:SetWidth(UI.SIDEBAR - 8 - 36 - 6)
+	b.sub:SetWidth(UI.SIDEBAR - 16 - 40 - 6)
 	b.sub:SetWordWrap(false)
 	b.dot = UI.Dot(b, C.dot)
 	b.dot:SetPoint("TOPRIGHT", b, "TOPRIGHT", -6, -12)
@@ -770,7 +815,7 @@ local function PageButton(id)
 	if module then
 		ModuleSwitch(b, id, module)
 		-- The name leaves room for the switch and its word.
-		b.name:SetWidth(UI.SIDEBAR - 8 - 36 - 16 - 38)
+		b.name:SetWidth(UI.SIDEBAR - 16 - 38 - 8 - 44)
 	end
 	b:SetScript("OnClick", UI.Guarded(function() UI.ShowPage(id) end))
 	b:SetScript("OnEnter", UI.Guarded(function(self)
@@ -792,19 +837,43 @@ local function Hairline(parent)
 end
 
 local function GroupLabel(parent)
-	local text = UI.Text(parent, GameFontNormalSmall, C.goldSoft)
+	local text = UI.Text(parent, GameFontDisableSmall, C.hint)
 	text:SetWordWrap(false)
 	text:Hide()
 	return text
 end
 
+-- The wheel over the rail, while it has more than it shows.
+local function RailWheel(_, delta)
+	local side = UI.side
+	if (side.range or 0) <= 0 then return end
+	side.scrollY = math.max(0, math.min((side.scrollY or 0) - (delta or 0) * 40, side.range))
+	UI.Refresh()
+end
+
 function UI.BuildSidebar()
 	local side, layout = UI.side, UI.Layout()
-	side.top = UI.BuildSearch(side.frame)
+	-- What scrolls under the search box and the simple view's switch is hidden
+	-- by a block of the rail's own colour over the pages, which holds both.
+	if side.frame.SetClipsChildren then side.frame:SetClipsChildren(true) end
+	side.mask = CreateFrame("Frame", nil, side.frame)
+	side.mask:SetPoint("TOPLEFT", side.frame, "TOPLEFT", 0, 0)
+	side.mask:SetPoint("TOPRIGHT", side.frame, "TOPRIGHT", -1, 0)
+	side.mask:SetFrameLevel(side.frame:GetFrameLevel() + 8)
+	UI.Solid(side.mask, "BACKGROUND", C.side):SetAllPoints()
+	side.top = UI.BuildSearch(side.mask)
+	side.mask:SetHeight(side.top)
+	side.frame:EnableMouseWheel(true)
+	side.frame:SetScript("OnMouseWheel", UI.Guarded(RailWheel))
 	-- The simple view's switch, under the search box on every page (Layout.lua,
 	-- `menu`): the model's control, drawn and run as the window runs any.
 	side.viewItem = UI.Item((layout.menu or {}).simple)
-	if side.viewItem then side.view = ns.WindowWidgets.Build("toggle", side.frame, side.viewItem) end
+	if side.viewItem then
+		side.view = ns.WindowWidgets.Build("toggle", side.mask, side.viewItem)
+		side.view.compact = true
+		-- The track says the state in the rail, as the module switches' do.
+		side.view.wordless = true
+	end
 	side.lines = {}
 	side.labels = {}
 	for gi, group in ipairs(layout.groups) do
@@ -845,36 +914,39 @@ local function PaintPageButton(b, page, y, compact)
 	local selected = b.id == UI.page
 	b.selected:SetShown(selected)
 	b.bar:SetShown(selected)
-	UI.Dress.PageSelected(b, selected)
-	b.name:SetTextColor(selected and 1 or C.nav[1], selected and 1 or C.nav[2], selected and 1 or C.nav[3], 1)
+	-- The open page reads in ink, the others a step down; its second line (the
+	-- profile's name) keeps its own grey.
+	local c = selected and C.ink or C.nav
+	b.name:SetTextColor(c[1], c[2], c[3], 1)
+	b.sub:SetTextColor(C.hint[1], C.hint[2], C.hint[3], 1)
 	b.dot:SetShown(Warned(b.id))
 	if b.moduleSwitch then PaintModuleSwitch(b) end
 	b.compact = compact or nil
+	local iconSize = compact and 16 or 20
 	b.icon:ClearAllPoints()
 	b.name:ClearAllPoints()
-	if compact then
-		b.icon:SetSize(16, 16)
-		b.icon:SetPoint("TOPLEFT", b, "TOPLEFT", 8, -3)
-		b.name:SetPoint("TOPLEFT", b, "TOPLEFT", 30, -4)
-	else
-		b.icon:SetSize(20, 20)
-		b.icon:SetPoint("TOPLEFT", b, "TOPLEFT", 8, -5)
-		b.name:SetPoint("TOPLEFT", b, "TOPLEFT", 36, -8)
-	end
-	local height = compact and (math.max(16, UI.TextHeight(b.name)) + 6) or (math.max(20, UI.TextHeight(b.name)) + 10)
+	b.icon:SetSize(iconSize, iconSize)
+	local text = math.ceil(UI.TextHeight(b.name))
+	local height = math.max(compact and 29 or RAIL_ROW, text + (compact and 6 or 10))
 	local profile = b.id == "profiles" and ProfileName() or nil
 	if profile then
 		b.sub:SetText(profile)
-		b.sub:ClearAllPoints()
-		b.sub:SetPoint("TOPLEFT", b.name, "BOTTOMLEFT", 0, -1)
 		b.sub:Show()
-		height = height + UI.TextHeight(b.sub, 10)
+		height = height + math.ceil(UI.TextHeight(b.sub, 13)) - 2
 	else
 		b.sub:Hide()
 	end
+	-- The icon and the name centred on the row's first line.
+	local first = math.max(compact and 29 or RAIL_ROW, text + (compact and 6 or 10))
+	b.icon:SetPoint("LEFT", b, "TOPLEFT", 10, -first / 2)
+	b.name:SetPoint("LEFT", b, "TOPLEFT", 38, -first / 2)
+	if profile then
+		b.sub:ClearAllPoints()
+		b.sub:SetPoint("TOPLEFT", b.name, "BOTTOMLEFT", 0, -1)
+	end
 	b:SetHeight(height)
 	b:ClearAllPoints()
-	b:SetPoint("TOPLEFT", UI.side.frame, "TOPLEFT", 4, -y)
+	b:SetPoint("TOPLEFT", UI.side.frame, "TOPLEFT", 8, -(y - (UI.side.scrollY or 0)))
 	b:Show()
 	return height
 end
@@ -888,11 +960,13 @@ local function PaintView(side)
 	row.frame:SetShown(shown)
 	if not shown then return 0 end
 	row.Refresh(row)
-	local width = UI.SIDEBAR - 20
-	local height = row.Layout(row, width) or 20
+	local width = UI.SIDEBAR - 28
+	local height = row.Layout(row, width) or 28
 	row.frame:ClearAllPoints()
-	row.frame:SetPoint("TOPLEFT", side.frame, "TOPLEFT", 10, -(side.top + 2))
+	row.frame:SetPoint("TOPLEFT", side.frame, "TOPLEFT", 14, -(side.top + 2))
 	row.frame:SetSize(width, height)
+	-- The block over what scrolls reaches down past the switch.
+	side.mask:SetHeight(side.top + height + 6)
 	return height + 8
 end
 
@@ -900,7 +974,7 @@ end
 -- the last button, and whether the group had a page to show. `placed`: a group
 -- above it showed, so a hairline goes between them.
 local function LayGroup(side, layout, gi, y, placed, compact)
-	local gap, lineAt = compact and 7 or 11, compact and 3 or 5
+	local gap, lineAt = compact and 7 or 12, compact and 3 or 5
 	local group = layout.groups[gi]
 	local line, label, any = side.lines[gi], side.labels[gi], false
 	local shown = {}
@@ -921,8 +995,9 @@ local function LayGroup(side, layout, gi, y, placed, compact)
 	end
 	if placed and line then
 		line:ClearAllPoints()
-		line:SetPoint("TOPLEFT", side.frame, "TOPLEFT", 8, -(y + lineAt))
-		line:SetPoint("TOPRIGHT", side.frame, "TOPRIGHT", -8, -(y + lineAt))
+		local at = y + lineAt - (side.scrollY or 0)
+		line:SetPoint("TOPLEFT", side.frame, "TOPLEFT", 12, -at)
+		line:SetPoint("TOPRIGHT", side.frame, "TOPRIGHT", -12, -at)
 		line:Show()
 		y = y + gap
 	elseif line then
@@ -931,12 +1006,12 @@ local function LayGroup(side, layout, gi, y, placed, compact)
 	if label then
 		label:SetText((layout.groupLabels or {})[gi] or "")
 		label:ClearAllPoints()
-		label:SetPoint("TOPLEFT", side.frame, "TOPLEFT", 10, -y)
+		label:SetPoint("TOPLEFT", side.frame, "TOPLEFT", 16, -(y - (side.scrollY or 0)))
 		label:Show()
-		y = y + 15
+		y = y + math.ceil(UI.TextHeight(label, 13)) + 4
 	end
 	for _, id in ipairs(shown) do
-		y = y + PaintPageButton(side.buttons[id], layout.pages[id], y, compact) + 1
+		y = y + PaintPageButton(side.buttons[id], layout.pages[id], y, compact) + 2
 	end
 	return y, true
 end
@@ -986,12 +1061,22 @@ function UI.FitSidebar(top)
 	-- A few pixels kept free: a font that draws a little taller than it
 	-- measures must not push the last page under the footer.
 	local room = UI.HEIGHT - UI.FOOTER - top - 8
-	if side.bottom and side.bottom > room then
-		side.bottom = LaySidebar(side, UI.Layout(), true, room) - 1
+	local bottom = side.bottom
+	if bottom and bottom > room then
+		bottom = LaySidebar(side, UI.Layout(), true, room) - 1
 	elseif UI.Layout().fixedGroup then
 		-- Laid out again now that the room is known: the fixed group drops to
 		-- the foot of the sidebar.
 		LaySidebar(side, UI.Layout(), false, room)
+	end
+	-- What still does not fit scrolls under the search box and the simple
+	-- view's switch, by the wheel (the rail scrolls by itself, DESIGN.md).
+	side.bottom = bottom
+	side.range = math.max(0, (bottom or 0) - room)
+	local was = side.scrollY or 0
+	side.scrollY = math.max(0, math.min(was, side.range))
+	if side.range > 0 and side.scrollY ~= was or side.scrollY > 0 then
+		LaySidebar(side, UI.Layout(), true, room)
 	end
 end
 
@@ -1004,7 +1089,7 @@ UI.footer = footer
 -- Between a button and what stands in the middle; the size who makes Manners
 -- is written at (the author asked for it larger and easier to see than the
 -- hint it was, 1.11.25); the smallest it is set to fit.
-local FOOT_GAP, FOOT_ABOUT, FOOT_SMALLEST = 8, 13, 7
+local FOOT_GAP, FOOT_ABOUT, FOOT_SMALLEST = 8, 14, 7
 
 function UI.BuildFooter(f)
 	local W, layout = ns.WindowWidgets, UI.Layout().footer
@@ -1012,18 +1097,17 @@ function UI.BuildFooter(f)
 	foot:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 0, 0)
 	foot:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", 0, 0)
 	foot:SetHeight(UI.FOOTER)
-	local rule = UI.Solid(foot, "BORDER", C.line)
+	local rule = UI.Solid(foot, "BORDER", C.edge)
 	rule:SetPoint("TOPLEFT")
 	rule:SetPoint("TOPRIGHT")
 	rule:SetHeight(1)
-	UI.Dress.Footer(foot)
 	footer.frame = foot
 	footer.resetItem = UI.Item(layout.reset)
 	local label = footer.resetItem and ns.WindowBind.Text(footer.resetItem, "name") or ""
 	footer.reset = W.Button(foot, label, UI.Guarded(function()
 		if footer.resetItem then ns.WindowBind.Run(footer.resetItem) end
 	end))
-	footer.reset:SetSize(math.ceil(UI.Measure(label)) + 26, 22)
+	footer.reset:SetSize(math.ceil(UI.Measure(label, GameFontHighlight)) + 28, 28)
 	footer.reset:SetPoint("LEFT", foot, "LEFT", 10, 0)
 	footer.foot = foot
 	-- Every setting that is not at its default, in the results panel.
@@ -1032,8 +1116,8 @@ function UI.BuildFooter(f)
 	-- who makes Manners is written in, and the line shrank below the build.
 	local changedLabel = L["What I changed"]
 	footer.changed = W.Button(foot, "", UI.Guarded(function() UI.ShowChanged() end))
-	footer.changed.minWidth = 22
-	footer.changed:SetSize(22, 22)
+	footer.changed.minWidth = 28
+	footer.changed:SetSize(28, 28)
 	footer.changed:SetPoint("LEFT", footer.reset, "RIGHT", FOOT_GAP, 0)
 	footer.changed.dot = UI.Dot(footer.changed, C.gold)
 	footer.changed.dot:SetPoint("CENTER", footer.changed, "CENTER", 0, 0)
@@ -1048,8 +1132,8 @@ function UI.BuildFooter(f)
 	-- button like the one before it.
 	local bugLabel = L["Report a bug"]
 	footer.bug = W.Button(foot, "", UI.Guarded(function() ns.BugReport.Show() end))
-	footer.bug.minWidth = 22
-	footer.bug:SetSize(22, 22)
+	footer.bug.minWidth = 28
+	footer.bug:SetSize(28, 28)
 	footer.bug:SetPoint("LEFT", footer.changed, "RIGHT", FOOT_GAP, 0)
 	footer.bug.icon = footer.bug:CreateTexture(nil, "OVERLAY")
 	footer.bug.icon:SetTexture("Interface\\AddOns\\Manners\\Textures\\Menu\\Diagnostics")
@@ -1067,8 +1151,8 @@ function UI.BuildFooter(f)
 	-- square button like the two before it.
 	local linksLabel = L["Manners links"]
 	footer.links = W.Button(foot, "", UI.Guarded(function() ns.Links.Show() end))
-	footer.links.minWidth = 22
-	footer.links:SetSize(22, 22)
+	footer.links.minWidth = 28
+	footer.links:SetSize(28, 28)
 	footer.links:SetPoint("LEFT", footer.bug, "RIGHT", FOOT_GAP, 0)
 	footer.links.icon = footer.links:CreateTexture(nil, "OVERLAY")
 	footer.links.icon:SetTexture("Interface\\Icons\\INV_Letter_15")
@@ -1087,7 +1171,7 @@ function UI.BuildFooter(f)
 	local closeLabel = CLOSE or ""
 	footer.close = W.Button(foot, closeLabel, function() f:Hide() end)
 	-- 64 at least: the Report a bug button beside the other square one took the room.
-	footer.close:SetSize(math.max(64, math.ceil(UI.Measure(closeLabel)) + 26), 22)
+	footer.close:SetSize(math.max(72, math.ceil(UI.Measure(closeLabel, GameFontHighlight)) + 28), 28)
 	-- Clear of the resize grip in the corner (Window.lua, BuildGrip).
 	footer.close:SetPoint("RIGHT", foot, "RIGHT", -24, 0)
 	-- Between the two buttons, on every page: who makes Manners, in the
@@ -1161,7 +1245,7 @@ function UI.FooterRoom()
 	-- A page with no reset: its button and the gap after it are room for the line.
 	if not footer.reset:IsShown() then reset, changed = 0, changed - FOOT_GAP end
 	local bug = (footer.bug:GetWidth() or 0) + FOOT_GAP + (footer.links:GetWidth() or 0) + FOOT_GAP
-	return UI.WIDTH - 34 - reset - close - changed - bug - 2 * FOOT_GAP - BuildRoom()
+	return UI.WIDTH - 40 - reset - close - changed - bug - 2 * FOOT_GAP - BuildRoom()
 end
 
 -- The reset's own hidden rule answers for the page in view (ns.OptionsTab),
@@ -1189,7 +1273,9 @@ function UI.PaintFooter()
 	footer.build:SetPoint("RIGHT", footer.mid, "RIGHT", 0, 0)
 	-- Who makes Manners, the name in gold as the line gives it. One line: a
 	-- language that needs more than the room is set smaller, never cut short.
-	local about = footer.aboutItem and B.Text(footer.aboutItem, "name") or ""
+	-- The name is the one link in the line, in the window's gold.
+	local about = footer.aboutItem and B.Text(footer.aboutItem, "name", true) or ""
+	about = about:gsub("|cffffd100", "|cffefc66c")
 	local fs, font = footer.about, footer.aboutFont
 	local room = UI.FooterRoom()
 	if about ~= footer.aboutText or room ~= footer.aboutRoom then

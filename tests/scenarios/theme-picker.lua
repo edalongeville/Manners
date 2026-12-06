@@ -232,7 +232,8 @@ do
 						card.inner[1]:IsShown() and "up" or "down"))
 				end
 				local gold = card.edges[1]._color
-				local isGold = gold and gold[1] == 1 and gold[3] == 0
+				local G = ns.WindowWidgets.Theme.gold
+				local isGold = gold and math.abs(gold[1] - G[1]) < 0.01 and math.abs(gold[3] - G[3]) < 0.01
 				if want ~= (isGold == true) then
 					fail(scenario, ("with %s chosen, the border of %s is %s"):format(key, card.key,
 						isGold and "gold" or "not gold"))

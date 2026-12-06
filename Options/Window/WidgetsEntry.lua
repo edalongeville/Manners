@@ -32,7 +32,7 @@ local function Box(parent, justify)
 	W.SetFont(box, T.fonts.small)
 	TextColour(box, T.ink)
 	box:SetTextInsets(7, 7, 0, 0)
-	box:SetHeight(22)
+	box:SetHeight(32)
 	box:SetJustifyH(justify or "LEFT")
 	box.look = W.Field(box)
 	return box
@@ -400,17 +400,17 @@ KIND.range = {
 		end
 		local sw = math.max(40, cw - (boxWidth + 10))
 		row.slider:ClearAllPoints()
-		row.slider:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(lh + 1))
+		row.slider:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(lh + 8))
 		row.slider:SetWidth(sw)
 		row.box:ClearAllPoints()
 		row.box:SetPoint("TOPLEFT", row.frame, "TOPLEFT", sw + 10, -lh)
 		row.box:SetWidth(boxWidth)
 		row.low:ClearAllPoints()
-		row.low:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(lh + 22))
+		row.low:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(lh + 36))
 		row.high:ClearAllPoints()
-		row.high:SetPoint("TOPRIGHT", row.frame, "TOPLEFT", sw, -(lh + 22))
-		row.fieldTop, row.fieldHeight = lh, 22
-		return lh + 34
+		row.high:SetPoint("TOPRIGHT", row.frame, "TOPLEFT", sw, -(lh + 36))
+		row.fieldTop, row.fieldHeight = lh, 32
+		return lh + 56
 	end,
 	Natural = function(row) return math.max(W.Measure(row.label), 200) end,
 	Focus = Focus,
@@ -456,7 +456,7 @@ end
 local function Arrow(row, step, file)
 	local b = CreateFrame("Button", nil, row.frame)
 	b:RegisterForClicks("LeftButtonUp")
-	b:SetSize(20, 11)
+	b:SetSize(26, 16)
 	b.face = W.Solid(b, "BACKGROUND", 1)
 	b.face:SetAllPoints(b)
 	W.Gradient(b.face, "VERTICAL", T.btnBottom, T.btnTop)
@@ -466,7 +466,7 @@ local function Arrow(row, step, file)
 	b.icon:SetTexture(file)
 	b.icon:SetSize(9, 9)
 	b.icon:SetPoint("CENTER", b, "CENTER", 0, 0)
-	W.Colour(b.icon, T.gold)
+	W.Colour(b.icon, T.ink)
 	b.row, b.step = row, step
 	b:SetScript("OnClick", function(self) ns.Guard("options nudge", ArrowClicked, self) end)
 	b:SetScript("OnMouseDown", function(self) ns.Guard("options nudge", ArrowHeld, self, true) end)
@@ -508,8 +508,8 @@ KIND.number = {
 		row.up:SetPoint("TOPLEFT", row.box, "TOPRIGHT", 3, 0)
 		row.down:ClearAllPoints()
 		row.down:SetPoint("BOTTOMLEFT", row.box, "BOTTOMRIGHT", 3, 0)
-		row.fieldTop, row.fieldHeight = lh, 22
-		return lh + 22
+		row.fieldTop, row.fieldHeight = lh, 32
+		return lh + 32
 	end,
 	Natural = function(row) return math.max(W.Measure(row.label), 107) end,
 	Focus = Focus,
@@ -613,8 +613,8 @@ KIND.input = {
 		row.box:ClearAllPoints()
 		row.box:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -lh)
 		row.box:SetWidth(math.min(width, W.Grow(360, width)))
-		row.fieldTop, row.fieldHeight = lh, 22
-		local h = lh + 22
+		row.fieldTop, row.fieldHeight = lh, 32
+		local h = lh + 32
 		if row.error then
 			row.err:ClearAllPoints()
 			row.err:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(h + 3))
@@ -880,7 +880,7 @@ KIND.multiline = {
 		if row.accept then
 			row.accept:ClearAllPoints()
 			row.accept:SetPoint("TOPRIGHT", row.frame, "TOPLEFT", width, -(y + 4))
-			below = 26
+			below = 38
 			errRoom = width - row.accept:GetWidth() - 10
 		end
 		if row.error then
@@ -906,7 +906,7 @@ KIND.multiline = {
 local NEVER_PARTS = { neverNote = "note", neverPick = "pick", neverRemove = "remove",
 	neverAdd = "add", neverClear = "clear" }
 local NEVER_ORDER = { "note", "pick", "remove", "add", "clear" }
-local LIST_WIDTH, ADD_WIDTH, LINE = 320, 240, 20
+local LIST_WIDTH, ADD_WIDTH, LINE = 360, 280, 28
 
 local function RemoveClicked(x)
 	local row = x.row
@@ -992,10 +992,10 @@ local function PlaceAdd(row, width, y)
 		if row.add and addWidth + 12 + cw <= width then
 			local top = (row.add.boxTop or 0) - 1
 			row.clear.frame:SetPoint("TOPLEFT", row.frame, "TOPLEFT", addWidth + 12, -(y + top))
-			h = math.max(h, top + 24)
+			h = math.max(h, top + 34)
 		else
 			row.clear.frame:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(y + h + (h > 0 and 6 or 0)))
-			h = h + (h > 0 and 6 or 0) + 24
+			h = h + (h > 0 and 6 or 0) + 34
 		end
 	end
 	return h

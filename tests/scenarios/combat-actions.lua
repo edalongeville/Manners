@@ -751,7 +751,7 @@ do
 		if not entry then fail(scenario, "Pummel was not learned") Mock.reset() return end
 		local ctx = { changes = {}, holds = {}, pages = {}, relayouts = 0 }
 		ctx.Window = CreateFrame("Frame", "MannersOptionsIconTest", UIParent)
-		ctx.Window:SetSize(820, 600)
+		ctx.Window:SetSize(1100, 720)
 		ctx.OnChange = function() end
 		ctx.OnHold = function() end
 		ctx.ScrollPage = function() end
@@ -769,7 +769,8 @@ do
 		end
 		local point = row.label.points and row.label.points[#row.label.points]
 		local x = point and point[4]
-		if not (x and x > 25 + 17) then fail(scenario, "the name sits over the icon (x=" .. tostring(x) .. ")") end
+		-- The icon is 24 wide at the row's left edge: the name starts clear of it.
+		if not (x and x >= 24) then fail(scenario, "the name sits over the icon (x=" .. tostring(x) .. ")") end
 	end
 	Mock.reset()
 end

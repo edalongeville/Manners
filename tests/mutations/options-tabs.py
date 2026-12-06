@@ -18,14 +18,14 @@ mutate("Options/Window/WindowPage.lua",
        expect="options-tabs: a noAll page shows no All chip and opens on its first tab", script=S)
 
 mutate("Options/Window/Widgets.lua",
-       "\tif on then\n\t\tbox.knob:SetPoint(\"TOPRIGHT\", box, \"TOPRIGHT\", -(SWITCH_H - KNOB) / 2, top)\n",
-       "\tif not on then\n\t\tbox.knob:SetPoint(\"TOPRIGHT\", box, \"TOPRIGHT\", -(SWITCH_H - KNOB) / 2, top)\n",
+       "\tif on then\n\t\tbox.knob:SetPoint(\"RIGHT\", box.track, \"RIGHT\", -4, 0)\n",
+       "\tif not on then\n\t\tbox.knob:SetPoint(\"RIGHT\", box.track, \"RIGHT\", -4, 0)\n",
        "options-tabs: the knob sits on the wrong side",
        expect="options-tabs: a toggle draws as a switch whose knob side follows its value", script=S)
 
 mutate("Options/Window/Widgets.lua",
-       "\tlocal track, knob = on and T.gold or T.switchOff, on and T.switchKnobOn or T.switchKnobOff\n",
-       "\tlocal track, knob = T.switchOff, on and T.switchKnobOn or T.switchKnobOff\n",
+       "\tlocal fill = on and T.gold or T.switchOff\n",
+       "\tlocal fill = T.switchOff\n",
        "options-tabs: the switch's track is never gold",
        expect="options-tabs: a toggle draws as a switch whose knob side follows its value", script=S)
 

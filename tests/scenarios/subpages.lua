@@ -264,7 +264,7 @@ do
 		-- Its first row right under the page's title, where the page's first
 		-- section stands on All.
 		local self = UI.Where("who.self").e
-		if not (self.y and self.y < 120) then fail(scenario, "Myself's first row is " .. tostring(self.y) .. " down the page") end
+		if not (self.y and self.y < 210) then fail(scenario, "Myself's first row is " .. tostring(self.y) .. " down the page") end
 		-- A fold of fine print, chosen: its rows drawn with the fold never
 		-- opened, under its title, with no fold button and no caption.
 		ns.OpenOptions("people")

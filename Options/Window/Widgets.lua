@@ -32,82 +32,93 @@ local WHITE = "Interface\\Buttons\\WHITE8X8"
 -- the theme, shared with Window.lua
 ---------------------------------------------------------------------------
 
--- Colours from the approved mockup: a dark panel, gold headings over a thin
--- gold rule, off-white labels, grey hints, red warnings, and the game's own
--- red buttons with gold words.
+-- Colours from DESIGN.md (the mockup menu-v3): a warm near-black ground, a
+-- darker rail, ink and two greys for words, hairlines in one rule colour, and
+-- one gold, only for the selection, an on state and the one primary action.
 local T = {
 	WHITE = WHITE,
-	gold = { 1, 0.82, 0 },
-	goldSoft = { 0.902, 0.769, 0.369 },
-	rule = { 1, 0.82, 0, 0.42 },
-	ink = { 0.922, 0.902, 0.855 },
-	inkSoft = { 0.788, 0.765, 0.710 },
-	hint = { 0.557, 0.545, 0.518 },
-	-- Greyed-out words: as light as keeps 4.5:1 on the panel, the floor the
+	gold = { 0.937, 0.776, 0.424 },
+	goldSoft = { 0.937, 0.776, 0.424 },
+	rule = { 0.286, 0.263, 0.216 },
+	ink = { 0.953, 0.929, 0.882 },
+	inkSoft = { 0.820, 0.780, 0.710 },
+	hint = { 0.702, 0.667, 0.600 },
+	-- Greyed-out words: as light as keeps 4.5:1 on the ground, the floor the
 	-- window holds all its text to.
-	dim = { 0.52, 0.509, 0.481 },
+	dim = { 0.62, 0.59, 0.53 },
 	white = { 1, 1, 1 },
 	red = { 1, 0.502, 0.502 },
 	green = { 0.502, 0.878, 0.502 },
 	dot = { 1, 0.29, 0.227 },
-	panel = { 0.059, 0.059, 0.075, 0.97 },
-	head1 = { 0.118, 0.110, 0.133 },
-	head2 = { 0.071, 0.067, 0.086 },
-	side = { 0.078, 0.078, 0.094 },
-	content = { 0.051, 0.051, 0.067 },
-	edge = { 0.302, 0.255, 0.173 },
-	edgeHi = { 0.541, 0.424, 0.227 },
-	line = { 1, 1, 1, 0.09 },
-	line2 = { 1, 1, 1, 0.05 },
-	hover = { 1, 1, 1, 0.09 },
-	strip = { 1, 0.82, 0, 0.055 },
-	field = { 0.024, 0.024, 0.031 },
-	fieldEdge = { 0.239, 0.235, 0.271 },
-	fieldHi = { 0.431, 0.424, 0.478 },
-	fieldOff = { 0.165, 0.165, 0.188 },
-	boxTop = { 0.078, 0.078, 0.094 },
-	boxEdge = { 0.435, 0.384, 0.286 },
-	boxOff = { 0.231, 0.224, 0.204 },
-	-- The switch: a dark track off, the gold on, a knob lighter than either.
-	switchOff = { 0.18, 0.176, 0.208 },
-	switchKnobOff = { 0.62, 0.6, 0.57 },
-	switchKnobOn = { 0.07, 0.065, 0.06 },
-	btnTop = { 0.525, 0.102, 0.067 },
-	btnBottom = { 0.263, 0.035, 0.020 },
-	btnEdge = { 0.114, 0.016, 0.008 },
-	btnOffTop = { 0.16, 0.158, 0.158 },
-	btnOffBottom = { 0.1, 0.098, 0.098 },
-	btnOffInk = { 0.6, 0.588, 0.561 },
-	shine = { 1, 1, 1, 0.17 },
-	trackTop = { 0.020, 0.020, 0.024 },
-	trackBottom = { 0.090, 0.090, 0.110 },
-	trackEdge = { 0.243, 0.227, 0.196 },
-	thumbTop = { 0.965, 0.867, 0.565 },
-	thumbBottom = { 0.431, 0.329, 0.094 },
+	panel = { 0.129, 0.122, 0.102, 1 },
+	head1 = { 0.098, 0.090, 0.075 },
+	head2 = { 0.098, 0.090, 0.075 },
+	side = { 0.098, 0.090, 0.075 },
+	content = { 0.129, 0.122, 0.102 },
+	edge = { 0.286, 0.263, 0.216 },
+	edgeHi = { 0.820, 0.780, 0.710 },
+	line = { 0.286, 0.263, 0.216, 1 },
+	line2 = { 0.286, 0.263, 0.216, 0.55 },
+	hover = { 1, 1, 1, 0.07 },
+	strip = { 0.937, 0.776, 0.424, 0.07 },
+	field = { 0.102, 0.094, 0.078 },
+	fieldEdge = { 0.541, 0.498, 0.420 },
+	fieldHi = { 0.953, 0.929, 0.882 },
+	fieldOff = { 0.286, 0.263, 0.216 },
+	boxTop = { 0.098, 0.090, 0.075 },
+	boxEdge = { 0.541, 0.498, 0.420 },
+	boxOff = { 0.286, 0.263, 0.216 },
+	-- The switch: a dark track off with a pale knob, the gold on with a dark
+	-- one, each with its word (On, Off) beside it.
+	switchOff = { 0.165, 0.153, 0.133 },
+	switchOffEdge = { 0.541, 0.498, 0.420 },
+	switchKnobOff = { 0.820, 0.780, 0.710 },
+	switchKnobOn = { 0.098, 0.090, 0.075 },
+	-- A button: the field's dark face in a light edge and ink words; the one
+	-- primary action is gold with dark words.
+	btnTop = { 0.102, 0.094, 0.078 },
+	btnBottom = { 0.102, 0.094, 0.078 },
+	btnEdge = { 0.541, 0.498, 0.420 },
+	btnOffTop = { 0.129, 0.122, 0.102 },
+	btnOffBottom = { 0.129, 0.122, 0.102 },
+	btnOffInk = { 0.62, 0.59, 0.53 },
+	btnOffEdge = { 0.286, 0.263, 0.216 },
+	shine = { 1, 1, 1, 0 },
+	trackTop = { 0.102, 0.094, 0.078 },
+	trackBottom = { 0.102, 0.094, 0.078 },
+	trackEdge = { 0.541, 0.498, 0.420 },
+	thumbTop = { 0.937, 0.776, 0.424 },
+	thumbBottom = { 0.937, 0.776, 0.424 },
 	thumbOffTop = { 0.467, 0.459, 0.435 },
-	thumbOffBottom = { 0.271, 0.263, 0.247 },
-	modal = { 0.051, 0.051, 0.071 },
+	thumbOffBottom = { 0.467, 0.459, 0.435 },
+	modal = { 0.129, 0.122, 0.102 },
 	backdrop = { 0, 0, 0, 0.55 },
-	flash = { 1, 0.82, 0, 0.24 },
+	flash = { 0.937, 0.776, 0.424, 0.24 },
 	remove = { 0.851, 0.475, 0.424 },
-	-- A note drawn as a block: a faint well with a grey rule down its left.
+	-- A note drawn as a block: a faint well with a rule down its left.
 	well = { 1, 1, 1, 0.03 },
-	wellRule = { 0.227, 0.227, 0.251 },
-	-- A note that asks the player to act (the simple view's line): the addon's soft gold on a faint gold well, a gold rule down its left.
-	noticeWell = { 1, 0.82, 0, 0.07 },
-	noticeRule = { 1, 0.82, 0, 0.6 },
-	-- A box's scroll bar, as the content's: a faint track, a dark gold thumb.
-	barTrack = { 1, 1, 1, 0.05 },
-	barThumb = { 0.29, 0.25, 0.188 },
+	wellRule = { 0.286, 0.263, 0.216 },
+	-- A note that asks the player to act (the simple view's line): ink on a
+	-- lighter well, a light rule down its left. Gold is for selection.
+	noticeWell = { 1, 1, 1, 0.07 },
+	noticeRule = { 0.541, 0.498, 0.420 },
+	-- A box's scroll bar, as the content's: a faint track, a light thumb.
+	barTrack = { 0.286, 0.263, 0.216, 0.55 },
+	barThumb = { 0.541, 0.498, 0.420 },
 	-- Font objects by name, asked for when used: the client has them all.
 	fonts = {
 		normal = "GameFontNormal", large = "GameFontNormalLarge", normalSmall = "GameFontNormalSmall",
 		label = "GameFontHighlight", small = "GameFontHighlightSmall",
 		disabled = "GameFontDisable", disabledSmall = "GameFontDisableSmall",
 	},
-	-- Sizes the window draws at outside the font objects: a section title is
-	-- Friz Quadrata 13.
-	headerSize = 13,
+	-- The sizes the window draws at (DESIGN.md): a page title 30, a section or
+	-- selected item 21, a label 16, an explanation 15, metadata 13 to 14. A
+	-- font object is set to the size its name stands for (W.SetFont).
+	sizes = {
+		GameFontNormalLarge = 21, GameFontNormal = 16, GameFontHighlight = 16, GameFontDisable = 16,
+		GameFontHighlightSmall = 15, GameFontNormalSmall = 14, GameFontDisableSmall = 13,
+	},
+	titleSize = 30, sectionSize = 21, headerSize = 21,
 }
 W.Theme = T
 
@@ -272,15 +283,17 @@ function W.FontPath()
 	return path or STANDARD_TEXT_FONT
 end
 
-local FALLBACK_SIZE = { GameFontNormalLarge = 16, GameFontHighlightSmall = 10, GameFontDisableSmall = 10,
-	GameFontNormalSmall = 10 }
-
+-- Friz Quadrata, or the client's own font where it has no glyphs for the
+-- language (W.FontPath), at the size DESIGN.md gives the font object's name.
 function W.SetFont(fs, font)
+	local size = T.sizes[font] or 15
+	local path = W.FontPath()
 	local obj = _G[font]
-	if obj and fs.SetFontObject then
-		fs:SetFontObject(obj)
-	else
-		fs:SetFont(STANDARD_TEXT_FONT, FALLBACK_SIZE[font] or 12, "")
+	if obj and fs.SetFontObject then fs:SetFontObject(obj) end
+	if path and fs.SetFont then
+		-- The object's flags are kept; its size and its colour are the window's.
+		local _, _, flags = fs.GetFont and fs:GetFont()
+		fs:SetFont(path, size, flags or "")
 	end
 end
 
@@ -516,10 +529,19 @@ end
 -- the window's button
 ---------------------------------------------------------------------------
 
+-- A flat face in a light edge and ink words; greyed out, a dim edge and dim
+-- words; the one primary action of a page (`b.primary`) is gold with dark words.
 local function ButtonLook(b)
 	local on = b:IsEnabled() and true or false
-	W.Gradient(b.face, "VERTICAL", on and T.btnBottom or T.btnOffBottom, on and T.btnTop or T.btnOffTop)
-	TextColour(b.label, on and T.gold or T.btnOffInk)
+	if b.primary and on then
+		Colour(b.face, T.gold)
+		W.BorderColour(b.edges, T.gold)
+		TextColour(b.label, T.switchKnobOn)
+		return
+	end
+	Colour(b.face, on and T.btnTop or T.btnOffTop)
+	W.BorderColour(b.edges, on and (b.hovered and T.fieldHi or T.btnEdge) or T.btnOffEdge)
+	TextColour(b.label, on and T.ink or T.btnOffInk)
 end
 
 local function ButtonClicked(b, mouse)
@@ -531,38 +553,38 @@ end
 function W.ButtonLabel(b, label, height)
 	b.label:SetText(label or "")
 	if height then b.height = height end
-	local w = math.max(b.minWidth or 60, math.ceil(W.Measure(b.label)) + 24)
-	b:SetSize(w, b.height or 22)
+	local w = math.max(b.minWidth or 60, math.ceil(W.Measure(b.label)) + 28)
+	b:SetSize(w, b.height or 30)
 	return w
 end
 
--- A red button with gold words, as the game draws its own, sized to its
--- label. onClick(button, mouseButton) runs inside ns.Guard.
+-- A flat button, sized to its label. onClick(button, mouseButton) runs inside ns.Guard.
 function W.Button(parent, label, onClick)
 	local b = CreateFrame("Button", nil, parent)
 	b:RegisterForClicks("LeftButtonUp")
 	b.face = W.Solid(b, "BACKGROUND", 1)
 	b.face:SetAllPoints(b)
 	b.edges = W.Border(b, T.btnEdge)
-	local shine = W.Solid(b, "BORDER", 2, T.shine)
-	shine:SetPoint("TOPLEFT", b, "TOPLEFT", 2, -2)
-	shine:SetPoint("TOPRIGHT", b, "TOPRIGHT", -2, -2)
-	shine:SetHeight(1)
 	-- The HIGHLIGHT layer shows only under the mouse.
 	W.Solid(b, "HIGHLIGHT", nil, { 1, 1, 1, 0.1 }):SetAllPoints(b)
-	b.label = W.Text(b, T.fonts.normal, T.gold)
+	b.label = W.Text(b, T.fonts.label, T.ink)
 	b.label:SetPoint("CENTER", b, "CENTER", 0, 0)
 	b.label:SetJustifyH("CENTER")
 	b.label:SetWordWrap(false)
 	b.onClick = onClick
 	b:SetScript("OnClick", function(self, mouse) ns.Guard("options button", ButtonClicked, self, mouse) end)
+	b:SetScript("OnEnter", function(self)
+		self.hovered = true
+		ns.Guard("options button", ButtonLook, self)
+	end)
+	b:SetScript("OnLeave", function(self)
+		self.hovered = false
+		ns.Guard("options button", ButtonLook, self)
+	end)
 	b:SetScript("OnEnable", function(self) ns.Guard("options button", ButtonLook, self) end)
 	b:SetScript("OnDisable", function(self) ns.Guard("options button", ButtonLook, self) end)
 	W.ButtonLabel(b, label)
 	ButtonLook(b)
-	-- Its gilt rim (WindowDress.lua, loaded after this file).
-	local dress = ns.WindowUI and ns.WindowUI.Dress
-	if dress then dress.Button(b) end
 	return b
 end
 
@@ -839,7 +861,7 @@ local function NoteFont(row)
 		local path, px, flags = row.text:GetFont()
 		if path then row.text:SetFont(path, (px or 12) + up, flags or "") end
 	end
-	TextColour(row.text, layout.notice and T.goldSoft or (layout.hint and T.hint or T.ink))
+	TextColour(row.text, layout.notice and T.ink or (layout.hint and T.hint or (up > 0 and T.ink or T.inkSoft)))
 end
 
 KIND.description = {
@@ -874,33 +896,31 @@ KIND.description = {
 	Natural = function(row) return W.Measure(row.text) + (row.well and BLOCK_X + 9 or 0) end,
 }
 
--- header: a section title in gold Friz Quadrata 13, with a thin gold rule
--- running on from it to the right edge, fading out. The window's own
--- section titles pass { title = text } instead of a model header.
+-- header: a section title, ink at 21, with a hairline under it across the
+-- column. The window's own section titles pass { title = text } instead of a
+-- model header.
 KIND.header = {
 	Build = function(row)
-		local fs = W.Text(row.frame, T.fonts.normal, T.gold)
-		fs:SetFont(W.FontPath(), T.headerSize, "")
-		TextColour(fs, T.gold)
+		local fs = W.Text(row.frame, T.fonts.large, T.ink)
+		TextColour(fs, T.ink)
 		fs:SetWordWrap(false)
 		row.text = fs
-		row.rule = W.Solid(row.frame, "ARTWORK")
+		row.rule = W.Solid(row.frame, "ARTWORK", nil, T.rule)
 		row.rule:SetHeight(1)
-		W.Gradient(row.rule, "HORIZONTAL", T.rule, { T.gold[1], T.gold[2], T.gold[3], 0 })
 	end,
 	Refresh = function(row)
 		row.text:SetText(W.Trim(W.Name(row)))
 	end,
 	Layout = function(row, width)
 		local fs = row.text
-		local w = math.min(math.ceil(W.Measure(fs)) + 2, width)
 		fs:ClearAllPoints()
-		fs:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -4)
-		fs:SetWidth(w)
+		fs:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -6)
+		fs:SetWidth(width)
+		local h = math.ceil(W.TextHeight(fs))
 		row.rule:ClearAllPoints()
-		row.rule:SetPoint("LEFT", row.frame, "TOPLEFT", math.min(w + 10, width), -11)
-		row.rule:SetPoint("RIGHT", row.frame, "TOPRIGHT", 0, -11)
-		return 21
+		row.rule:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, -(h + 10))
+		row.rule:SetPoint("TOPRIGHT", row.frame, "TOPRIGHT", 0, -(h + 10))
+		return h + 12
 	end,
 	Natural = function(row) return W.Measure(row.text) + 40 end,
 }
@@ -915,13 +935,13 @@ end
 
 -- The layout's `big` is a button that leads a page: taller, in the large font,
 -- and not narrower than a short word makes it.
-local BIG_HEIGHT, BIG_MIN_WIDTH = 34, 190
+local BIG_HEIGHT, BIG_MIN_WIDTH = 40, 190
 
 KIND.execute = {
 	Build = function(row)
 		local big = (row.item.layout or {}).big
 		local b = W.Button(row.frame, "", ExecuteClicked)
-		b.height = big and BIG_HEIGHT or 24
+		b.height = big and BIG_HEIGHT or 32
 		if big then
 			b.minWidth = BIG_MIN_WIDTH
 			W.SetFont(b.label, T.fonts.large)
@@ -937,68 +957,122 @@ KIND.execute = {
 	Layout = function(row, width)
 		local w = W.ButtonLabel(row.button, row.button.label:GetText())
 		if w > width then row.button:SetWidth(width) end
-		row.fieldTop, row.fieldHeight = 0, row.button.height or 24
-		return row.button.height or 24
+		row.fieldTop, row.fieldHeight = 0, row.button.height or 32
+		return row.button.height or 32
 	end,
 	Natural = function(row) return row.button:GetWidth() end,
 }
 
--- toggle: a small switch, 22 x 12 px in an 18 px row: a rounded track (dark
--- when off, the window's gold when on) and a round knob that sits left when
--- off and right when on. The label is to its right (text at 25 px), wrapping
--- when long. The switch and the label are one click target.
-local SWITCH_W, SWITCH_H, KNOB = 22, 12, 8
+-- toggle: a labelled switch (DESIGN.md): the words at the left, and at the
+-- right the track with On or Off beside it. A track is 40 x 22 with a round
+-- knob that sits left when off and right when on, the gold when on; the whole
+-- row, the words and the track, is one click target, and a hairline under it
+-- divides it from the next. A row is 40 px high at least. A named spell wears
+-- its icon before the words.
+local SWITCH_W = 22
+local SW_W, SW_H, SW_KNOB, SW_WORD = 40, 22, 14, 34
+local ROW_MIN = 40
 local ROUND_PIECE = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 
-local function Piece(parent, layer, round, c)
-	local t = parent:CreateTexture(nil, layer, nil, 1)
-	t:SetTexture(round and ROUND_PIECE or WHITE)
-	if c then Colour(t, c) end
-	return t
+-- A pill of `h` high, inset in a track box: two round ends and a bar between.
+local function Pill(box, sub, h)
+	local inset = (SW_H - h) / 2
+	local p = {}
+	for _, side in ipairs({ "TOPLEFT", "TOPRIGHT" }) do
+		local t = box:CreateTexture(nil, "BACKGROUND", nil, sub)
+		t:SetTexture(ROUND_PIECE)
+		t:SetSize(h, h)
+		t:SetPoint(side, box, side, side == "TOPLEFT" and inset or -inset, -inset)
+		p[#p + 1] = t
+	end
+	local bar = box:CreateTexture(nil, "BACKGROUND", nil, sub)
+	bar:SetTexture(WHITE)
+	bar:SetPoint("TOPLEFT", box, "TOPLEFT", inset + h / 2, -inset)
+	bar:SetPoint("BOTTOMRIGHT", box, "BOTTOMRIGHT", -(inset + h / 2), inset)
+	p[#p + 1] = bar
+	return p
 end
 
-function W.CheckBox(parent)
+-- The track and its knob, and the word that says its state, to the left of it.
+function W.Switch(parent)
 	local box = CreateFrame("Frame", nil, parent)
-	box:SetSize(SWITCH_W, 18)
-	local top = -(18 - SWITCH_H) / 2
-	box.capL = Piece(box, "BACKGROUND", true, T.switchOff)
-	box.capL:SetSize(SWITCH_H, SWITCH_H)
-	box.capL:SetPoint("TOPLEFT", box, "TOPLEFT", 0, top)
-	box.capR = Piece(box, "BACKGROUND", true, T.switchOff)
-	box.capR:SetSize(SWITCH_H, SWITCH_H)
-	box.capR:SetPoint("TOPRIGHT", box, "TOPRIGHT", 0, top)
-	box.track = Piece(box, "BACKGROUND", false, T.switchOff)
-	box.track:SetPoint("TOPLEFT", box, "TOPLEFT", SWITCH_H / 2, top)
-	box.track:SetPoint("BOTTOMRIGHT", box, "TOPRIGHT", -SWITCH_H / 2, top - SWITCH_H)
-	box.knob = Piece(box, "ARTWORK", true, T.switchKnobOff)
-	box.knob:SetSize(KNOB, KNOB)
-	box.knob:SetPoint("TOPLEFT", box, "TOPLEFT", (SWITCH_H - KNOB) / 2, top - (SWITCH_H - KNOB) / 2)
+	box:SetSize(SW_W + SW_WORD, SW_H)
+	local track = CreateFrame("Frame", nil, box)
+	track:SetSize(SW_W, SW_H)
+	track:SetPoint("RIGHT", box, "RIGHT", 0, 0)
+	box.track = track
+	box.edge, box.fill = Pill(track, 1, SW_H), Pill(track, 2, SW_H - 4)
+	box.knob = track:CreateTexture(nil, "ARTWORK", nil, 3)
+	box.knob:SetTexture(ROUND_PIECE)
+	box.knob:SetSize(SW_KNOB, SW_KNOB)
+	box.word = W.Text(box, T.fonts.small, T.ink)
+	box.word:SetJustifyH("RIGHT")
+	box.word:SetPoint("RIGHT", track, "LEFT", -8, 0)
+	box.word:SetWordWrap(false)
 	box.isOn = false
 	return box
 end
 
--- on: the knob to the right on a gold track; off: to the left on a dark one.
--- `off` (the row is greyed) dims all of it.
+-- on: the knob to the right on a gold track; off: to the left on a dark one,
+-- each with its word. `off` (the row is greyed) dims all of it.
+function W.SwitchLook(box, on, off)
+	on = on and true or false
+	box.isOn = on
+	local edge = on and T.gold or T.switchOffEdge
+	local fill = on and T.gold or T.switchOff
+	for _, t in ipairs(box.edge) do Colour(t, edge) end
+	for _, t in ipairs(box.fill) do Colour(t, fill) end
+	Colour(box.knob, on and T.switchKnobOn or T.switchKnobOff)
+	box.knob:ClearAllPoints()
+	if on then
+		box.knob:SetPoint("RIGHT", box.track, "RIGHT", -4, 0)
+	else
+		box.knob:SetPoint("LEFT", box.track, "LEFT", 4, 0)
+	end
+	box.word:SetText(on and ns.L["On"] or ns.L["Off"])
+	TextColour(box.word, off and T.dim or T.ink)
+	box.track:SetAlpha(off and 0.5 or 1)
+end
+
+-- A check box, for a named membership in a list (a multi-select): a square
+-- in a light edge, filled gold with a dark tick when it is in.
+local CHECK_SIZE = 20
+
+function W.CheckBox(parent)
+	local box = CreateFrame("Frame", nil, parent)
+	box:SetSize(SWITCH_W, CHECK_SIZE)
+	box.edge = box:CreateTexture(nil, "BACKGROUND", nil, 1)
+	box.edge:SetTexture(WHITE)
+	box.edge:SetSize(CHECK_SIZE, CHECK_SIZE)
+	box.edge:SetPoint("TOPLEFT", box, "TOPLEFT", 0, 0)
+	box.fill = box:CreateTexture(nil, "BACKGROUND", nil, 2)
+	box.fill:SetTexture(WHITE)
+	box.fill:SetPoint("TOPLEFT", box.edge, "TOPLEFT", 2, -2)
+	box.fill:SetPoint("BOTTOMRIGHT", box.edge, "BOTTOMRIGHT", -2, 2)
+	box.tick = box:CreateTexture(nil, "ARTWORK", nil, 3)
+	box.tick:SetTexture("Interface\\Buttons\\UI-CheckBox-Check")
+	box.tick:SetPoint("TOPLEFT", box.edge, "TOPLEFT", -2, 2)
+	box.tick:SetPoint("BOTTOMRIGHT", box.edge, "BOTTOMRIGHT", 2, -2)
+	box.isOn = false
+	return box
+end
+
+-- on: gold with a dark tick; off: the dark field in a light edge. `off` (the
+-- row is greyed) dims all of it.
 function W.CheckLook(box, on, off)
 	on = on and true or false
 	box.isOn = on
-	local track, knob = on and T.gold or T.switchOff, on and T.switchKnobOn or T.switchKnobOff
-	for _, t in ipairs({ box.capL, box.capR, box.track }) do Colour(t, track) end
-	Colour(box.knob, knob)
-	local top = -(18 - SWITCH_H) / 2 - (SWITCH_H - KNOB) / 2
-	box.knob:ClearAllPoints()
-	if on then
-		box.knob:SetPoint("TOPRIGHT", box, "TOPRIGHT", -(SWITCH_H - KNOB) / 2, top)
-	else
-		box.knob:SetPoint("TOPLEFT", box, "TOPLEFT", (SWITCH_H - KNOB) / 2, top)
-	end
+	Colour(box.edge, on and T.gold or T.fieldEdge)
+	Colour(box.fill, on and T.gold or T.field)
+	Colour(box.tick, T.switchKnobOn)
+	box.tick:SetShown(on)
 	box:SetAlpha(off and 0.4 or 1)
 end
 
 -- A switch that names a spell wears the spell's icon between the box and the
 -- words: the def's `image`, a texture path or file id, or a function giving one;
 -- else the icon of a spell of yours the words name (W.SpellIcon).
-local ICON_SIZE, ICON_GAP = 18, 4
+local ICON_SIZE, ICON_GAP = 24, 8
 
 -- The names of your class's spells Manners knows (its buffs for others, your
 -- own buffs, the combat actions), each to its icon: made again after the
@@ -1082,23 +1156,31 @@ local function ToggleClicked(hit)
 	W.Apply(row, not (Bind().Value(row.item) == true))
 end
 
+-- A row that sits among other things (the header's master switch, the
+-- sidebar's simple view) is compact: no hairline, and not 40 px high.
 KIND.toggle = {
 	Build = function(row)
 		local hit = CreateFrame("Button", nil, row.frame)
 		hit:RegisterForClicks("LeftButtonUp")
 		hit:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, 0)
-		row.box = W.CheckBox(hit)
-		row.box:SetPoint("TOPLEFT", hit, "TOPLEFT", 0, 0)
+		row.box = W.Switch(hit)
+		row.box:SetPoint("RIGHT", hit, "RIGHT", 0, 0)
 		row.icon = hit:CreateTexture(nil, "ARTWORK")
 		row.icon:SetSize(ICON_SIZE, ICON_SIZE)
-		row.icon:SetPoint("TOPLEFT", hit, "TOPLEFT", 25, 0)
+		row.icon:SetPoint("LEFT", hit, "LEFT", 0, 0)
 		row.icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
 		row.icon:Hide()
 		local fs = W.Wrapping(W.Text(hit, T.fonts.label, T.ink))
-		fs:SetPoint("TOPLEFT", hit, "TOPLEFT", 25, -2)
+		fs:SetJustifyV("MIDDLE")
 		row.label = fs
-		row.textX = 25
+		row.textX = 0
+		row.rule = W.Solid(row.frame, "BORDER", nil, T.line2)
+		row.rule:SetHeight(1)
+		row.rule:SetPoint("BOTTOMLEFT", row.frame, "BOTTOMLEFT", 0, 0)
+		row.rule:SetPoint("BOTTOMRIGHT", row.frame, "BOTTOMRIGHT", 0, 0)
 		hit:SetScript("OnClick", function(self) ns.Guard("options toggle", ToggleClicked, self) end)
+		hit:HookScript("OnEnter", function() row.hot = true end)
+		hit:HookScript("OnLeave", function() row.hot = false end)
 		W.Tip(hit, row)
 		row.hit = hit
 	end,
@@ -1106,29 +1188,33 @@ KIND.toggle = {
 		row.label:SetText(W.Trim(W.Name(row)))
 		TextColour(row.label, row.off and T.dim or T.ink)
 		local image = W.Image(row)
-		local x = image and 25 + ICON_SIZE + ICON_GAP or 25
+		local x = image and ICON_SIZE + ICON_GAP or 0
 		if image then
 			row.icon:SetTexture(image)
 			row.icon:SetDesaturated(row.off and true or false)
 			row.icon:SetAlpha(row.off and 0.55 or 1)
 		end
 		row.icon:SetShown(image ~= nil)
-		if x ~= row.textX then
-			row.textX = x
-			row.label:ClearAllPoints()
-			row.label:SetPoint("TOPLEFT", row.hit, "TOPLEFT", x, -2)
-		end
-		W.CheckLook(row.box, Bind().Value(row.item) == true, row.off)
+		row.rule:SetShown(not row.compact)
+		row.textX = x
+		W.SwitchLook(row.box, Bind().Value(row.item) == true, row.off)
+		-- The header's switch is labelled by its own words ("Manners is on"):
+		-- no second On beside the track.
+		row.box.word:SetShown(not row.wordless)
 		row.hit:SetEnabled(not row.off)
 	end,
 	Layout = function(row, width)
-		local x = row.textX or 25
-		local room = math.max(1, width - x)
+		local x = row.textX or 0
+		local room = math.max(1, width - x - SW_W - (row.wordless and 0 or SW_WORD) - 12)
+		row.label:ClearAllPoints()
+		row.label:SetPoint("LEFT", row.hit, "LEFT", x, 0)
 		row.label:SetWidth(room)
-		local h = math.max(18, math.ceil(W.TextHeight(row.label)) + 3)
-		row.hit:SetSize(x + math.min(room, math.ceil(W.Measure(row.label))), h)
-		row.fieldTop, row.fieldHeight = 0, 18
+		local textH = math.ceil(W.TextHeight(row.label))
+		local h = math.max(row.compact and 28 or ROW_MIN, textH + 14)
+		row.hit:SetSize(width, h)
+		row.label:SetHeight(math.max(textH, 1))
+		row.fieldTop, row.fieldHeight = math.floor((h - SW_H) / 2), SW_H
 		return h
 	end,
-	Natural = function(row) return (row.textX or 25) + W.Measure(row.label) end,
+	Natural = function(row) return (row.textX or 0) + W.Measure(row.label) + SW_W + (row.wordless and 0 or SW_WORD) + 12 end,
 }

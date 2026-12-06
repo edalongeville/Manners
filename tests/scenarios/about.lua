@@ -74,7 +74,7 @@ do
 						fail(scenario, ("the line is no bigger than the build: %s (of %s) beside %s"):format(
 							tostring(size), tostring(base), tostring(small)))
 					end
-					if not shown:find("|cffffd100Mort Defrette|r", 1, true) then
+					if not shown:find("|cffefc66cMort Defrette|r", 1, true) then
 						fail(scenario, "the name is not in gold: " .. shown)
 					end
 				end

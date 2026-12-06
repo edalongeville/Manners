@@ -12,8 +12,10 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 - **In flight: the new options menu, for 1.15.19** (owner, 5 December: "the new menu must go in the next release,
   the very next one", everything in the mockup). The release and the CurseForge update wait for it. Worktree
-  `Manners-wt-menu2`, branch `menu-v2` (master plus PRODUCT.md and DESIGN.md under `.agents/context/`). Nothing
-  of the menu is built yet. **Start with `D:/Projects/WOW_Addons/Manners-menu-spec/HANDOFF.md`**: the brief
+  `Manners-wt-menu2`, branch `menu-v2` (master plus PRODUCT.md and DESIGN.md under `.agents/context/`). Phase 1
+  (pages, names, sidebar) and Phase 2 (the style: flat frame 1100 x 720, DESIGN.md's palette and sizes, labelled
+  switches, folds with a summary, Ctrl F, the gilt WindowDress retired) are built; the Show the prompt and Move
+  buttons still sit in the header until Home (Phase 3) takes them. **Start with `D:/Projects/WOW_Addons/Manners-menu-spec/HANDOFF.md`**: the brief
   and the twelve phases (structure, style, Home, tooltips and sub-menus, the Look studio, Diagnostics,
   Achievements, the move editor, locales, docs and screenshots, verify, release). The same folder holds the
   HTML mockup (`mockup/menu-v3.html?class=MAGE`), `menu-ia.json` (every page's sections with the real control

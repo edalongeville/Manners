@@ -121,7 +121,7 @@ do
 		ns.Prompt:ExitTest()
 		local ctx = { changes = {}, holds = {}, pages = {}, relayouts = 0 }
 		ctx.Window = CreateFrame("Frame", "MannersOptionsTest", UIParent)
-		ctx.Window:SetSize(820, 600)
+		ctx.Window:SetSize(1100, 720)
 		ctx.OnChange = function(item) ctx.changes[#ctx.changes + 1] = item.path end
 		ctx.OnHold = function() end
 		ctx.ScrollPage = function() end

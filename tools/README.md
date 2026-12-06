@@ -1368,15 +1368,6 @@ moments (a favour arriving, owed, a buff landing, a refusal, at rest). One run
 of `render_prompt.py --at T` a frame, four at a time, joined at the frames'
 own times. The renderer understates additive light.
 
-## make_window_textures.py
-
-The seven files of `Textures/Window/`, what the options window wears
-(`Options/Window/WindowDress.lua`): the gilt moulding (a nine-slice with a
-boss on each corner), one tile of the beaded rail, the ground's grain
-(periodic both ways) and its vignette, a soft light, a fade and a gilt stud.
-`--out DIR` and `--sheet FILE` as the other generators. `FRAME_CORNER` and
-`RAIL_TILE` must agree with the Lua.
-
 ## materials.py
 
 The lit-material pipeline the texture generators share: a module, not a

@@ -199,7 +199,7 @@ end
 
 -- ------------------------------------------------------------------ the frame
 do
-	local scenario = "window: the frame is MannersOptions, 820 by 600, high, and Escape shuts it"
+	local scenario = "window: the frame is MannersOptions, 1100 by 720, high, and Escape shuts it"
 	with(scenario, {}, function(ns)
 		ns.OpenOptions()
 		local f = ns.OptionsWindow
@@ -208,7 +208,7 @@ do
 			return
 		end
 		if f._name ~= nil and f._name ~= "MannersOptions" then fail(scenario, "the window is named " .. tostring(f._name)) end
-		if f._width ~= 820 or f._height ~= 600 then
+		if f._width ~= 1100 or f._height ~= 720 then
 			fail(scenario, ("the window is %s by %s"):format(tostring(f._width), tostring(f._height)))
 		end
 		if f._strata ~= "HIGH" then fail(scenario, "the window's strata is " .. tostring(f._strata)) end
@@ -659,8 +659,13 @@ do
 			fail(scenario, "the reset did not ask first")
 			return
 		end
-		if asked.text ~= B.Text(item(ns, "advanced.resetAdvanced"), "confirmText") then
+		-- The question is the item's own words, and then names what goes back.
+		local own = B.Text(item(ns, "advanced.resetAdvanced"), "confirmText")
+		if asked.text:sub(1, #own) ~= own then
 			fail(scenario, "the reset asked: " .. tostring(asked.text))
+		end
+		if not asked.text:find(ns.L["This puts back: %s."]:format(ns.WindowLayout.pages.when.title), 1, true) then
+			fail(scenario, "the reset does not say what it puts back: " .. tostring(asked.text))
 		end
 		if ns.db.profile.timing.scanInterval ~= 1.5 then fail(scenario, "the reset ran before YES") end
 		asked.yes()
@@ -888,7 +893,7 @@ do
 	end)
 end
 
--- The results hang under the search box, 320 wide, and the first, which Enter
+-- The results hang under the search box, 380 wide, and the first, which Enter
 -- takes, has a gold edge.
 do
 	local scenario = "window: search results hang under the box, the first marked"
@@ -905,7 +910,7 @@ do
 		end
 		local at = panel.points[#panel.points]
 		if not (at and at[2] == box and at[3] == "BOTTOMLEFT") then fail(scenario, "the results do not hang from the search box") end
-		if panel._width ~= 320 then fail(scenario, "the results are " .. tostring(panel._width) .. " wide") end
+		if panel._width ~= 380 then fail(scenario, "the results are " .. tostring(panel._width) .. " wide") end
 		local first, second = UI.search.buttons[1], UI.search.buttons[2]
 		if not (first.mark and first.mark:IsShown() and first:IsShown()) then fail(scenario, "the first result has no gold edge") end
 		if second.mark then fail(scenario, "the second result is marked as the one Enter takes") end

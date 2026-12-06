@@ -350,17 +350,18 @@ do
 			fail(scenario, "SKIPPED -- unlocked, the strip shows no line and Lock it")
 		end
 
-		-- A section title's rule runs on from the title, on its line.
+		-- A section title's rule runs under the title, across its column.
 		ns.OpenOptions("people")
 		ns.Prompt:ExitTest()
 		local w = UI.Where("who.owed")
 		local sec = w and w.sec
 		if sec and sec.title and sec.rule and shown(sec.rule) then
-			local point, _, _, x, y = anchor(sec.rule)
+			-- Its first point, the left end.
+			local first = sec.rule.points and sec.rule.points[1] or {}
+			local point, x, y = first[1], first[4] or 0, first[5] or 0
 			local _, _, _, tx, ty = anchor(sec.title)
-			local middle = -ty + UI.TextHeight(sec.title) / 2
-			if x < tx + UI.TextWidth(sec.title) or math.abs(-y - middle) > 1 then
-				fail(scenario, ("the rule starts at %s %d,%d, not after the title on its line"):format(tostring(point), x, -y))
+			if x > tx + 0.5 or -y < -ty + UI.TextHeight(sec.title) then
+				fail(scenario, ("the rule starts at %s %d,%d, not under the title across its column"):format(tostring(point), x, -y))
 			end
 		else
 			fail(scenario, "SKIPPED -- Who I buff has no title")

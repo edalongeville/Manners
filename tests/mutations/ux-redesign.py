@@ -131,8 +131,8 @@ mutate("Options/Window/WindowPage.lua", "\t\tif e.layout.buttons then\n\t\t\ty, 
        "ux-redesign: a run of buttons stacked one under the other",
        expect="ux-redesign: Quick setup asks once", script=S)
 
-mutate("Options/Window/WidgetsChoice.lua", "math.ceil(Widest(row)) + 40, row.matchField or 0))",
-       "math.ceil(Widest(row)) + 40))",
+mutate("Options/Window/WidgetsChoice.lua", "local need = math.max(180, math.ceil(Widest(row)) + 52, row.matchField or 0)",
+       "local need = math.max(180, math.ceil(Widest(row)) + 52)",
        "ux-redesign: the two questions' dropdowns at their own widths",
        expect="ux-redesign: the two Quick setup dropdowns are one width in German", script=S)
 
@@ -174,7 +174,7 @@ mutate("Options/Launcher.lua", "L[\"On the prompt: |cffffffff%s|r -- %s, a passe
 mutate(START, "\t\t\t\t\tlocal optional = \"|cffffd100\" .. L[\"Optional: pick a key or put Manners on a bar, or just click the prompt.\"] .. \"|r\"\n",
        "\t\t\t\t\tlocal optional = \"|cffff8080\" .. L[\"Optional: pick a key or put Manners on a bar, or just click the prompt.\"] .. \"|r\"\n",
        "ux-redesign: no key said in red",
-       expect="ux-redesign: no key is said in gold", script=S)
+       expect="ux-redesign: no key is said in the window's ink", script=S)
 
 mutate("Options/Profiles.lua", "\t\tif type(option) == \"table\" then\n\t\t\tfor field, value in pairs(words) do option[field] = value end\n",
        "\t\tif false then\n",
