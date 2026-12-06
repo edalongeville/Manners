@@ -18,7 +18,7 @@ the index, read first.
 | `python tools/prove.py "<label text>"` or `--file tests/mutations/<topic>.py` | **the proof of a new mutation while building**: its topic's scenario file and every scenario file holding its `expect`, green on the clean tree, then with the mutation in a throwaway copy. CAUGHT, MISSED, WRONG CHECK, ANCHOR GONE, RED BEFORE, NO FILE. No trace, no whole suite | 2 to 25 s a scenario file; `thank.py`'s 56 mutations in 41 s at `--jobs 6` |
 | `python tests/selftest.py --changed [REF]` | the mutations of every file that differs from REF, committed or not (default master): code, tests, docs and workflows alike. With no trace kept of these tests it tries each on its own scenario files first (prove.py's rule) and traces only for the ones that leaves; `judged by:` under each says which rule | seconds to a few minutes when the fast proof catches them all; the trace (tens of minutes) only for what is left |
 | `python tests/selftest.py --only "<label>"` | the same for the mutations whose label or file holds the text | as above: 3 mutations in 17 s where it used to trace the suite first |
-| `python tests/selftest.py` | every mutation (about 6,000), each judged by the check it names; `--part I/N` one share of them | hours locally; on GitHub `selftest.yml` runs it in 16 parts |
+| `python tests/selftest.py` | every mutation (about 6,000), each judged by the check it names; `--part I/N` one share of them | hours locally; on GitHub `selftest.yml` runs it in 48 parts |
 
 `--jobs N` on check.py, prove.py, fuzz.py, runscenarios.py and selftest.py
 defaults to `tools/jobs.py`'s number: the cores less two, fewer when free
@@ -70,11 +70,11 @@ CI (`ci.yml`, every push): validate, runharness, `selftest.py --anchors`,
 runscenarios (`--jobs 4`), and the listing images drawn with `--strict`.
 `release.yml` runs only validate, runharness and `--anchors` before packaging:
 `tools/release.py` tags only content CI passed. The full
-selftest is `selftest.yml`: sixteen runners, one `--part I/16` each, nightly, on
-every push to master and on `gh workflow run selftest.yml`; `gh workflow run
+selftest is `selftest.yml`: 48 runners, 20 at a time, one `--part I/48` each, nightly and
+on `gh workflow run selftest.yml`; `gh workflow run
 selftest.yml --ref <branch>` proves a branch before it is merged, and the
 release tool counts that run once the branch is in master. Each part runs
-`--jobs 3` with every process held to 4 GB of address space, its step under
+`--jobs 2` (three or four starved the runner), its step under
 335 minutes in a job of 350; a run of master is never cancelled by a newer
 push (that one waits, only the newest waiting runs next), and the trace is
 saved whatever the part's verdict. A mutation the
