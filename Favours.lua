@@ -46,6 +46,45 @@ ns.castWatch = { armed = false, seen = 0, named = 0, late = 0, several = 0, none
 -- emote rather than a guess, and a throw is swallowed.
 ---------------------------------------------------------------------------
 
+-- What the game made of a thank (GitHub issue 112, "double thanked"): for
+-- three seconds after the emote, the game's echoes of your own emotes
+-- (CHAT_MSG_TEXT_EMOTE, "You thank Anna.") are counted, and the count goes in
+-- the trail. Manners makes one emote per favour; two echoes show the game, or
+-- something else, made a second one.
+do
+	local watch, watching
+	local function Echo(_, _, text, sender)
+		if not watching then return end
+		text, sender = plain(text), plain(sender)
+		if type(text) ~= "string" or type(sender) ~= "string" then return end
+		local me = plain(UnitName("player"))
+		if type(me) ~= "string" or sender:find(me, 1, true) ~= 1 then return end
+		watching.echoes = watching.echoes + 1
+		if text:find(watching.short, 1, true) then watching.named = watching.named + 1 end
+	end
+	local function Done(mine)
+		if watching ~= mine then return end
+		watching = nil
+		if watch then watch:UnregisterEvent("CHAT_MSG_TEXT_EMOTE") end
+		ns.Trail("thank", ("thanked with an emote; the game echoed %d emote(s) of yours in 3 s, %d naming them")
+			:format(mine.echoes, mine.named), mine.name)
+	end
+	function ns.WatchThankEcho(name)
+		if type(name) ~= "string" then return end
+		local timer = _G.C_Timer
+		if not (type(timer) == "table" and type(timer.After) == "function") then return end
+		if not watch then
+			watch = CreateFrame("Frame")
+			watch:SetScript("OnEvent", function(...) ns.Guard("thank echo", Echo, ...) end)
+		end
+		if watching then Done(watching) end
+		local mine = { name = name, short = name:match("^[^%- ]+") or name, echoes = 0, named = 0 }
+		watching = mine
+		watch:RegisterEvent("CHAT_MSG_TEXT_EMOTE")
+		timer.After(3, function() ns.Guard("thank echo", Done, mine) end)
+	end
+end
+
 local ThankFavour, ThankUnseen
 do
 	-- Once per person in five minutes, and once for anybody in ten seconds: a
@@ -322,6 +361,7 @@ do
 			return L["the game said it was restricted"]
 		end
 		ns.thankLog.thanked = { name = name, at = now, answer = tostring(answer) }
+		ns.WatchThankEcho(name)
 		CountThank()
 	end
 

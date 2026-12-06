@@ -16,8 +16,14 @@ stands now. Keep it short: what ships goes to the history file or away.
   tabs; the Diagnostics lamp square; the move editor's Undo/Redo/Hide as words; a spell not learned reads only
   "(not learned)" in Buff order.
 - **Waiting on the owner:** whether the `Manners-menu-spec` folder can go (not in git: ask before deleting).
-- **Waiting on players:** 103 (companion emote: 1.15.20 retries by /target and writes each press's outcome in the
-  trail; ask for `/manners debug` after a moment if it still misses), 94, 99 (game data).
+- **Waiting on players:** 112 (a priest's /thank seen twice for one Blessing of Wisdom; the check-up shows one
+  favour and one emote: 1.15.21 counts the game's echoes after each thank into the trail; asked for a new check-up
+  and what the two lines were), 103 (companion emote: retry by /target since 1.15.20; ask for `/manners debug`
+  after a moment if it still misses), 94 (Demon Skin: own buffs wait in cities and inns; no reply since 2 December).
+- **Issue 99 settled from Forever 1.60.1.71309's data:** Read Leyline and Skysight are 2-minute racial cooldowns of
+  15 and 30 s (no reminder); Attuned and Charged come from a leyline spot (SpellCastingRequirements focus 2246 and
+  2271), with no spell to cast; a campsite buff that blocks a class buff is the game's refusal, already kept
+  ten minutes per person.
 - **Next:** player comments on the new menu; read the first Selftest run in 48 parts.
 - **Watch out:**
   - Selftest now runs in 48 parts of about 190 mutations on two workers, 20 runners at a time (16 parts on three

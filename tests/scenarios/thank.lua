@@ -743,3 +743,32 @@ do
 		end
 	end)
 end
+
+-- ------------------------------------------------------------------ the echo
+-- GitHub issue 112, "double thanked": the game's echoes of your own emotes
+-- in the three seconds after a thank are counted into the trail, so a report
+-- shows whether one favour brought one emote or two.
+do
+	local scenario = "thank: the game's echoes of the thank are counted into the trail"
+	with(scenario, {}, function(ns)
+		local text = favour(ns, "nameplate2")
+		if not noticed(scenario, ns, "nameplate2", text) then return end
+		if #emotes ~= 1 then
+			fail(scenario, ("SKIPPED -- %d emotes for one favour"):format(#emotes))
+			return
+		end
+		local bo = ns.UnitFullName("nameplate2")
+		local short = bo:match("^[^%- ]+")
+		local me = ns.UnitFullName("player")
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "Somebody Else thanks " .. short .. ".", "Somebody Else")
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You thank " .. short .. ".", me)
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You thank " .. short .. ".", me)
+		Mock.runTimers(3.5)
+		local lines = {}
+		for _, t in ipairs(ns.addon.db.char.trail or {}) do lines[#lines + 1] = t.text end
+		local trail = table.concat(lines, " / ")
+		if not trail:find("echoed 2 emote(s) of yours in 3 s, 2 naming them", 1, true) then
+			fail(scenario, "two echoes of your own, one stranger's, and the trail reads: " .. trail)
+		end
+	end)
+end

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Highlights
+- **Thank with an emote:** the trail now says how many emotes of yours the game echoed after each thank, so a
+  report of a thank made twice shows where the second came from.
+
 ## 1.15.20
 
 *6 December 2026*
