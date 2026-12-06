@@ -158,8 +158,8 @@ do
 	local scenario = "mainline: retail is read as Midnight and given the mainline set"
 	retail(scenario, {}, function(ns)
 		local f, caps = ns.Flavour or {}, ns.caps or {}
-		if f.flavour ~= "mainline" or f.family ~= "modern" or f.interface ~= 120105
-			or f.build ~= "12.1.5" or f.recognised ~= true or f.agrees ~= true then
+		if f.flavour ~= "mainline" or f.family ~= "modern" or f.interface ~= 120107
+			or f.build ~= "12.1.7" or f.recognised ~= true or f.agrees ~= true then
 			fail(scenario, "read as " .. tostring(ns.FlavourSummary and ns.FlavourSummary()))
 		end
 		if ns.BUFFS_SOURCE ~= "mainline" then
@@ -237,20 +237,20 @@ do
 		end
 		ns.addon:HandleSlash("debug")
 		local said = table.concat(Mock.printed, "\n")
-		if not said:find("mainline/modern interface=120105 build=12.1.5", 1, true) then
+		if not said:find("mainline/modern interface=120107 build=12.1.7", 1, true) then
 			fail(scenario, "/manners debug does not name the client: " .. flat(said))
 		end
 	end)
 end
 
--- 12.1.5 is on the ptr2 branch (Gethe/wow-ui-source ptr2 version.txt
--- 12.1.5.70077; Ketho's ptr2 dump: GetBuildInfo "12.1.5", 120105), and the toc
+-- 12.1.7 is on the ptr2 branch (Gethe/wow-ui-source ptr2 version.txt
+-- 12.1.7.70077; Ketho's ptr2 dump: GetBuildInfo "12.1.7", 120107), and the toc
 -- lists it beside 120100: the next patch is read as Midnight like this one.
 do
-	local scenario = "mainline: 12.1.5 (interface 120105, on ptr2) is read as Midnight too"
-	retail(scenario, { before = function() Mock.build, Mock.interface = "12.1.5", 120105 end }, function(ns)
+	local scenario = "mainline: 12.1.7 (interface 120107, on ptr2) is read as Midnight too"
+	retail(scenario, { before = function() Mock.build, Mock.interface = "12.1.7", 120107 end }, function(ns)
 		local f = ns.Flavour or {}
-		if f.flavour ~= "mainline" or f.interface ~= 120105 or f.recognised ~= true or f.agrees ~= true then
+		if f.flavour ~= "mainline" or f.interface ~= 120107 or f.recognised ~= true or f.agrees ~= true then
 			fail(scenario, "read as " .. tostring(ns.FlavourSummary and ns.FlavourSummary()))
 		end
 		if ns.BUFFS_SOURCE ~= "mainline" then

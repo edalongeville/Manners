@@ -7,7 +7,7 @@
 # The interface line lists every client's number, WoW Forever's 16001 first:
 # tools/maketocs.py's FLAVOURS is the list, and each generated toc carries its
 # own number alone.
-## Interface: 16001, 11509, 20506, 50504, 120105
+## Interface: 16001, 11509, 20506, 50504, 120107
 ## Title: Manners
 ## Notes: Somebody buffed you. One click buffs them back, and your target is handed straight back.
 ## Notes-deDE: Jemand hat Euch gestärkt. Ein Klick erwidert den Gefallen, und Euer Ziel bekommt Ihr gleich zurück.

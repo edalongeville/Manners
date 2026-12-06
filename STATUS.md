@@ -51,7 +51,7 @@ stands now. Keep it short: what ships goes to the history file or away.
   `ns.SplitFoeOnly`), look cards at 512 x 128 and Arcane Mage's lines off its glow, the new listings (the AI
   banner `manners-how.jpg` gone). The CurseForge paste guide for the owner: `Manners-menu-spec/curseforge/`.
 - **Watch out:** last night's Nightly and Selftest runs on GitHub (5 December) are red: look before the release.
-  Retail's PTR interface is 120107 (live 120105): change `tools/maketocs.py` only when live moves.
+  Retail live is interface 120107 (12.1.7, since 6 December 2026); PTR2 is 120200: change `tools/maketocs.py` only when live moves.
   tests/scenarios/autoprofile.lua is flaky (issue 110). The old worktree `Manners-wt-menu` (`menu-redesign`) is
   superseded: tag `archive/menu-redesign`, then remove it.
 - **Waiting on players:** 103, 105, 100, 94, 82. **Waiting on the owner:** issue 99's game data; three drafted

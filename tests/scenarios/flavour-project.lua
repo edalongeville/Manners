@@ -58,7 +58,7 @@ end
 
 do
 	local scenario = "flavour-project: retail with the constant defined is still retail"
-	as(scenario, "mainline", 120105, WOW_PROJECT_MAINLINE, function(f)
+	as(scenario, "mainline", 120107, WOW_PROJECT_MAINLINE, function(f)
 		if f.flavour ~= "mainline" or f.source ~= "interface" then
 			fail(scenario, ("retail was read as %s by %s"):format(tostring(f.flavour), tostring(f.source)))
 		end
