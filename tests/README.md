@@ -337,6 +337,15 @@ The menu pass has a scenario file of its own for each step, `menupass-search`,
 `mutations/`. A page added to the options window also goes in `layout.lua`'s
 `GROUPS` and `window-classes.lua`'s `TABLE`.
 
+The 1.15.19 menu has a scenario file for each part, with its mutation file of the
+same name: `menu-structure.lua` (the sidebar, the pages and their old names as
+search words), `window-style.lua` (the flat frame, its palette and sizes; the
+gilt `window-dress.lua` is gone), `menu-tooltips.lua` (the delayed tooltip and
+the sub-menus), `look-studio.lua` (the Prompt look's eight tabs and its sample)
+and `move-editor.lua` (the move bar, Attach and the place panel). Home,
+Diagnostics and Achievements are held by `menu-overhaul.lua`, `options-diagnostics.lua`
+and `achievements*.lua`.
+
 The features of 1.11.25 each have a file of their own too: `res.lua`,
 `cures.lua`, `courtesy.lua`, `services-utilities.lua`, `ask.lua`, `ask-now.lua`, `raidsplit.lua`, `battleground.lua`,
 `battle-tracking.lua`, `bg-hidden.lua`, `grouppets.lua`, `journalpet.lua` and

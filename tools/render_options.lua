@@ -248,7 +248,7 @@ end
 
 local function boot(ns)
 	know(ns)
-	-- The game's own key bindings page, which Start here's Open key bindings
+	-- The game's own key bindings page, which Home's Open key bindings
 	-- opens (Setup.CanOpenBindings): there on this client generation.
 	rawset(_G, "Settings", rawget(_G, "Settings") or {})
 	Settings.OpenToCategory = Settings.OpenToCategory or function() end
@@ -367,7 +367,7 @@ function BEFORE.returning(ns)
 	saved.previewShown = true
 end
 
--- "Offer a top-up when it runs low" chosen, so When to offer shows the two
+-- "Offer a top-up when it runs low" chosen, so Favours and top-ups shows the two
 -- sliders that go with it (the ceiling and the raid's multiplier).
 function BEFORE.topups(ns)
 	ns.db.profile.filters.whenBuffed = "refresh"
@@ -997,12 +997,12 @@ function D.header(win, strip)
 end
 
 local SIDEBAR = {
-	{ "Start here", "Interface\\Icons\\INV_Misc_Book_09" }, false,
-	{ "Who to buff", "Interface\\Icons\\Spell_Holy_MagicalSentry", selected = true },
-	{ "Who to skip", "Interface\\Icons\\Ability_Rogue_Disguise" },
-	{ "When to offer", "Interface\\Icons\\INV_Misc_PocketWatch_01", warn = true },
-	{ "What I say", "Interface\\Icons\\INV_Letter_15" },
-	{ "Look", "Interface\\Icons\\INV_Misc_Spyglass_03" }, false,
+	{ "Home", "Interface\\Icons\\INV_Misc_Book_09" }, false,
+	{ "Buffs I give", "Interface\\Icons\\Spell_Holy_MagicalSentry", selected = true },
+	{ "People", "Interface\\Icons\\Ability_Rogue_Disguise" },
+	{ "Favours and top-ups", "Interface\\Icons\\INV_Misc_PocketWatch_01", warn = true },
+	{ "Words and emotes", "Interface\\Icons\\INV_Letter_15" },
+	{ "Prompt look", "Interface\\Icons\\INV_Misc_Spyglass_03" }, false,
 	{ "Profiles", "Interface\\Icons\\INV_Misc_Note_05", second = "Default" },
 	{ "Diagnostics", "Interface\\Icons\\INV_Misc_Gear_01" },
 }
@@ -1120,7 +1120,7 @@ local REPORT = "Manners 1.5.4 on WoW Forever (Camelot), Mage, level 60, enUS.\n"
 -- says it goes.
 function D.kinds(scrolled)
 	local win, rows, scroll = D.window(true)
-	local title = D.text(rows.child, "GameFontNormalLarge", "Who to buff")
+	local title = D.text(rows.child, "GameFontNormalLarge", "Buffs I give")
 	rows:put(title, 18)
 	rows:note("Manners offers your buff to the people you pick here, and asks first.", "GameFontHighlight")
 	rows:section("What to cast")

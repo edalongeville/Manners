@@ -37,8 +37,8 @@ moment the addon is for, who it offers, the looks, the ledger, the window.
     manners-look-STYLE.gif    a buff landing in a look, animated (FILMS: Stormcaller, Lightbringer)
     manners-moment.png        film strips: they buffed you, it lands, it is refused
     manners-ledger.png        the favour ledger with a day of ordinary play in it
-    manners-options.png       the options window on Start here, in the Simple view
-    manners-options-wide.png  the window dragged wide on Who to buff, in two columns
+    manners-options.png       the options window on Home, in the Simple view
+    manners-options-wide.png  the window dragged wide on Buffs I give, in two columns
     manners-languages.png     the prompt in German, French and Chinese
     manners-palette.png       the standard and the colour-blind reason colours
 
@@ -638,7 +638,7 @@ local added = {
 		settle(ns)
 	end },
 	-- The list with a name under the cursor. A paladin on Forever, with the
-	-- buff order Who to buff shows in its own picture (Wisdom first): a caster
+	-- buff order Buffs I give shows in its own picture (Wisdom first): a caster
 	-- is offered Wisdom and a fighter Kings, so the icons beside the names are
 	-- not all one. Five people, five reasons: the target on the panel, the
 	-- other four in the list, and the cursor on the second.
@@ -1734,10 +1734,10 @@ EMBLEMS = {
     134376: "clock",     # Quick to Thank
     135941: "sun",       # Nobody Left Out
     133743: "book",      # A Week Without a Debt
-    "INV_Misc_Map_01": "map",                # Start here
-    "Ability_Vanish": "mask",                # Who to skip
-    "INV_Misc_PocketWatch_01": "clock",      # When to offer
-    "INV_Misc_Note_01": "note",              # What I say
+    "INV_Misc_Map_01": "map",                # Home
+    "Ability_Vanish": "mask",                # People
+    "INV_Misc_PocketWatch_01": "clock",      # Favours and top-ups
+    "INV_Misc_Note_01": "note",              # Words and emotes
     "Spell_Holy_MindVision": "eye",          # Look
     "INV_Misc_Head_Human_01": "head",        # Profiles
     "INV_Misc_Spyglass_03": "spyglass",      # Diagnostics
@@ -2449,7 +2449,7 @@ def build_keys(addon_dir, snaps):
         snaps[key] = snap
 
 
-def options_scene(addon_dir, key, cls, page, states, names):
+def options_scene(addon_dir, key, cls, page, states, names, move=False):
     """The options window as `cls` on `page` in `states`, drawn and held to
     render_options' own checks and to the words the picture needs on it.
     Returns the scene and the Lua it was built in, or nothing."""
@@ -2471,13 +2471,13 @@ def options_scene(addon_dir, key, cls, page, states, names):
     scene = ro.Scene(snap)
     for finding in ro.check(scene):
         problem("%s: (%s) %s" % (key, finding["kind"], finding["message"]))
-    if find_button(scene, "Move") is None:
-        problem("%s: there is no Move button in the header" % key)
+    if move and find_button(scene, "Move") is None:
+        problem("%s: there is no Move button on the page" % key)
         return None, None
     texts = [ro.plain(r["text"]).strip() for r in scene.regions.values()
              if r["kind"] == "FontString" and r.get("text") and scene.visible(r)
              and scene.alpha(r) > 0.01]
-    expect_names(key, texts, ["Move", "Show me the prompt", "Simple view"] + names)
+    expect_names(key, texts, ["Simple view"] + names)
     if "Stop preview" in texts:
         problem("%s: the header reads Stop preview: the window was opened for the first time" % key)
     check_glyphs(key, texts)
@@ -2494,13 +2494,13 @@ def find_text(scene, label):
 
 
 def build_options(addon_dir, snaps):
-    """The two pictures of the options window. Start here in the Simple view,
-    for a mage with a key bound: the page a new player sees. And Who to buff
+    """The two pictures of the options window. Home in the Simple view,
+    for a mage with a key bound: the page a new player sees. And Buffs I give
     for a paladin, the window dragged wide enough for two columns."""
     key = "options"
     scene, lua = options_scene(addon_dir, key, "MAGE", "general",
                                ["icons", "keybound", "returning", "simple"],
-                               ["Start here", "Quick setup", "Put it on a key", "Favour ledger"])
+                               ["Home", "Quick setup", "Key and action bar"], move=True)
     if scene:
         switch = find_text(scene, "Simple view")
         if switch is None:
@@ -2510,23 +2510,17 @@ def build_options(addon_dir, snaps):
     key = "options-wide"
     scene, lua = options_scene(addon_dir, key, "PALADIN", "who",
                                ["icons", "keybound", "order", "returning", "twocolumns"],
-                               ["Who to buff", "Offer my buff to", "What to cast", "My group and raid",
-                                "Resurrection and cures", "Resurrect my group's dead", "Cure my party and raid",
-                                "Blessing of Wisdom", "Blessing of Kings", "Blessing of Might"])
+                               ["Buffs I give", "What to cast", "Buff order", "Blessing of Wisdom", "Blessing of Kings"])
     if scene:
-        # Two columns: a section's heading stands beside the first, not under it
-        # (since the menu pass, Buff order heads the second column).
-        # Which section heads the second column follows the sections' heights:
-        # What to cast or Buff order.
-        first = find_text(scene, "Offer my buff to")
-        heads = [find_text(scene, name) for name in ("What to cast", "Buff order")]
-        if first is None or None in heads:
+        # Two columns: Buff order heads the second, beside What to cast.
+        first = find_text(scene, "What to cast")
+        second = find_text(scene, "Buff order")
+        if first is None or second is None:
             problem("%s: the page's sections are not all there" % key)
             return
-        a = scene.geo.rect(first)
-        beside = [h for h in heads if scene.geo.rect(h)[0] > a[0] + 300 and abs(scene.geo.rect(h)[3] - a[3]) < 4]
-        if not beside:
-            problem("%s: the page is not in two columns: neither What to cast nor Buff order is beside Offer my buff to" % key)
+        a, b = scene.geo.rect(first), scene.geo.rect(second)
+        if not (b[0] > a[0] + 300 and abs(b[3] - a[3]) < 4):
+            problem("%s: the page is not in two columns: Buff order is not beside What to cast" % key)
         snaps[key] = {"scene": scene}
 
 
@@ -3015,7 +3009,7 @@ def picture_looks(snaps):
     top = hero_top + hero_h + 6
     board = Board(top + sum(heights) + 10, seed=17, sun=(0.50, 0.53))
     heading(board, "Thirty looks to choose from",
-            "The same favour in each. Pick one from the cards under Look.")
+            "The same favour in each. Pick one from the cards under Prompt look.")
     # Glass and its words side by side, in the middle of the page.
     _, name, words = LOOKS[0]
     hx = WIDTH / 2 - hero.size[0] - 10
@@ -3126,12 +3120,12 @@ def ring(sheet, layer, rect, grow, zoom, number=None):
 
 
 def picture_options(snaps):
-    """The options window on Start here in the Simple view, a ring on the
-    view's switch and one on Move in the header, and a line under
+    """The options window on Home in the Simple view, a ring on the
+    view's switch and one on Move, and a line under
     for each."""
     got = snaps["options"]
     scene = got["scene"]
-    zoom = 1.5
+    zoom = 1.0
     layer = options_layer("options", scene, zoom)
     w, h = layer.size
     geo = scene.geo
@@ -3143,15 +3137,15 @@ def picture_options(snaps):
     board.place(layer, x, top)
     sheet = Sheet(w, h)
     ring(sheet, layer, geo.rect(find_button(scene, "Move")), 3, zoom, 2)
-    # The switch: its box and its words, which are one row of the sidebar.
+    # The switch: its words and its switch, which are one row of the sidebar.
     label = geo.rect(got["switch"])
-    ring(sheet, layer, (label[0] - 34, label[1] - 5, label[2] + 6, label[3] + 5), 2, zoom, 1)
+    ring(sheet, layer, (label[0] - 8, label[1] - 5, label[2] + 60, label[3] + 5), 2, zoom, 1)
     board.place(sheet, x, top)
     base = top + h + 20
     board.shade(40, base - 8, WIDTH - 40, base + 96, 0.45)
     for i, (word, line) in enumerate((
             ("Simple view", "Just the essentials. Untick it for everything."),
-            ("Move", "One click in the header, then drag it where you like."))):
+            ("Move", "One click on Home, then drag it where you like."))):
         x0 = 100 + i * 610
         board.text((x0, base + 24), str(i + 1), 26, bold=True, fill=(255, 209, 64), anchor="mm")
         board.text((x0 + 26, base + 24), word, 26, bold=True, anchor="lm")
@@ -3161,7 +3155,7 @@ def picture_options(snaps):
 
 
 def picture_options_wide(snaps):
-    """The window dragged wide on Who to buff, at the game's own size: the
+    """The window dragged wide on Buffs I give, at the game's own size: the
     page's sections in two columns."""
     scene = snaps["options-wide"]["scene"]
     layer = options_layer("options-wide", scene, 1.0)
@@ -3365,7 +3359,7 @@ GALLERY = [
      "Your own buffs on the prompt: a mage's armor, a rogue's poison for the main hand, your own Arcane "
      "Intellect"),
     ("manners-list.png", "Click any name",
-     "Switch on List the next few below (Look) and every name under the prompt is a button, with the icon "
+     "Switch on List the next few below (Prompt look, Waiting list) and every name under the prompt is a button, with the icon "
      "of the buff they would get. Left-click buffs that person, right-click skips them for now, "
      "shift-right-click never offers them again.",
      "Click any name in the list: left-click buffs that person, right-click skips them, "
@@ -3373,12 +3367,12 @@ GALLERY = [
     ("manners-tooltip.png", "A tooltip that stays out of the way",
      "Hover the prompt for the Short tooltip: the name, the spell and why they are offered. Hold Shift for "
      "the Full one, which says what the press and each click do. Short, Full, Shift only or Off, and where "
-     "it shows, under Look.",
+     "it shows, under Prompt look > Tooltip.",
      "The prompt twice with its tooltip above it: the Short one with the name, the spell, why they are "
      "offered and Hold Shift for more; the Full one with Shift held, saying what the press and each click do"),
     ("manners-looks.png", "Thirty looks to choose from",
      "Glass, the default, then every other look on its shelf, Classic, Minimal, Themed and Class, the "
-     "same favour drawn in each; click a card under Look to switch.",
+     "same favour drawn in each; click a card under Prompt look to switch.",
      "The thirty looks for the prompt, the same favour drawn in each: Glass, the default, then "
      "Framed, Toast, Arcane, Minimal, Ghost, Hairline, Pill, Slate, Outline, Luxe, Ribbon, Letter, Warchief, Gearworks, Frost Mage, Fire Mage, Arcane Mage, Warlock, Druid, Paladin, Shaman, Death Knight, Hunter, Warrior, Priest, Rogue, Monk, Demon Hunter and Evoker"),
     ("manners-look-stormcaller.gif", "The Shaman look, as a buff lands",
@@ -3399,22 +3393,22 @@ GALLERY = [
      "The favour ledger: today's count and all-time totals, then rows "
      "of favours still owed, returned and let go, and buffs given to the group and to strangers"),
     ("manners-options.png", "Set it up in one window",
-     "Open it with /manners or the minimap button. Shown on Start here in the Simple view, just the "
-     "essentials: two questions and one key. Untick Simple view for everything; Move is one "
-     "click away in the header.",
-     "The options window on Start here in the Simple view: two questions and a key for the prompt, "
+     "Open it with /manners or the minimap button. Shown on Home in the Simple view, just the "
+     "essentials: the prompt as it is now, two questions and one key. Untick Simple view for everything; "
+     "Move is one click away on Home.",
+     "The options window on Home in the Simple view: the prompt as it is now, two questions and a key for the prompt, "
      "with the Simple view switch and the Move button ringed"),
     ("manners-options-wide.png", "Drag it wide",
-     "Drag the corner and a page flows into two columns, three on an ultrawide screen. Shown on Who to buff "
-     "for a paladin: who is offered, what to cast, the group, Resurrection and cures on one screen.",
-     "The options window dragged wide on Who to buff, its sections in two columns: who is offered, what "
-     "to cast, the group, Resurrection and cures"),
+     "Drag the corner and a page flows into two columns, three on an ultrawide screen. Shown on Buffs I give "
+     "for a paladin: what to cast and the order it is tried in, side by side.",
+     "The options window dragged wide on Buffs I give, its sections in two columns: what to cast and "
+     "the buff order"),
     ("manners-languages.png", "In your language",
      "English and eight translations, chosen by your game client. Shown here in German, French and "
      "Simplified Chinese.",
      "The prompt and its list in German, French and Simplified Chinese"),
     ("manners-palette.png", "A palette for colour blindness",
-     "The five reason colours redrawn for red-green colour blindness, one setting away under Look > Style.",
+     "The five reason colours redrawn for red-green colour blindness, one setting away under Prompt look > Colour.",
      "The same prompt and list in the standard reason colours and in the colour-blind friendly set"),
 ]
 

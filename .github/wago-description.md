@@ -17,7 +17,7 @@ A priest buffs you in passing. By the time you find them among a dozen nameplate
 
 **WoW Forever**, **Classic Era**, **Burning Crusade Classic**, **Mists of Pandaria Classic** and **retail** (Midnight), in English, German, Spanish, French, Italian, Korean, Brazilian Portuguese, and Simplified and Traditional Chinese.
 
-**Set up in one minute:** `/manners` opens **Start here**. Answer two questions, set one key, and you are done.
+**Set up in one minute:** `/manners` opens **Home**. Answer two questions, set one key, and you are done.
 
 Blizzard does not let an addon cast on its own: Manners decides, you press, the game casts. Passers-by are seen through friendly nameplates, which the options can turn on.
 

@@ -129,6 +129,12 @@ function B.Text(item, field, raw)
 	return (value:gsub("|cff808080", "|cffb3aa99"):gsub("|cffffd100", "|cfff3ede1"))
 end
 
+-- The same two colours in a choice's label.
+local function Lighter(label)
+	if type(label) ~= "string" then return label end
+	return (label:gsub("|cff808080", "|cffb3aa99"):gsub("|cffffd100", "|cfff3ede1"))
+end
+
 -- Sorts the way AceConfig's dropdown does without a `sorting`: by the label.
 -- Colour codes are left in; they open every label they are in alike.
 local function ByLabel(a, b)
@@ -152,11 +158,11 @@ function B.Values(item)
 	local sorting = item.def.type == "select" and Ask(item, item.def.sorting, "sorting") or nil
 	if type(sorting) == "table" then
 		for _, key in ipairs(sorting) do
-			if values[key] ~= nil then out[#out + 1] = { key, values[key] } end
+			if values[key] ~= nil then out[#out + 1] = { key, Lighter(values[key]) } end
 		end
 		return out
 	end
-	for key, label in pairs(values) do out[#out + 1] = { key, label } end
+	for key, label in pairs(values) do out[#out + 1] = { key, Lighter(label) } end
 	table.sort(out, item.def.type == "multiselect" and ByKey or ByLabel)
 	return out
 end

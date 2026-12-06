@@ -608,7 +608,7 @@ library only.
 ## make_whatsnew.py
 
 Writes `WhatsNew.lua`, the notes behind the *What's new* fold at the foot of
-Start here, from the first four `## ` sections of `CHANGELOG.md` that hold an
+Home (Release notes and support), from the first four `## ` sections of `CHANGELOG.md` that hold an
 entry: per release its version, its date, each `###` title, and each entry as
 its bold lead and first sentence in the game's colour codes. A release's date
 is the line in italics under its heading (`*14 November 2026*`), else the date
@@ -696,8 +696,8 @@ them at a release). The stills are 1280 wide, the animated ones 800:
 | `manners-tooltip.png` | the prompt twice with its tooltip above it: Short, the default, and the Full one with Shift held; the setting's choices and places named from the options model |
 | `manners-actionbar.png` | the prompt (Arcane) with a key on its chip, a row of the game's action bar slots with the Manners macro on one -- the spell the prompt would cast, part way through a cooldown -- and the prompt with a controller button's glyph on its chip |
 | `manners-yourself.png` | three prompts for "You": a mage's armor, a rogue's poison for the main hand, a mage's own Arcane Intellect |
-| `manners-options.png` | the options window on Start here in the Simple view, for a mage with a key bound, with a ring on the Simple view switch and on Move |
-| `manners-options-wide.png` | the window dragged to 1236 x 720 on Who to buff for a paladin, at the game's own size: the page in two columns |
+| `manners-options.png` | the options window on Home in the Simple view, for a mage with a key bound, with a ring on the Simple view switch and on Move |
+| `manners-options-wide.png` | the window dragged to 1236 x 720 on Buffs I give for a paladin, at the game's own size: What to cast and Buff order in two columns |
 | `manners-looks.png` | the same favour in each of the nineteen looks, named: Glass, the default, larger at the top, the other eighteen in six rows of three |
 | `manners-look-stormcaller.gif`, `manners-look-lightbringer.gif` | a buff landing in a look (`FILMS`): the favour waiting, held, then the landing every 0.04 s to 0.80 s, the last frame held; loops |
 | `manners-ledger.png` | the favour ledger with a day of ordinary play in it |
@@ -914,7 +914,7 @@ under Myself (a priest's Inner Fire, a paladin's Devotion Aura and Righteous
 Fury, a hunter's Trueshot Aura, and Track Beasts on the hunter's minimap
 tracking list), since the mock on its own knows Arcane Intellect and nothing
 else. The client's key bindings page is there (`Settings.OpenToCategory` and
-`Settings.KEYBINDINGS_CATEGORY_ID`), so Start here shows Open key bindings, and
+`Settings.KEYBINDINGS_CATEGORY_ID`), so Home shows Open key bindings, and
 the clock answers `date("%H:%M")` in hours and minutes, as a snooze's end is
 shown. The Profiles page gets AceDBOptions' own controls, built as the library
 builds them, in English, over the mock's database: the mock's stand-in for the
@@ -929,12 +929,12 @@ and can be given more than once:
 | State | How |
 |---|---|
 | `unlocked` | the prompt unlocked before the window opens |
-| `topups` | "Offer a top-up when it runs low" chosen before the window opens, so When to offer shows the ceiling and the raid multiplier under it |
+| `topups` | "Offer a top-up when it runs low" chosen before the window opens, so Favours and top-ups shows the ceiling and the raid multiplier under it |
 | `snoozed` | `ns.StartSnooze(15)` before it opens |
 | `platesoff` | `GetCVar` answers "0" for the game's friendly nameplates (either client's name for them) before it opens, as a fresh install has them: the red notes, the red dot and the strip's line and button |
-| `firstrun` | the profile's `firstRun` set to `pending` before it opens, so Quick setup's two questions are asking on Start here |
+| `firstrun` | the profile's `firstRun` set to `pending` before it opens, so Quick setup's two questions are asking on Home |
 | `combat` | a fight starts once it is open, in the client's order: `PLAYER_REGEN_DISABLED` to Core and to every frame registered for it while lockdown has not begun, then lockdown and the next frame's timers |
-| `order` | a paladin's, priest's or druid's buffs put in an order of the player's own before the window opens, by `ns.MoveBuff` (Wisdom, Spirit or Thorns up a place): Who to buff then shows the Buff order list with Back to Automatic |
+| `order` | a paladin's, priest's or druid's buffs put in an order of the player's own before the window opens, by `ns.MoveBuff` (Wisdom, Spirit or Thorns up a place): Buffs I give then shows the Buff order list with Back to Automatic |
 | `returning` | a player who has had the window open before, before it opens: the first open of all starts the prompt's preview by itself, which turns the header's Show me the prompt into Stop preview |
 | `folds-open` | every folded section in the layout written open in `ns.db.global.window.open`, the window shut and opened again |
 | `scrolled` | the page scrolled to its end (`ns.WindowUI.ScrollTo`), for what a long page holds below the first screen |

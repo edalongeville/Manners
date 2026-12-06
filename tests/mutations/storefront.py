@@ -78,8 +78,8 @@ mutate(MS,
 # ---- the headline features on every page a browser reads first
 
 mutate(".github/curseforge-description.md",
-       "profiles that switch by themselves as you enter",
-       "profiles as you enter",
+       "profiles that switch by themselves in a dungeon",
+       "profiles in a dungeon",
        "storefront: the CurseForge opening leaves out automatic profiles",
        expect="curseforge-description.md's opening does not mention profiles that switch by themselves",
        script=V)
@@ -109,7 +109,7 @@ mutate("README.md",
        expect="README.md's opening does not mention a blessing for each class", script=V)
 
 mutate(".github/curseforge-summary.txt",
-       "Your group, passers-by and the fallen too.",
+       "Your group, passers-by, resurrections and cures too.",
        "Your group, passers-by missing yours, the dead of your group, and your own armors, auras, "
        "aspects, poisons, food and more too.",
        "storefront: the summary grows past one short line",
@@ -124,20 +124,20 @@ mutate(".github/curseforge-summary.txt",
 # ---- the small facts: alt text, the addon's own words, the counts
 
 mutate("README.md",
-       'manners-options.png" alt="The options window on Start here in the Simple view',
+       'manners-options.png" alt="The options window on Home in the Simple view',
        'manners-options.png" alt="The options window on Who to buff, with the pages on the left',
        "storefront: the README describes the options picture as another page",
        expect="README.md describes manners-options.png", script=V)
 
 mutate(".github/curseforge-summary.txt",
-       "passers-by and the fallen",
-       "nearby players and the fallen",
+       "Your group, passers-by, resurrections",
+       "Your group, nearby players, resurrections",
        "storefront: the summary says nearby, not passer-by",
        expect="curseforge-summary.txt says", script=V)
 
 mutate(".github/curseforge-description.md",
-       "Yours to arrange: thirty looks,",
-       "Yours to arrange: eighteen looks,",
+       "**Yours to arrange.** Thirty looks,",
+       "**Yours to arrange.** Eighteen looks,",
        "storefront: the CurseForge page counts the looks wrong",
        expect="curseforge-description.md says Eighteen looks", script=V)
 

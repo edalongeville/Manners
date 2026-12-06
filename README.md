@@ -33,7 +33,7 @@ of Pandaria Classic** and **retail**, in nine languages.
 - **Asking.** A press whispers one polite line to somebody who could give you
   a buff you lack. *Wait between asks* (two minutes by default, 0 for none),
   *Someone I target can be asked at once* and *Lowest level to ask* set the
-  pace for a trip round town. *Ask for my missing buffs now* (Who to buff, and
+  pace for a trip round town. *Ask for my missing buffs now* (People, and
   the minimap menu) puts an ask first for a minute, in a city too, one person a
   press, even with asking switched off.
 - **A blessing for each class.** A paladin picks the blessing each class is
@@ -82,22 +82,22 @@ own buffs, food, flasks, scrolls and items), **Services**, **Achievements** and
 Install from **[Wago](https://addons.wago.io/addons/rNkgzlNa)** (and WowUp),
 **[CurseForge](https://wow.curseforge.com/projects/1705364)**, or unzip a
 [release](https://github.com/fpsacha/Manners/releases) into `Interface/AddOns`.
-The optional modules come in the same zip and are enabled on *Choose modules*.
+The optional modules come in the same zip and are switched on in the sidebar, under *Optional modules*.
 
 > **Do not install from a clone of this repository.** `Libs/` is fetched at
 > build time, so a zip made from a checkout will not load. Use a release.
 
 ## The first minute
 
-1. **See the prompt.** `/manners` opens the options on **Start here**; *Show me
-   the prompt* previews it and *Move* opens one move for everything
+1. **See the prompt.** `/manners` opens the options on **Home**; *Show the
+   prompt* previews it and *Move* opens one move for everything
    you can place: the prompt, each combat card, the break-free and cure buttons
    (also with no combat action on) and the consumables button, each with an outline and a name on a
    light grid with a bar of tools. Drag one (the others stay put), nudge with the arrow keys, right-click
    to type a place; *Done* or Escape locks everything and brings you back to the
    page you started from. Break free and the cure show their spell's icon in your
    combat card look, the name under it, while you move them. A fight's start ends the move.
-2. **Put it on a key.** Set a key on Start here (**Options > Keybindings >
+2. **Put it on a key.** Set a key on Home (**Options > Keybindings >
    Manners**), or press *Put Manners on an action bar* (`/manners macro`).
    A controller button works too.
 3. **Stay in the Simple view** until you want more: the search box finds any
@@ -105,14 +105,14 @@ The optional modules come in the same zip and are enabled on *Choose modules*.
 
 <img src=".github/media/manners-actionbar.png" alt="The prompt with a key on its chip, a row of action bar slots with the Manners macro on one showing the spell a press would cast with its cooldown sweep, and the prompt with a controller button's picture on its chip" width="640">
 
-<img src=".github/media/manners-options.png" alt="The options window on Start here in the Simple view: two questions and a key for the prompt, with the Simple view switch and the Move button ringed" width="640">
+<img src=".github/media/manners-options.png" alt="The options window on Home in the Simple view: the prompt as it is now, two questions and a key for the prompt, with the Simple view switch and the Move button ringed" width="640">
 
 ## How it works
 
 **Who comes first.** Your target, somebody who buffed you, somebody who asked
 in chat, your group, then passers-by, each in its own colour; a buff you are
 missing yourself comes after those who buffed you or asked, or right after your
-target with *Myself first* (Who to buff, off). Click a name in
+target with *Myself first* (People, off). Click a name in
 the prompt's list to buff that person, right-click to skip them,
 shift-right-click to never offer them again.
 

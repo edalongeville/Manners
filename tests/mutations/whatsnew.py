@@ -74,8 +74,8 @@ mutate("WhatsNew.lua",
        expect="and the changelog says Battle Shout", script=S)
 
 mutate("CHANGELOG.md",
-       "### Highlights\n",
-       "### In short\n",
+       "*5 December 2026*\n\n### Highlights\n",
+       "*5 December 2026*\n\n### In short\n",
        "whatsnew: a newest release that does not lead with its highlights",
        expect="does not start with its Highlights", script=S)
 

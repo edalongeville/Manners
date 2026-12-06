@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+*6 December 2026*
+
+### Highlights
+- **A new options menu.** A sidebar in three groups (Buffing, The prompt, Optional modules) with Profiles
+  and Diagnostics fixed at the foot, a labelled switch on each module's row, and a flat, calmer look.
+  Pages are now Home, Buffs I give, People, Favours and top-ups, Places, Words and emotes, Prompt look,
+  My own buffs, In a fight, Services, Pets and Achievements. The old names still find their pages in
+  Find a setting (Ctrl F). Hover a control for a second and a tooltip says what the label does not.
+- **Home** shows the prompt as it is now, with *Show the prompt* and *Move*, then Quick setup, the key
+  and action bar, the favour ledger, chat and minimap, and the release notes.
+- **The Prompt look studio** (Prompt look): eight tabs under a sample of your prompt that changes as you
+  choose: Look, Colour, Text and words, Icon and key, Size and place, Alerts, Waiting list, Tooltip.
+- **Diagnostics** says right now why Manners is quiet or running, step by step, and has tabs for what
+  Manners sees, the errors, the full report and the tools.
+- **Achievements** has its own page: rank and figures, what you earned lately, and a card grid you can
+  filter and sort.
+- **The move editor** (Move): drag the prompt and its frames on screen, attach a frame to the prompt so
+  it moves along, pick *Where it sits* from presets, scale, centre across the screen; **H** hides the bar.
+
 ### In a fight
 - Each healing or defensive action you turned on can light at a health line of its own (Combat, When an
   action is needed): Blessing of Protection at 25%, Lay on Hands at 20%, Divine Intervention at 10%.
@@ -25,6 +44,10 @@
 ### WoW Forever
 - *Leave a campsite's Boosted Stamina, Intellect or Spirit alone* (Who to buff, Other people's buffs) is
   now on: a campsite's buff stays on whoever sat down for it. Turn it off to cast a stronger buff over it.
+
+### Fixes
+- **Achievements:** *Not started* no longer overlaps *In progress*, and sorting by name no longer shows
+  where a hidden achievement sits in the list.
 
 ## 1.15.18
 

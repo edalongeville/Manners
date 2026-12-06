@@ -8,14 +8,14 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*5 December 2026. Last release: 1.15.18. Master is eight commits ahead and not pushed; installed in the game (`_forever_`).*
+*6 December 2026. Last release: 1.15.18. Master is eight commits ahead and not pushed; `menu-v2` holds the new menu (phases 1 to 10 built).*
 
 - **In flight: the new options menu, for 1.15.19** (owner, 5 December: "the new menu must go in the next release,
   the very next one", everything in the mockup). The release and the CurseForge update wait for it. Worktree
   `Manners-wt-menu2`, branch `menu-v2` (master plus PRODUCT.md and DESIGN.md under `.agents/context/`). Phase 1
   (pages, names, sidebar) and Phase 2 (the style: flat frame 1100 x 720, DESIGN.md's palette and sizes, labelled
-  switches, folds with a summary, Ctrl F, the gilt WindowDress retired) are built; the Show the prompt and Move
-  buttons still sit in the header until Home (Phase 3) takes them. Phase 4 (delayed tooltips and sub-menus) is built:
+  switches, folds with a summary, Ctrl F, the gilt WindowDress retired) are built; Phase 3 (Home) carries the prompt card with Show the prompt and
+  Move, Quick setup and the folds. Phase 4 (delayed tooltips and sub-menus) is built:
   a tooltip comes after one second of hover (`W.TIP_DELAY`, Widgets.lua), only adds (the layout's `tips`, or the desc),
   and is silent on what the page shows; Pets folds its long runs into sub-menu rows (`widget = "submenu"`, `KIND.submenu`)
   and greys what waits for a switch (`waiting = true`, reason "Waiting for the switch above"). Not done: tooltips on keyboard
@@ -36,7 +36,10 @@ stands now. Keep it short: what ships goes to the history file or away.
   table of every buff (`ns.LeadRows`) with a ruler for the passer-by distance (`ns.ProximityRuler`), the errors grouped with
   their counts (the tab says how many), Full check-up or Short summary over the report's box (`Page.fullText`; the
   check-up no longer goes to the Tools box, which keeps the appearance test), and the tools. Not done: the count
-  badge on the tab is plain text after the name. **Start with `D:/Projects/WOW_Addons/Manners-menu-spec/HANDOFF.md`**: the brief
+  badge on the tab is plain text after the name. Phases 7 (Achievements: rank, figures, a card grid), 8 (the move editor, `Prompt/MoveBar.lua`), 9 (the locales
+  hold no string the code has stopped asking for) and 10 (README, CHANGELOG, listings, pictures) are done; Phases 11
+  (verify: render checks, the whole suite, the changed mutations) and 12 (release 1.15.19) are left.
+  **Start with `D:/Projects/WOW_Addons/Manners-menu-spec/HANDOFF.md`**: the brief
   and the twelve phases (structure, style, Home, tooltips and sub-menus, the Look studio, Diagnostics,
   Achievements, the move editor, locales, docs and screenshots, verify, release). The same folder holds the
   HTML mockup (`mockup/menu-v3.html?class=MAGE`), `menu-ia.json` (every page's sections with the real control
