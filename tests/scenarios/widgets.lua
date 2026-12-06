@@ -153,8 +153,8 @@ run("widgets: notes keep their colours and take the font their size asks for", f
 		if header then
 			local _, size = header.text:GetFont()
 			local c = header.text._textColor or {}
-			if size ~= 21 or not (same(c[1], T.ink[1]) and same(c[2], T.ink[2]) and same(c[3], T.ink[3])) then
-				fail(scenario, "a section title is not ink 21")
+			if size ~= 18 or not (same(c[1], T.ink[1]) and same(c[2], T.ink[2]) and same(c[3], T.ink[3])) then
+				fail(scenario, "a section title is not ink 18")
 			end
 			if not (header.rule and header.rule.points and #header.rule.points == 2) then
 				fail(scenario, "a section title has no rule running on from it")

@@ -188,7 +188,7 @@ mutate("Options/Window/WindowPage.lua",
        expect="window-style: the dropdowns of one section share a width, so their left edges line up", script=S)
 
 mutate("Options/Window/WindowPage.lua",
-       "\t\tcard.head:SetHeight(FOLD_H)\n\t\tcard:Show()\n",
-       "\t\tcard.head:SetHeight(FOLD_H)\n",
+       "\t\tcard.face:SetPoint(\"TOPLEFT\", card, \"TOPLEFT\", 0, -FOLD_H)\n\t\tcard:Show()\n",
+       "\t\tcard.face:SetPoint(\"TOPLEFT\", card, \"TOPLEFT\", 0, -FOLD_H)\n",
        "window-style: a fold's panel is never shown",
        expect="window-style: a fold stands on a panel from its row to under its last row", script=S)

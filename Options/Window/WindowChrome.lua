@@ -443,13 +443,13 @@ UI.subbar = subbar
 -- A tab's height and padding, the gaps between tabs and rows, and the bar's
 -- margins: its first tab in line with the page's own left edge, the tabs
 -- standing on the bar's bottom rule.
-local CHIP_H, CHIP_PAD, CHIP_GAP, ROW_GAP, BAR_PAD, BAR_LEFT = 32, 14, 2, 4, 8, 28
+local CHIP_H, CHIP_PAD, CHIP_GAP, ROW_GAP, BAR_PAD, BAR_LEFT = 30, 12, 4, 4, 6, 28 - 12
 local WHITE = { 1, 1, 1 }
--- A tab at rest: a raised dark face in a bronze edge. The one in view: the
--- page's own colour, a gold edge on top, and no edge under it, so it reads as
--- the front of the page below.
-local TAB_TOP, TAB_BOTTOM = { 0.165, 0.153, 0.133 }, { 0.165, 0.153, 0.133 }
-local TAB_EDGE, TAB_EDGE_ON = { 0.286, 0.263, 0.216 }, { 0.937, 0.776, 0.424 }
+-- A tab at rest is its words alone, in the rail's grey, with a faint wash
+-- under the pointer. The one in view is in gold over a gold line that lies on
+-- the bar's rule: words and one line, no boxes.
+local TAB_TOP = { 0.165, 0.153, 0.133 }
+local TAB_EDGE = { 0.286, 0.263, 0.216 }
 local TAB_HOVER = { 1, 1, 1, 0.07 }
 
 function UI.BuildSubBar(f)
@@ -475,27 +475,13 @@ local function Edge(b, layer)
 	return t
 end
 
--- The page's own colour (the content area's), for the tab in view.
-local PAGE = C.content or { 0.051, 0.051, 0.067 }
-
--- A tab's face, darker at the foot; flat in the top colour where the client
--- refuses SetGradient's form (as W.Gradient does).
-local function Face(t, bottom, top)
-	t:SetVertexColor(1, 1, 1, 1)
-	if t.SetGradient and CreateColor and pcall(t.SetGradient, t, "VERTICAL",
-		CreateColor(bottom[1], bottom[2], bottom[3], 1), CreateColor(top[1], top[2], top[3], 1)) then
-		return
-	end
-	t:SetVertexColor(top[1], top[2], top[3], 1)
-end
-
 local function TabLook(b)
 	local on, hover = b.on, b.hovered
-	local edge = on and TAB_EDGE_ON or TAB_EDGE
-	for _, t in ipairs({ b.left, b.right }) do t:SetVertexColor(edge[1], edge[2], edge[3], 1) end
-	b.top:SetVertexColor(edge[1], edge[2], edge[3], 1)
+	b.left:Hide()
+	b.right:Hide()
+	b.top:Hide()
+	b.face:Hide()
 	b.mark:SetShown(on)
-	Face(b.face, on and PAGE or TAB_BOTTOM, on and PAGE or TAB_TOP)
 	b.hover:SetShown(hover and not on)
 	local c = on and C.gold or (hover and WHITE or C.nav)
 	b.label:SetTextColor(c[1], c[2], c[3], 1)
@@ -516,10 +502,10 @@ local function Chip(i)
 	b.top:SetPoint("TOPLEFT")
 	b.top:SetPoint("TOPRIGHT")
 	b.top:SetHeight(1)
-	-- The one in view: a gold line along its top, as the open page's gold bar.
+	-- The one in view: a gold line along its foot, on the bar's rule.
 	b.mark = UI.Solid(b, "OVERLAY", C.gold)
-	b.mark:SetPoint("TOPLEFT")
-	b.mark:SetPoint("TOPRIGHT")
+	b.mark:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", CHIP_PAD - 4, 0)
+	b.mark:SetPoint("BOTTOMRIGHT", b, "BOTTOMRIGHT", -(CHIP_PAD - 4), 0)
 	b.mark:SetHeight(2)
 	b.left:SetPoint("TOPLEFT")
 	b.left:SetPoint("BOTTOMLEFT")

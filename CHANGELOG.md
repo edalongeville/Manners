@@ -5,8 +5,9 @@
 *6 December 2026*
 
 ### Highlights
-- **A tidier options window:** smaller text and tighter rows, each folded group of settings on a panel of its
-  own, dropdowns that line up, smooth round switches, and sliders with a round knob and a filled rail.
+- **A tidier options window:** smaller text and tighter rows, every group of settings on a panel of its own,
+  dropdowns that line up, smooth round switches, sliders with a round knob and a filled rail, and tabs as plain
+  words with a gold line under the open one.
 
 ## 1.15.21
 

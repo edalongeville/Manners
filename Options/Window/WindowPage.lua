@@ -618,8 +618,11 @@ local CARD_PAD = 10
 local function FoldCard(child)
 	local card = CreateFrame("Frame", nil, child)
 	card:SetFrameLevel(math.max(0, child:GetFrameLevel()))
+	-- The well begins under the head (AnchorSection): a title drawn on the page
+	-- behind the panel keeps its full ink.
 	card.face = UI.Solid(card, "BACKGROUND", C.card)
-	card.face:SetAllPoints()
+	card.face:SetPoint("TOPLEFT")
+	card.face:SetPoint("BOTTOMRIGHT")
 	card.head = UI.Solid(card, "BACKGROUND", C.cardHead, 1)
 	card.head:SetPoint("TOPLEFT")
 	card.head:SetPoint("TOPRIGHT")
@@ -643,9 +646,10 @@ local function SectionTitle(sec, child)
 	sec.title = UI.Text(child, GameFontNormalLarge, C.ink)
 	sec.title:SetWordWrap(false)
 	sec.title:Hide()
-	sec.rule = UI.Solid(child, "ARTWORK", C.line)
+	sec.rule = UI.Solid(child, "ARTWORK", C.faint)
 	sec.rule:SetHeight(1)
 	sec.rule:Hide()
+	if not sec.card then sec.card = FoldCard(child) end
 end
 
 -- The hairline above the folds, captioned in grey with advIntro's sentence.
@@ -697,6 +701,7 @@ local function HideTitle(sec)
 	if sec.title then
 		sec.title:Hide()
 		sec.rule:Hide()
+		if sec.card and not sec.fold then sec.card:Hide() end
 	end
 end
 
@@ -1010,11 +1015,15 @@ local function PlaceTitle(sec, y)
 	sec.title:SetText(SectionText(sec))
 	sec.title:SetWidth(COLUMN_W)
 	local h = math.ceil(UI.TextHeight(sec.title, 18))
-	sec.ruleFrom = 0
-	sec.ruleTo = COLUMN_W
-	sec.ruleMiddle = y + h + 6
-	sec.y = y
-	return y + h + 14
+	-- The title sits in the head of the section's panel, as a fold's does,
+	-- and the hairline is the head's foot, across the panel.
+	sec.headH = h + 18
+	sec.ruleFrom = 1 - CARD_PAD
+	sec.ruleTo = COLUMN_W + CARD_PAD - 1
+	sec.ruleMiddle = y + sec.headH
+	sec.cardTop = y
+	sec.y = y + 9
+	return y + sec.headH + 6
 end
 
 -- A section laid out (LayoutSection) put where its column has it: its fold
@@ -1035,10 +1044,10 @@ local function AnchorSection(sec, ox, oy, column, height)
 		card:SetPoint("TOPLEFT", child, "TOPLEFT", ox + PAD_LEFT - CARD_PAD, -(oy + sec.y))
 		card:SetSize(COLUMN_W + 2 * CARD_PAD, math.max(FOLD_H, (height or FOLD_H) - CARD_GAP))
 		card.head:SetHeight(FOLD_H)
+		card.face:SetPoint("TOPLEFT", card, "TOPLEFT", 0, -FOLD_H)
 		card:Show()
 	elseif sec.title then
 		if sec.button then sec.button:Hide() end
-		if sec.card then sec.card:Hide() end
 		sec.title:ClearAllPoints()
 		sec.title:SetPoint("TOPLEFT", child, "TOPLEFT", ox + PAD_LEFT, -(oy + sec.y))
 		sec.title:Show()
@@ -1047,7 +1056,18 @@ local function AnchorSection(sec, ox, oy, column, height)
 		sec.rule:SetPoint("LEFT", child, "TOPLEFT", ox + PAD_LEFT + sec.ruleFrom, middle)
 		sec.rule:SetPoint("RIGHT", child, "TOPLEFT", ox + PAD_LEFT + sec.ruleTo, middle)
 		sec.rule:Show()
+		-- Its panel, as a fold's: from the title's head to under its last row.
+		local card = sec.card
+		if card then
+			card:ClearAllPoints()
+			card:SetPoint("TOPLEFT", child, "TOPLEFT", ox + PAD_LEFT - CARD_PAD, -(oy + sec.cardTop))
+			card:SetSize(COLUMN_W + 2 * CARD_PAD, math.max(sec.headH, (height or sec.headH) - CARD_GAP))
+			card.head:SetHeight(sec.headH)
+			card.face:SetPoint("TOPLEFT", card, "TOPLEFT", 0, -sec.headH)
+			card:Show()
+		end
 	end
+	local last
 	for _, e in ipairs(sec.entries) do
 		if e.stamp == stamp and e.row then
 			local frame = e.row.frame
@@ -1055,7 +1075,19 @@ local function AnchorSection(sec, ox, oy, column, height)
 			frame:ClearAllPoints()
 			frame:SetPoint("TOPLEFT", child, "TOPLEFT", e.x, -e.y)
 			frame:Show()
+			-- A switch's hairline divides it from the row under it: the last
+			-- row of a panel has the panel's own edge there instead.
+			local rule = e.row.rule
+			if rule and e.row.kind == "toggle" then
+				rule:SetShown(not e.row.compact)
+				if not last or e.y >= last.y then last = e end
+			elseif not last or e.y >= last.y then
+				last = e
+			end
 		end
+	end
+	if last and sec.card and sec.card:IsShown() and last.row.kind == "toggle" and last.row.rule and not last.row.offNote then
+		last.row.rule:Hide()
 	end
 	if (sec.fold and not flat) or sec.title then sec.y = sec.y + oy end
 	-- Where the section stands: its column (1 the leftmost), that column's
@@ -1103,8 +1135,7 @@ local function LayoutSection(sec)
 		return LayoutRows(sec, y) + 4 + CARD_GAP
 	elseif sec.title then
 		y = PlaceTitle(sec, y)
-		-- More air under a titled section than between two rows of one.
-		return LayoutRows(sec, y) + SECTION_GAP + 8
+		return LayoutRows(sec, y) + 4 + CARD_GAP
 	end
 	return LayoutRows(sec, y) + SECTION_GAP
 end

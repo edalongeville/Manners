@@ -776,7 +776,9 @@ local function PlaceOffNote(row, width, h)
 	fs:ClearAllPoints()
 	fs:SetPoint("TOPLEFT", row.frame, "TOPLEFT", x, -(h + 2))
 	fs:SetWidth(math.max(1, width - x))
-	fs:SetText(note)
+	-- A control it names is in the window's ink, not the game's yellow: a quiet
+	-- line under a greyed row, with the name to look for standing out.
+	fs:SetText((note:gsub("|cffffd100", "|cfff3ede1")))
 	fs:Show()
 	return h + 2 + math.ceil(W.TextHeight(fs))
 end
