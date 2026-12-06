@@ -1325,6 +1325,8 @@ def check_weapon_items(rep, c, d, flavour):
 # aura on (1 the user, 21 a friendly target), and whether that aura stays on through death.
 # Burning Crusade and Mists: an elixir family a slot, `elixir` (battle) and `guardianelixir`.
 CONSUMABLE_TARGET = {"flask": 1, "elixir": 1, "guardianelixir": 1}
+# Forever's Magical Awareness (Buffs.lua, issue 92): an item's toggle, not a flask or an elixir.
+CONSUMABLE_NOT_CHECKED = ("awareness",)
 ELIXIRS = ("elixir", "guardianelixir")
 # The slot an elixir spell's own text names ("... Battle Elixir."), on the clients with two.
 ELIXIR_SLOT_TEXT = re.compile(r"\b(Battle|Guardian) [Ee]lixir\b")
@@ -1380,6 +1382,8 @@ def check_consumables(rep, c, d, flavour):
         if not (f.get("toggle") and f.get("bagged")):
             rep.finding("consumable.%s" % key, "the family is not a bagged toggle")
         scroll = key in SCROLL_STAT
+        if key in CONSUMABLE_NOT_CHECKED:
+            continue
         if not scroll and key not in CONSUMABLE_TARGET:
             rep.finding("consumable.%s" % key, "no kind of consumable is called %r" % key)
             continue

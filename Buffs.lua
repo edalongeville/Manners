@@ -1494,7 +1494,7 @@ local VANILLA_OWN = {
 		-- Ice Barrier, a frost talent: as Mana Shield, off until switched on and
 		-- reminded outside a fight only (a minute; shown only once learned).
 		{ key = "icebarrier", optIn = true, brief = true,
-			spells = { { key = "icebarrier", ranks = { 13033, 13032, 13031, 11426 }, foe = "barrierFoe" } } },
+			spells = { { key = "icebarrier", ranks = { 13033, 13032, 13031, 11426 }, foe = "barrierFoe", talent = true } } },
 		{ key = "ward", label = L["Fire Ward or Frost Ward"], optIn = true, brief = true,
 			spells = {
 				{ key = "fireward", ranks = { 10225, 10223, 8458, 8457, 543 } },
@@ -2074,7 +2074,7 @@ local TBC_OWN = {
 		{ key = "manashield", optIn = true, brief = true,
 			spells = { { key = "manashield", ranks = { 27131, 10193, 10192, 10191, 8495, 8494, 1463 } } } },
 		{ key = "icebarrier", optIn = true, brief = true,
-			spells = { { key = "icebarrier", ranks = { 33405, 27134, 13033, 13032, 13031, 11426 }, foe = "barrierFoe" } } },
+			spells = { { key = "icebarrier", ranks = { 33405, 27134, 13033, 13032, 13031, 11426 }, foe = "barrierFoe", talent = true } } },
 		{ key = "ward", label = L["Fire Ward or Frost Ward"], optIn = true, brief = true,
 			spells = {
 				{ key = "fireward", ranks = { 27128, 10225, 10223, 8458, 8457, 543 } },
@@ -3831,7 +3831,7 @@ do
 		{ 1800, 11735, 11734, 11733, 1086, 706, 696, 687 }, -- Demon Armor / Demon Skin (30 min)
 		{ 1800, 403619 }, -- Fel Armor, the Season of Discovery rune's id (30 min, build 1.60.1.70532)
 		{ 600, 11743, 2970, 132 }, -- Detect Invisibility, every rank (10 min)
-		{ 300, 1328548 }, -- Oath of Light (5 min, build 1.60.1.70790)
+		{ 3600, 1328548 }, -- Oath of Light (1 h since build 1.60.1.71309; 5 min at 1.60.1.70790)
 		{ 7200, 17949, 1237159, 17947, 1237156, 17945, 1237152, 758 }, -- firestones and spellstones (2 h, build 1.60.1.70790)
 	})
 
