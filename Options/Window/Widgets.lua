@@ -1039,7 +1039,7 @@ end
 
 -- The layout's `big` is a button that leads a page: taller, in the large font,
 -- and not narrower than a short word makes it.
-local BIG_HEIGHT, BIG_MIN_WIDTH = 34, 190
+local BIG_HEIGHT, BIG_MIN_WIDTH = 40, 190
 
 KIND.execute = {
 	Build = function(row)
