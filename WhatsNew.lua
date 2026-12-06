@@ -5,6 +5,11 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.21", date = "6 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Thank with an emote:|r the trail now says how many emotes of yours the game echoed after each thank, so a report of a thank made twice shows where the second came from.",
+		} },
+	} },
 	{ version = "1.15.20", date = "6 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Moments with your companion:|r when the emote finds no companion by its exact name, the next press looks for it by the start of its name instead.",
@@ -53,14 +58,6 @@ ns.WhatsNew = {
 		{ title = "Fixes", accent = "ff9a52", entries = {
 			"|cffff9a52Dark lines on Ghost, Slate and Pill:|r two thin dark lines showed down the see-through bar, one left of the count and one by the key's spot; the bar is now one even pane (issue 100).",
 			"|cffff9a52Keys eaten on the Start here page:|r while the options window showed the prompt's key box, the box took every key you typed even before you clicked it; it now takes keys only after a click, until the key is set or you press Escape (issue 106).",
-		} },
-	} },
-	{ version = "1.15.17", date = "4 December 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Interrupt cards know what can be interrupted|r (WoW Forever): Counterspell, Kick, Pummel and the other interrupt cards read the game's own spell data and stay dark for a cast no interrupt stops.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Counterspell lit for a thrown explosive:|r the Eastsea Bombardier's Throw Dynamite lit the card, though no interrupt stops it.",
 		} },
 	} },
 }
