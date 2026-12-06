@@ -26,6 +26,8 @@ stands now. Keep it short: what ships goes to the history file or away.
     retail 12.1.7.71319 (`.claude/docs/data-sources.md`); PTR2 is 120200.
   - `tests/mockwidgets.lua` hands frame events out in registration order: the old walk by address made
     `autoprofile.lua` fail one run in twenty (issue 110).
+  - `tests/setversion.py` writes no date: put `*D Month YYYY*` under the new heading before `release.py`, or CI's
+    whatsnew scenario stops the release (1.15.20's first run).
   - The screenshot tool draws with DejaVu Sans on CI, wider than Candara here: a label that fits locally can be cut
     there.
 

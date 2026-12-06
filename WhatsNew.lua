@@ -5,7 +5,7 @@
 local _, ns = ...
 
 ns.WhatsNew = {
-	{ version = "1.15.20", date = nil, sections = {
+	{ version = "1.15.20", date = "6 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Moments with your companion:|r when the emote finds no companion by its exact name, the next press looks for it by the start of its name instead.",
 		} },

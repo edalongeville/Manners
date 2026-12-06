@@ -2,6 +2,8 @@
 
 ## 1.15.20
 
+*6 December 2026*
+
 ### Highlights
 - **Moments with your companion:** when the emote finds no companion by its exact name, the next press
   looks for it by the start of its name instead.
