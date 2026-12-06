@@ -360,3 +360,58 @@ do
 	end
 	if pairsSeen == 0 then fail(scenario, "SKIPPED -- no section with two dropdowns to compare") end
 end
+
+-- ------------------------------------------------------------ motion
+do
+	local scenario = "window-style: a clicked switch slides to its new side and rests there"
+	with(scenario, { page = "people" }, function(ns, UI)
+		local row
+		for _, sec in ipairs(UI.Model("people").sections) do
+			for _, e in ipairs(sec.entries) do
+				if not row and e.kind == "toggle" and e.visible and e.row and sec.visible and e.row.frame:IsShown() and not e.row.off then
+					row = e.row
+				end
+			end
+		end
+		if not row then fail(scenario, "SKIPPED -- no switch to click on People") return end
+		local box = row.box
+		local function x()
+			local p = box.knob.points and box.knob.points[1]
+			return p and p[1], p and p[4]
+		end
+		row.hit:Click()
+		local slide = box.track:GetScript("OnUpdate")
+		if not slide then fail(scenario, "a click starts no slide") return end
+		slide(box.track, 0.03)
+		local side, at = x()
+		if not (type(at) == "number" and math.abs(at) > 3.5 and math.abs(at) < 18.5) then
+			fail(scenario, "part of the way through, the knob is at " .. tostring(at) .. " from its " .. tostring(side))
+		end
+		slide(box.track, 1)
+		side, at = x()
+		if box.track:GetScript("OnUpdate") then fail(scenario, "the slide goes on after its time") end
+		local want = box.isOn and "RIGHT" or "LEFT"
+		if side ~= want or math.abs(at) ~= 3 then
+			fail(scenario, ("at rest the knob is %s from its %s, not 3 from its %s"):format(tostring(at), tostring(side), want))
+		end
+	end)
+end
+
+do
+	local scenario = "window-style: the wheel takes the page there at once and what is drawn glides after it"
+	with(scenario, { page = "people" }, function(ns, UI)
+		local view = UI.view
+		if (view.range or 0) < 100 then fail(scenario, "SKIPPED -- People does not scroll") return end
+		view.scroll:GetScript("OnMouseWheel")(view.scroll, -1)
+		if view.scrollY ~= 48 then fail(scenario, "one notch put the page at " .. tostring(view.scrollY)) end
+		local glide = view.scroll:GetScript("OnUpdate")
+		if not (glide and view.shown == 0) then fail(scenario, "nothing glides: drawn from " .. tostring(view.shown)) return end
+		glide(view.scroll, 0.02)
+		if not (view.shown and view.shown > 0 and view.shown < 48) then
+			fail(scenario, "part of the way, the page is drawn at " .. tostring(view.shown))
+		end
+		glide(view.scroll, 1)
+		if view.shown ~= nil or view.scroll:GetScript("OnUpdate") then fail(scenario, "the glide never comes to rest") end
+		if view.scrollY ~= 48 then fail(scenario, "the glide moved the page to " .. tostring(view.scrollY)) end
+	end)
+end

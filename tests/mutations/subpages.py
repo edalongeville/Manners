@@ -104,7 +104,7 @@ mutate(CHROME,
 
 # The wheel over the bar does nothing.
 mutate(CHROME,
-       "\tbar:SetScript(\"OnMouseWheel\", UI.Guarded(function(_, delta) UI.ScrollBy(-(delta or 0) * 48) end))\n",
+       "\tbar:SetScript(\"OnMouseWheel\", UI.Guarded(function(_, delta) UI.WheelBy(-(delta or 0) * 48) end))\n",
        "",
        "subpages: the wheel over the bar scrolls nothing",
        expect="the bar takes no mouse wheel", script=S)

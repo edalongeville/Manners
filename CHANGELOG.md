@@ -7,7 +7,8 @@
 ### Highlights
 - **A tidier options window:** smaller text and tighter rows, every group of settings on a panel of its own,
   dropdowns that line up, smooth round switches, sliders with a round knob and a filled rail, and tabs as plain
-  words with a gold line under the open one.
+  words with a gold line under the open one. A switch slides when you click it, the mouse wheel glides the
+  page, and a row lights faintly under the pointer.
 
 ## 1.15.21
 

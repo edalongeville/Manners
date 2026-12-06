@@ -463,7 +463,7 @@ function UI.BuildSubBar(f)
 	rule:SetHeight(1)
 	-- The wheel over the bar scrolls the page under it, as over the page.
 	bar:EnableMouseWheel(true)
-	bar:SetScript("OnMouseWheel", UI.Guarded(function(_, delta) UI.ScrollBy(-(delta or 0) * 48) end))
+	bar:SetScript("OnMouseWheel", UI.Guarded(function(_, delta) UI.WheelBy(-(delta or 0) * 48) end))
 	bar:Hide()
 	subbar.frame = bar
 	subbar.height = 0
@@ -733,8 +733,10 @@ local function PageButton(id)
 	b.hover = UI.Solid(b, "BACKGROUND", C.hover)
 	b.hover:SetAllPoints()
 	b.hover:Hide()
-	b.selected = UI.Solid(b, "BACKGROUND", C.select, 1)
+	-- The open page's wash: gold by its bar, falling away to the right.
+	b.selected = b:CreateTexture(nil, "BACKGROUND", nil, 1)
 	b.selected:SetAllPoints()
+	UI.Gradient(b.selected, "HORIZONTAL", { C.gold[1], C.gold[2], C.gold[3], 0.26 }, { C.gold[1], C.gold[2], C.gold[3], 0.05 })
 	b.bar = UI.Solid(b, "ARTWORK", C.gold)
 	b.bar:SetPoint("TOPLEFT", b, "TOPLEFT", 0, 0)
 	b.bar:SetPoint("BOTTOMLEFT", b, "BOTTOMLEFT", 0, 0)

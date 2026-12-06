@@ -192,3 +192,15 @@ mutate("Options/Window/WindowPage.lua",
        "\t\tcard.face:SetPoint(\"TOPLEFT\", card, \"TOPLEFT\", 0, -FOLD_H)\n",
        "window-style: a fold's panel is never shown",
        expect="window-style: a fold stands on a panel from its row to under its last row", script=S)
+
+mutate("Options/Window/Widgets.lua",
+       "\tif painted and was ~= on and box.track:IsVisible() then\n",
+       "\tif false then\n",
+       "window-style: a switch never slides",
+       expect="window-style: a clicked switch slides to its new side and rests there", script=S)
+
+mutate("Options/Window/Window.lua",
+       "\tif view.scrollY ~= from and view.scroll:IsVisible() then\n",
+       "\tif false then\n",
+       "window-style: the wheel never glides",
+       expect="window-style: the wheel takes the page there at once and what is drawn glides after it", script=S)

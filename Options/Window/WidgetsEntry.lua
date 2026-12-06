@@ -304,7 +304,7 @@ end
 -- is gold as far as the thumb: how much of the range is taken reads at a look.
 local function ThumbLook(row)
 	local c = row.off and T.thumbOffTop or T.thumbTop
-	row.thumb:SetTexture(W.DISC)
+	W.SetDisc(row.thumb, 16)
 	row.thumb:SetVertexColor(c[1], c[2], c[3], 1)
 	row.reach:SetVertexColor(c[1], c[2], c[3], row.off and 0.5 or 0.85)
 end

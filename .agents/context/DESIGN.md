@@ -29,7 +29,9 @@ section or selected item, 14 for labels, 13 for explanations, 12 for
 secondary navigation or metadata (the owner found 30, 21, 16 and 15 too large,
 6 December 2026). A fold stands on a panel of its own, the dropdowns of one
 section share a width, and a switch, a slider's knob and a pill are cut from
-one smooth disc (`Textures/Menu/Disc.tga`). Do not fit an action by shrinking its label.
+one smooth disc, shipped at 16, 32 and 64 pixels (`Textures/Menu/Disc16`, `Disc32`, `Disc`) and drawn from
+the smallest at least as large as it is on screen (`W.SetDisc`): the client shrinks a texture without smoothing
+it. A clicked switch slides in 0.12 s, the wheel glides the page, a switch row has a faint wash under the pointer. Do not fit an action by shrinking its label.
 Allow two lines and measure the translated FontString before setting the row
 height. Consequences, dependencies and recovery never live only in a tooltip.
 

@@ -60,6 +60,7 @@ local T = {
 	line = { 0.286, 0.263, 0.216, 1 },
 	line2 = { 0.286, 0.263, 0.216, 0.55 },
 	hover = { 1, 1, 1, 0.07 },
+	rowHover = { 1, 1, 1, 0.04 },
 	strip = { 0.937, 0.776, 0.424, 0.07 },
 	field = { 0.102, 0.094, 0.078 },
 	fieldEdge = { 0.541, 0.498, 0.420 },
@@ -1085,34 +1086,59 @@ KIND.execute = {
 local SWITCH_W = 22
 local SW_W, SW_H, SW_KNOB, SW_WORD = 36, 20, 14, 30
 local ROW_MIN = 34
--- A white disc with a smooth edge (Textures/Menu/Disc.tga): the knob, and
--- cut in three for a pill, so the ends and the bar between share one edge.
+-- A white disc with a smooth edge: the knob, and cut in three for a pill, so
+-- the ends and the bar between share one edge. It ships at 16, 32 and 64
+-- pixels (Textures/Menu/Disc16, Disc32, Disc) and is drawn from the smallest
+-- one at least as large as it is on screen: the client shrinks a texture
+-- without smoothing it, so a disc drawn from one much larger has a rough edge.
 local DISC = "Interface\\AddOns\\Manners\\Textures\\Menu\\Disc"
 W.DISC = DISC
+-- The disc fills its square but for a 32nd on each side; half of that is kept
+-- for its soft edge.
+local DISC_IN = 1 / 64
+
+local function DiscFile(region, size)
+	local scale = region.GetEffectiveScale and region:GetEffectiveScale()
+	local _, high = nil, nil
+	if type(GetPhysicalScreenSize) == "function" then _, high = GetPhysicalScreenSize() end
+	if type(scale) ~= "number" or type(high) ~= "number" or high <= 0 then return DISC .. "32" end
+	local px = size * scale * high / 768
+	if px <= 16 then return DISC .. "16" end
+	if px <= 32 then return DISC .. "32" end
+	return DISC
+end
+
+-- `tex` as the disc (or the part of it between `from` and `to` across, 0 to
+-- 1), from the file its size on screen asks for.
+function W.SetDisc(tex, size, from, to)
+	tex:SetTexture(DiscFile(tex, size))
+	local span = 1 - 2 * DISC_IN
+	tex:SetTexCoord(DISC_IN + (from or 0) * span, DISC_IN + (to or 1) * span, DISC_IN, 1 - DISC_IN)
+end
 
 -- A pill of `h` high, inset in a track box: the disc's left half, its middle
 -- column drawn out, and its right half. One texture, so no seam shows where
 -- an end meets the bar and both have the same soft edge.
 local function Pill(box, sub, h)
 	local inset = (SW_H - h) / 2
-	local p, r = {}, h / 2
+	local p, r = { h = h }, h / 2
 	local left = box:CreateTexture(nil, "BACKGROUND", nil, sub)
-	left:SetTexture(DISC)
-	left:SetTexCoord(0, 0.5, 0, 1)
 	left:SetSize(r, h)
 	left:SetPoint("TOPLEFT", box, "TOPLEFT", inset, -inset)
 	local right = box:CreateTexture(nil, "BACKGROUND", nil, sub)
-	right:SetTexture(DISC)
-	right:SetTexCoord(0.5, 1, 0, 1)
 	right:SetSize(r, h)
 	right:SetPoint("TOPRIGHT", box, "TOPRIGHT", -inset, -inset)
 	local bar = box:CreateTexture(nil, "BACKGROUND", nil, sub)
-	bar:SetTexture(DISC)
-	bar:SetTexCoord(0.5, 0.5, 0, 1)
 	bar:SetPoint("TOPLEFT", left, "TOPRIGHT", 0, 0)
 	bar:SetPoint("BOTTOMRIGHT", right, "BOTTOMLEFT", 0, 0)
 	p[1], p[2], p[3] = left, right, bar
 	return p
+end
+
+local function PillDiscs(p)
+	W.SetDisc(p[1], p.h, 0, 0.5)
+	W.SetDisc(p[2], p.h, 0.5, 1)
+	W.SetDisc(p[3], p.h, 0.5, 0.5)
 end
 
 -- The track and its knob, and the word that says its state, to the left of it.
@@ -1122,15 +1148,14 @@ function W.Switch(parent)
 	local track = CreateFrame("Frame", nil, box)
 	track:SetSize(SW_W, SW_H)
 	track:SetPoint("RIGHT", box, "RIGHT", 0, 0)
+	track.box = box
 	box.track = track
 	box.edge, box.fill = Pill(track, 1, SW_H), Pill(track, 2, SW_H - 2)
 	-- A soft shadow under the knob, a pixel down, so it sits on the track.
 	box.shade = track:CreateTexture(nil, "ARTWORK", nil, 2)
-	box.shade:SetTexture(DISC)
 	box.shade:SetSize(SW_KNOB + 2, SW_KNOB + 2)
 	box.shade:SetVertexColor(0, 0, 0, 0.28)
 	box.knob = track:CreateTexture(nil, "ARTWORK", nil, 3)
-	box.knob:SetTexture(DISC)
 	box.knob:SetSize(SW_KNOB, SW_KNOB)
 	box.shade:SetPoint("CENTER", box.knob, "CENTER", 0, -1)
 	box.word = W.Text(box, T.fonts.small, T.ink)
@@ -1141,11 +1166,60 @@ function W.Switch(parent)
 	return box
 end
 
+-- The switch part of the way from off (0) to on (1): the knob along the
+-- track from the side its value has it on, and the track and knob between
+-- their two colours. A click slides it there (Slide); a paint puts it there.
+local SW_TRAVEL, SW_SLIDE = SW_W - SW_KNOB - 6, 0.12
+
+local function Between(t, a, b, p)
+	t:SetVertexColor(a[1] + (b[1] - a[1]) * p, a[2] + (b[2] - a[2]) * p, a[3] + (b[3] - a[3]) * p, 1)
+end
+
+local function SwitchAt(box, p)
+	for _, t in ipairs(box.edge) do Between(t, T.switchOffEdge, T.gold, p) end
+	for _, t in ipairs(box.fill) do Between(t, T.switchOff, T.gold, p) end
+	Between(box.knob, T.switchKnobOff, T.switchKnobOn, p)
+	box.knob:ClearAllPoints()
+	if box.isOn then
+		box.knob:SetPoint("RIGHT", box.track, "RIGHT", -3 - (1 - p) * SW_TRAVEL, 0)
+	else
+		box.knob:SetPoint("LEFT", box.track, "LEFT", 3 + p * SW_TRAVEL, 0)
+	end
+	box.p = p
+end
+
+local function Slide(track, elapsed)
+	local box = track.box
+	box.slid = (box.slid or 0) + (tonumber(elapsed) or 0) / SW_SLIDE
+	local goal = box.isOn and 1 or 0
+	if box.slid >= 1 then
+		box.sliding = nil
+		track:SetScript("OnUpdate", nil)
+		SwitchAt(box, goal)
+		return
+	end
+	-- Fast at first and easing in to rest.
+	local eased = 1 - (1 - box.slid) ^ 3
+	SwitchAt(box, box.from + (goal - box.from) * eased)
+end
+
 -- on: the knob to the right on a gold track; off: to the left on a dark one,
--- each with its word. `off` (the row is greyed) dims all of it.
+-- each with its word. `off` (the row is greyed) dims all of it. A switch on
+-- screen whose value has changed since its last paint slides to it.
 function W.SwitchLook(box, on, off)
 	on = on and true or false
+	local was, painted = box.isOn, box.painted
 	box.isOn = on
+	box.painted = true
+	box.word:SetText(on and ns.L["On"] or ns.L["Off"])
+	TextColour(box.word, off and T.dim or T.ink)
+	box.track:SetAlpha(off and 0.5 or 1)
+	PillDiscs(box.edge)
+	PillDiscs(box.fill)
+	W.SetDisc(box.knob, SW_KNOB)
+	W.SetDisc(box.shade, SW_KNOB + 2)
+	-- A paint in the middle of a slide to this value leaves the slide be.
+	if box.sliding and was == on then return end
 	local edge = on and T.gold or T.switchOffEdge
 	local fill = on and T.gold or T.switchOff
 	for _, t in ipairs(box.edge) do Colour(t, edge) end
@@ -1157,9 +1231,15 @@ function W.SwitchLook(box, on, off)
 	else
 		box.knob:SetPoint("LEFT", box.track, "LEFT", 3, 0)
 	end
-	box.word:SetText(on and ns.L["On"] or ns.L["Off"])
-	TextColour(box.word, off and T.dim or T.ink)
-	box.track:SetAlpha(off and 0.5 or 1)
+	local from = box.p or (was and 1 or 0)
+	box.p = on and 1 or 0
+	if painted and was ~= on and box.track:IsVisible() then
+		box.from, box.slid, box.sliding = from, 0, true
+		box.track:SetScript("OnUpdate", Slide)
+	else
+		box.sliding = nil
+		box.track:SetScript("OnUpdate", nil)
+	end
 end
 
 -- A check box, for a named membership in a list (a multi-select): a square
@@ -1307,8 +1387,19 @@ KIND.toggle = {
 		row.rule:SetPoint("BOTTOMLEFT", row.frame, "BOTTOMLEFT", 0, 0)
 		row.rule:SetPoint("BOTTOMRIGHT", row.frame, "BOTTOMRIGHT", 0, 0)
 		hit:SetScript("OnClick", function(self) ns.Guard("options toggle", ToggleClicked, self) end)
-		hit:HookScript("OnEnter", function() row.hot = true end)
-		hit:HookScript("OnLeave", function() row.hot = false end)
+		-- The whole row is the target: a faint wash under the pointer says so.
+		row.wash = W.Solid(hit, "BACKGROUND", nil, T.rowHover)
+		row.wash:SetPoint("TOPLEFT", hit, "TOPLEFT", -6, 0)
+		row.wash:SetPoint("BOTTOMRIGHT", hit, "BOTTOMRIGHT", 6, 0)
+		row.wash:Hide()
+		hit:HookScript("OnEnter", function()
+			row.hot = true
+			row.wash:SetShown(not row.off and not row.compact)
+		end)
+		hit:HookScript("OnLeave", function()
+			row.hot = false
+			row.wash:Hide()
+		end)
 		W.Tip(hit, row)
 		row.hit = hit
 	end,

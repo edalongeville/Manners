@@ -424,7 +424,7 @@ local function BuildBody(f)
 	local back = UI.Solid(view.scroll, "BACKGROUND", C.content)
 	back:SetAllPoints()
 	view.scroll:EnableMouseWheel(true)
-	view.scroll:SetScript("OnMouseWheel", UI.Guarded(function(_, delta) UI.ScrollBy(-(delta or 0) * 48) end))
+	view.scroll:SetScript("OnMouseWheel", UI.Guarded(function(_, delta) UI.WheelBy(-(delta or 0) * 48) end))
 	view.child = CreateFrame("Frame", nil, view.scroll)
 	view.child:SetSize(UI.WIDTH - UI.SIDEBAR - 13, 1)
 	view.scroll:SetScrollChild(view.child)
@@ -441,7 +441,7 @@ local function BuildBody(f)
 	view.thumb:SetSize(6, 40)
 	ns.WindowWidgets.DragBar(view.bar, view.thumb, function() return view.scrollY or 0, view.range or 0 end, UI.ScrollTo)
 	view.bar:EnableMouseWheel(true)
-	view.bar:SetScript("OnMouseWheel", UI.Guarded(function(_, delta) UI.ScrollBy(-(delta or 0) * 48) end))
+	view.bar:SetScript("OnMouseWheel", UI.Guarded(function(_, delta) UI.WheelBy(-(delta or 0) * 48) end))
 	view.scrollY, view.range, view.height = 0, 0, UI.HEIGHT - UI.HEADER - UI.FOOTER
 	PlaceBody(UI.HEADER)
 end
@@ -452,12 +452,50 @@ function UI.ScrollTo(y)
 	y = math.max(0, math.min(tonumber(y) or 0, view.range or 0))
 	if view.scrollY ~= y then ns.WindowWidgets.HideTip() end
 	view.scrollY = y
+	-- Any other way of getting there ends a wheel's glide where it is going.
+	if view.shown then
+		view.shown = nil
+		view.scroll:SetScript("OnUpdate", nil)
+	end
 	view.scroll:SetVerticalScroll(y)
 	ns.WindowWidgets.PlaceThumb(view.bar)
 end
 
 function UI.ScrollBy(dy)
 	UI.ScrollTo((UI.view.scrollY or 0) + dy)
+end
+
+-- The wheel: the page is where the notch takes it at once (scrollY, the bar's
+-- thumb), and what is drawn glides there from where it was, fast at first,
+-- resting on a whole pixel. A second notch during the glide adds to where
+-- the first was going, and the glide goes on from where it has got to.
+local function Glide(scroll, elapsed)
+	local view = UI.view
+	local shown, goal = view.shown, view.scrollY or 0
+	if not shown then
+		scroll:SetScript("OnUpdate", nil)
+		return
+	end
+	shown = shown + (goal - shown) * math.min(1, (tonumber(elapsed) or 0) * 16)
+	if math.abs(goal - shown) < 0.5 then
+		view.shown = nil
+		scroll:SetScript("OnUpdate", nil)
+		scroll:SetVerticalScroll(goal)
+		return
+	end
+	view.shown = shown
+	scroll:SetVerticalScroll(math.floor(shown + 0.5))
+end
+
+function UI.WheelBy(dy)
+	local view = UI.view
+	local from = view.shown or view.scrollY or 0
+	UI.ScrollTo((view.scrollY or 0) + dy)
+	if view.scrollY ~= from and view.scroll:IsVisible() then
+		view.shown = from
+		view.scroll:SetVerticalScroll(math.floor(from + 0.5))
+		view.scroll:SetScript("OnUpdate", Glide)
+	end
 end
 
 -- After a page has been laid out: how far it scrolls, and the bar to match.
