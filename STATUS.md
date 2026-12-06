@@ -8,29 +8,26 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*6 December 2026. Last release: 1.15.19 (the new options menu), installed in the owner's WoW Forever.*
+*6 December 2026. Last release: 1.15.20 (fixes after the new options menu), installed in the owner's WoW Forever.*
 
-- **In flight:** nothing. Worktrees: `Manners` (master, pushed, tagged v1.15.19) and the owner's `Manners-wt-handdrawn`
-  (never touch). `menu-v2` merged and removed; `menu-redesign` tagged `archive/menu-redesign` and removed.
-- **The menu, as shipped:** Phases 1 to 12 of `Manners-menu-spec/HANDOFF.md`. Adapted from the mockup: tooltips not on
-  keyboard focus and the look map click-only (the window never holds the keyboard while idle); sub-menus only on Pets;
-  no "changed" dots on Look's tabs; the Diagnostics lamp square and the error count plain text; the move editor's
-  Undo/Redo/Hide as words (the game font lacks the glyphs); a spell not learned reads only "(not learned)" in Buff order.
-- **Waiting on the owner:** paste the listings (`Manners-menu-spec/curseforge/curseforge-wago-handoff.md`); then the
-  `Manners-menu-spec` folder can go (not in git: ask before deleting). Issue 99's game data.
-- **Waiting on players:** 103, 94, 82 (labelled `waiting`).
-- **Next:** player comments on the new menu (CurseForge, Discord); the menu gaps above if a player asks.
+- **In flight:** nothing. Worktrees: `Manners` (master) and the owner's `Manners-wt-handdrawn` (never touch).
+- **The menu, as shipped in 1.15.19:** Phases 1 to 12 of `Manners-menu-spec/HANDOFF.md`. Adapted from the mockup:
+  tooltips not on keyboard focus and the look map click-only; sub-menus only on Pets; no "changed" dots on Look's
+  tabs; the Diagnostics lamp square; the move editor's Undo/Redo/Hide as words; a spell not learned reads only
+  "(not learned)" in Buff order.
+- **Waiting on the owner:** whether the `Manners-menu-spec` folder can go (not in git: ask before deleting).
+- **Waiting on players:** 103 (companion emote: 1.15.20 retries by /target and writes each press's outcome in the
+  trail; ask for `/manners debug` after a moment if it still misses), 94, 99 (game data).
+- **Next:** player comments on the new menu; read the first Selftest run in 48 parts.
 - **Watch out:**
-  - GitHub's Selftest has been red since 22 November: its runners lose contact or hit the 335-minute limit
-    (memory or time on the hosted machines), and one part saw the baseline suite print nothing. Not a code fault;
-    fewer jobs per part or more parts would be the next try.
-  - Nightly's exact-data builds are stale for Forever, Classic Era, TBC and Mists (`--strict-builds`): audit and
-    cite the newer builds in `.claude/docs/data-sources.md`.
-  - Retail live is interface 120107 (12.1.7, since 6 December 2026); PTR2 is 120200.
-  - `tests/mutations/whatsnew.py` is aimed at 1.15.19's date and its "In a fight" section; the next release's date
-    moves the Highlights one (re-aim it). `tests/scenarios/autoprofile.lua` is flaky (issue 110).
+  - Selftest now runs in 48 parts of about 190 mutations on two workers, 20 runners at a time (16 parts on three
+    workers ran out of time or lost their runners from 22 November to 5 December). A run takes most of a day.
+  - The cited builds are Forever 1.60.1.71309, Classic Era 1.15.9.71313, TBC 2.5.6.71321, Mists 5.5.4.71317,
+    retail 12.1.7.71319 (`.claude/docs/data-sources.md`); PTR2 is 120200.
+  - `tests/mockwidgets.lua` hands frame events out in registration order: the old walk by address made
+    `autoprofile.lua` fail one run in twenty (issue 110).
   - The screenshot tool draws with DejaVu Sans on CI, wider than Candara here: a label that fits locally can be cut
-    there (the Buff order list hit it twice).
+    there.
 
 ## State
 
