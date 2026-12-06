@@ -5,6 +5,36 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.19", date = "6 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100A new options menu.|r A sidebar in three groups (Buffing, The prompt, Optional modules) with Profiles and Diagnostics fixed at the foot, a labelled switch on each module's row, and a flat, calmer look.",
+			"|cffffd100Home|r shows the prompt as it is now, with |cffffffffShow the prompt|r and |cffffffffMove|r, then Quick setup, the key and action bar, the favour ledger, chat and minimap, and the release notes.",
+			"|cffffd100The Prompt look studio|r (Prompt look): eight tabs under a sample of your prompt that changes as you choose: Look, Colour, Text and words, Icon and key, Size and place, Alerts, Waiting list, Tooltip.",
+			"|cffffd100Diagnostics|r says right now why Manners is quiet or running, step by step, and has tabs for what Manners sees, the errors, the full report and the tools.",
+			"|cffffd100Achievements|r has its own page: rank and figures, what you earned lately, and a card grid you can filter and sort.",
+			"|cffffd100The move editor|r (Move): drag the prompt and its frames on screen, attach a frame to the prompt so it moves along, pick |cffffffffWhere it sits|r from presets, scale, centre across the screen; |cffffffffH|r hides the bar.",
+		} },
+		{ title = "In a fight", accent = "7cc4ff", entries = {
+			"Each healing or defensive action you turned on can light at a health line of its own (Combat, When an action is needed): Blessing of Protection at 25%, Lay on Hands at 20%, Divine Intervention at 10%.",
+		} },
+		{ title = "What I say", accent = "7cc4ff", entries = {
+			"|cffffffffIn character|r has about 215 new lines, where the same line came round most: each WoW Forever blessing and buff, every class that gives one, thanks for each spell given to you, a hunter's words to the pet, and kin.",
+		} },
+		{ title = "Look", accent = "7cc4ff", entries = {
+			"Four fonts come with Manners for the prompt (Look, Text, Font): Cinzel, Alegreya, MedievalSharp and IM Fell English, on English, German, French, Spanish, Italian and Portuguese clients.",
+			"The pictures on the look cards (Look, Panel style) are drawn twice as sharp.",
+			"Arcane Mage: the reason line no longer runs onto the pale glow at the foot of its dark well.",
+		} },
+		{ title = "My own buffs", accent = "7cc4ff", entries = {
+			"Dampen Magic, Amplify Magic and Ice Barrier each have their own |cffffffffonly when an enemy is near|r switch, under each spell, in place of one for all three.",
+		} },
+		{ title = "WoW Forever", accent = "7cc4ff", entries = {
+			"|cffffffffLeave a campsite's Boosted Stamina, Intellect or Spirit alone|r (Who to buff, Other people's buffs) is now on: a campsite's buff stays on whoever sat down for it.",
+		} },
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Achievements:|r |cffffffffNot started|r no longer overlaps |cffffffffIn progress|r, and sorting by name no longer shows where a hidden achievement sits in the list.",
+		} },
+	} },
 	{ version = "1.15.18", date = "5 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100How often I say a line|r (What I say): a line with every buff as before, or with one buff in two, three or five, for busy places; the others are cast quietly (issue 109).",
@@ -32,33 +62,6 @@ ns.WhatsNew = {
 		{ title = "Fixes", accent = "ff9a52", entries = {
 			"|cffff9a52Simple view note easy to miss:|r the line over each page saying more options are in the full view is now in gold on a lightly tinted band, so it no longer blends into the background (issue 108).",
 			"|cffff9a52Worn trinkets as spells of my own:|r one you were wearing said \"not in your bags now\"; it now counts while worn.",
-		} },
-	} },
-	{ version = "1.15.15", date = "4 December 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Myself first|r (Who to buff, Who comes first, off; needs Manners: My Buffs): a buff you are missing comes before everybody but your target.",
-			"|cffffd100Food and elixirs after my other buffs|r (My own buffs, under Well Fed; off): food, flasks, elixirs and scrolls wait until your own spells and tracking are up (issue 101).",
-			"|cffffd100Look puzzled at a buff that does nothing for me|r (What I say, off): a buff for fighters on a mage, priest or warlock, or a buff for mana on a class without mana, gets a puzzled look instead of your thanks: /puzzled, /shrug, /doubt, /facepalm and more, one at random.",
-			"|cffffd100Halo|r (Combat page, Look and alerts, Alarm shelf): a thin gold frame that breathes softly while a card is lit, scaled to any card size.",
-		} },
-		{ title = "Battle Shout", accent = "7cc4ff", entries = {
-			"|cff7cc4ffIts own switch|r (Who to buff, What to cast): a warrior can untick it and is never prompted for the shout, as a warlock can with Unending Breath.",
-			"|cffffffffTake my shout off the prompt when a fight starts|r (Who to buff, off): the prompt lets go of your shout as the fight begins, so it no longer sits there greyed once it is up.",
-		} },
-		{ title = "In a fight", accent = "7cc4ff", entries = {
-			"|cff7cc4ffPaladin:|r |cffffffffBlessing of Sacrifice|r and |cffffffffDivine Intervention|r cards (Combat page, Healing, off) light when your friendly target is low on health; Intervention only for someone in your group.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Clicks blocked in a fight:|r the combat prompt's spot caught every click for the whole fight, even with nothing showing, so mobs and menus under it could not be clicked.",
-			"|cffff9a52Interrupt lit on a mob that can't be interrupted:|r Counterspell, Earth Shock, Kick and Spell Lock kept lighting for a creature immune to them.",
-			"|cffff9a52Battle Shout stuck on \"Held -- In Combat\"|r (Discord): |cffffffffTake my shout off the prompt when a fight starts|r (Who to buff, off) lets the prompt drop it as the fight begins.",
-			"|cffff9a52Ice Block with the Cold Snap card on:|r casting Ice Block in a fight raised an error and Cold Snap's clock never started.",
-			"|cffff9a52Interrupts:|r a dodged, parried or resisted Kick or Counterspell no longer counts as the target being immune; two mobs of the same name are told apart; the memory ends with the fight, and a warlock's Spell Lock counts too.",
-			"|cffff9a52Blessing of Sacrifice and Divine Intervention:|r never lit while you target yourself; Intervention only for someone in your group; both come after your heals, Intervention last.",
-			"|cffff9a52Puzzled thank-you:|r right on Mists (Might and Brilliance help everybody there); a demon hunter, and a hunter on Mists and retail, count as having no mana; no thank-you whisper goes with the puzzled look; the held thank-you's tooltip says...",
-			"|cffff9a52Myself first:|r leaves battleground food and flasks where they were, and is hidden while My Buffs is off.",
-			"|cffff9a52Let my clicks through the combat prompt:|r only in a fight, so a card outside one (Slow Fall, the drink) can still be clicked.",
-			"|cffff9a52Take my shout off the prompt:|r works for Commanding Shout and Horn of Winter too, greys only when no shout of yours is left to let go of, and points at the right page for the shout's card.",
 		} },
 	} },
 }
