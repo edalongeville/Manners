@@ -112,8 +112,12 @@ end
 
 local widen
 
--- The frames that registered for an event, for Mock.frameEvent.
-local eventFrames = {}
+-- The frames that registered for an event, for Mock.frameEvent, in the order
+-- they first registered: a walk with pairs over frames goes by their
+-- addresses, which differ from one run to the next, and so did which frame
+-- heard a zone event first (GitHub issue 110, autoprofile.lua failing one run
+-- in five).
+local eventFrames, eventOrder = {}, {}
 
 -- A box of many lines grows to hold its text, as the client's does, so the
 -- scroll frame it sits in has something to scroll: the height it was given is
@@ -141,7 +145,10 @@ local function addGeometry(f)
 	after(f, "RegisterEvent", function(self, event)
 		self._events = self._events or {}
 		self._events[event] = true
-		eventFrames[self] = true
+		if not eventFrames[self] then
+			eventFrames[self] = true
+			eventOrder[#eventOrder + 1] = self
+		end
 	end)
 	after(f, "UnregisterEvent", function(self, event)
 		if self._events then self._events[event] = nil end
@@ -945,7 +952,9 @@ function Mock.frameEvent(event, ...)
 	if DRIVER_EVENTS[event] then driverTimer = 0 end
 	if event == "UNIT_AURA" and Mock.auraBoxes then Mock.auraEvent((...)) end
 	local heard = 0
-	for f in pairs(eventFrames) do
+	local order = {}
+	for i = 1, #eventOrder do order[i] = eventOrder[i] end
+	for _, f in ipairs(order) do
 		local fn = f._events and f._events[event] and f.scripts and f.scripts.OnEvent
 		if fn then
 			fn(f, event, ...)
@@ -1214,6 +1223,7 @@ local function install()
 	Mock.menu, Mock.menus, Mock.focus = nil, 0, nil
 	Mock.menuOpen, Mock.menuResponse = false, nil
 	for f in pairs(eventFrames) do eventFrames[f] = nil end
+	for i = #eventOrder, 1, -1 do eventOrder[i] = nil end
 	-- No driver outlives its scenario.
 	for f in pairs(drivers) do drivers[f] = nil end
 	for i = #driverOrder, 1, -1 do driverOrder[i] = nil end
