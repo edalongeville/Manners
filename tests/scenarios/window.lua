@@ -270,7 +270,7 @@ do
 		ns.OpenOptions("who")
 		ns.OpenOptions("general")
 		local before = built
-		local row = UI.RowFor("general.verbose")
+		local row = UI.RowFor("general.previewStart")
 		local refreshed = 0
 		local realRefresh = row and row.Refresh
 		if row then
@@ -289,7 +289,7 @@ do
 			fail(scenario, "SKIPPED -- no row for Tell me in chat")
 		elseif refreshed == 0 then
 			fail(scenario, "RefreshOptionsDisplay did not re-read a row on the open page")
-		elseif UI.RowFor("general.verbose") ~= row then
+		elseif UI.RowFor("general.previewStart") ~= row then
 			fail(scenario, "a repaint replaced a row")
 		end
 	end)
@@ -359,7 +359,9 @@ do
 				fail(scenario, path .. " is not greyed out in a fight")
 			end
 		end
-		if UI.header.preview:IsEnabled() then fail(scenario, "Show me the prompt can be pressed in a fight") end
+		ns.OpenOptions("general")
+		if UI.RowFor("general.previewStart").button:IsEnabled() then fail(scenario, "Show the prompt can be pressed in a fight") end
+		ns.OpenOptions("appearance")
 		local function note(path) return UI.Plain(B.Text(item(ns, path), "name")) end
 		local function strip() return UI.strip.combat and UI.Plain(UI.strip.combat) or nil end
 		if strip() ~= note("appearance.combatNotice") then fail(scenario, "Look's strip in a fight reads " .. tostring(strip())) end
@@ -379,7 +381,7 @@ do
 		ns.Prompt:ToggleTest()
 		Mock.inCombat = true
 		ns.RefreshOptionsDisplay()
-		if B.Disabled(item(ns, "general.previewStart")) or not UI.header.preview:IsEnabled() then
+		if B.Disabled(item(ns, "general.previewStart")) or not UI.RowFor("general.previewStart").button:IsEnabled() then
 			fail(scenario, "a running preview cannot be stopped in a fight")
 		end
 		Mock.inCombat = false
@@ -427,6 +429,8 @@ do
 		-- preview button grey out under lockdown.
 		ns.OpenOptions("general")
 		ns.Prompt:ExitTest()
+		UI.State().open["general.key"] = true
+		ns.RefreshOptionsDisplay()
 		local row = UI.RowFor("general.bindKey")
 		if not (row and row.button and UI.RowShown("general.bindKey")) then
 			fail(scenario, "SKIPPED -- no key row on Start here")
@@ -443,7 +447,7 @@ do
 		end
 		lockdown()
 		if not row.off then fail(scenario, "under lockdown the key row is not greyed out") end
-		if UI.header.preview:IsEnabled() then fail(scenario, "under lockdown Show me the prompt can still be pressed") end
+		if UI.RowFor("general.previewStart").button:IsEnabled() then fail(scenario, "under lockdown Show the prompt can still be pressed") end
 		Mock.inCombat = false
 		ns.addon:PLAYER_REGEN_ENABLED()
 	end)
@@ -679,7 +683,8 @@ end
 do
 	local scenario = "window: the strip says the launcher's line for the states the player can act on"
 	with(scenario, {}, function(ns, UI)
-		ns.OpenOptions()
+		-- Not Home: its card says the reason, and the strip leaves it to it.
+		ns.OpenOptions("who")
 		ns.Prompt:ExitTest()
 		local real = ns.LauncherState
 		-- With the model's own export in, a switched-off addon is one of them.
@@ -770,9 +775,10 @@ do
 		settle(0.3)
 		if f:GetAlpha() ~= 1 then fail(scenario, "a hold whose release went missing left the window at " .. f:GetAlpha()) end
 
-		-- Resting on Show me the prompt while a preview runs.
+		-- Resting on Show the prompt (Home's) while a preview runs.
+		ns.OpenOptions("general")
 		if not ns.Prompt:InTest() then ns.Prompt:ToggleTest() end
-		local preview = UI.header.preview
+		local preview = UI.RowFor("general.previewStart").button
 		preview:GetScript("OnEnter")(preview)
 		Mock.runTimers(0.5)
 		settle(0.3)
@@ -808,8 +814,9 @@ do
 		if ns.Prompt:InTest() then fail(scenario, "the second open started the preview again") end
 		ns.OpenOptions("appearance")
 		if not ns.Prompt:InTest() then fail(scenario, "opening Look did not start the preview") end
-		press(UI.header.preview)
-		if ns.Prompt:InTest() then fail(scenario, "the header button did not stop the preview") end
+		ns.OpenOptions("general")
+		press(UI.RowFor("general.previewStart").button)
+		if ns.Prompt:InTest() then fail(scenario, "Home's button did not stop the preview") end
 		ns.OpenOptions("general")
 		ns.OpenOptions("appearance")
 		if ns.Prompt:InTest() then fail(scenario, "Look started a preview the player had just stopped") end

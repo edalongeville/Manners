@@ -98,34 +98,34 @@ do
 		ns.Prompt:ExitTest()
 		ns.addon:Tick()
 		ns.RefreshOptionsDisplay()
-		if not UI.RowShown("who.rightNow") then
-			fail(scenario, "SKIPPED -- the line is not drawn on Home")
+		if not UI.RowShown("general.promptNow") then
+			fail(scenario, "SKIPPED -- the card is not drawn on Home")
 			return
 		end
-		local before = rowText(UI, "who.rightNow")
-		-- Somebody new buffs you: the scan changes the line, nothing else
-		-- repaints the page.
+		local before = rowText(UI, "general.nextNote")
+		-- Somebody new buffs you: the scan changes what waits behind the prompt,
+		-- nothing else repaints the page.
 		H.owe(ns, "Zora Zeal")
 		H.owe(ns, "Yuri Yew")
 		ns.addon:Tick()
-		-- The window shows the model's yellow as its own ink.
-		local function shownAs(text) return (tostring(text):gsub("|cffffd100", "|cfff3ede1")) end
-		local want = ns.OptionsPage.RightNow()
+		local want = ns.OptionsPage.NextLine() or ""
 		if want == before then
 			fail(scenario, "SKIPPED -- two favours did not change the line: " .. tostring(want))
-		elseif rowText(UI, "who.rightNow") ~= shownAs(want) then
-			fail(scenario, "after the scan the page still reads " .. rowText(UI, "who.rightNow")
+		elseif rowText(UI, "general.nextNote") ~= want then
+			fail(scenario, "after the scan the page still reads " .. rowText(UI, "general.nextNote")
 				.. ", where the prompt now says " .. tostring(want))
 		end
-		-- Unlocked, the prompt holds everybody back: said as that.
+		-- Unlocked, the prompt holds everybody back: the card says that, in the launcher's words.
 		ns.db.profile.prompt.locked = false
 		ns.Prompt:Refresh()
 		local line = ns.OptionsPage.RightNow() or ""
 		if line:find(ns.L["Right now: nobody to offer."], 1, true) then
 			fail(scenario, "unlocked, the line says nobody is about: " .. line)
 		end
-		if rowText(UI, "who.rightNow") ~= shownAs(line) then
-			fail(scenario, "unlocked, the page still reads " .. rowText(UI, "who.rightNow"))
+		local _, launcher = ns.LauncherState()
+		local card = UI.RowFor("general.promptNow")
+		if not (card and card.reason and card.reason:GetText() == launcher) then
+			fail(scenario, "unlocked, the card still reads " .. tostring(card and card.reason and card.reason:GetText()))
 		end
 		ns.db.profile.prompt.locked = true
 		-- In a fight with nobody on the prompt, nobody new can come on it.

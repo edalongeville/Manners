@@ -336,7 +336,7 @@ function UI.Held(on)
 	peek.held = on and UI.page == "appearance" and not InCombatLockdown() or false
 end
 
--- The pointer resting on Show me the prompt while a preview runs.
+-- The pointer resting on Show the prompt while a preview runs.
 function UI.HoverPreview(on)
 	peek.hoverToken = peek.hoverToken + 1
 	peek.hover = false
@@ -366,7 +366,7 @@ local function StartPreview()
 	if InCombatLockdown() or not ns.Prompt or ns.Prompt:InTest() then return end
 	if not ns.OptionsPage.HasPrompt() then return end
 	-- Not over an unlocked prompt: the mock-up would stand where "Drag to move"
-	-- is, and Move the prompt put that there. Show me the prompt still asks.
+	-- is, and Move the prompt put that there. Show the prompt still asks.
 	if not ns.db.profile.prompt.locked then return end
 	ns.Prompt:ToggleTest()
 end
@@ -839,7 +839,7 @@ local function PaintAll()
 	end
 	UI.PaintFooter()
 	-- What the page's Right now line was painted from (see below).
-	UI.rightNowPainted = RIGHT_NOW_PAGES[UI.page] and ns.OptionsPage.RightNow() or nil
+	UI.rightNowPainted = RIGHT_NOW_PAGES[UI.page] and ns.OptionsPage.PromptNowKey() or nil
 end
 
 function UI.Refresh()
@@ -900,7 +900,7 @@ do
 		prompt.Refresh = function(self, ...)
 			refresh(self, ...)
 			local painted = UI.rightNowPainted
-			if painted ~= nil and RIGHT_NOW_PAGES[UI.page] and ns.OptionsPage.RightNow() ~= painted
+			if painted ~= nil and RIGHT_NOW_PAGES[UI.page] and ns.OptionsPage.PromptNowKey() ~= painted
 				and UI.Shown() then
 				ns.Guard("options repaint", UI.Refresh)
 			end

@@ -539,6 +539,17 @@ local function BuildRow(e, child)
 		return nil
 	end
 	row.frame:Hide()
+	-- Resting the pointer on Show the prompt while a preview runs lets the
+	-- window fade for a peek at it (UI.HoverPreview).
+	if e.layout.hoverPreview and row.button then
+		row.button:HookScript("OnEnter", UI.Guarded(function() UI.HoverPreview(true) end))
+		row.button:HookScript("OnLeave", UI.Guarded(function() UI.HoverPreview(false) end))
+		-- Still resting on it after a click: the 0.4 s counts again from the
+		-- click, so a preview just started gets its peek without the pointer moving.
+		row.button:HookScript("OnClick", UI.Guarded(function(b)
+			if b:IsMouseOver() then UI.HoverPreview(true) end
+		end))
+	end
 	return row
 end
 
@@ -813,9 +824,25 @@ local function PlaceButtons(list, i, y)
 	local x0 = PAD_LEFT + Indent(list[i])
 	local right = PAD_LEFT + COLUMN_W
 	local x, tallest, line = x0, 0, {}
+	-- `right`: a button the line keeps at its right edge (Home's Show the
+	-- prompt and Move), after the note that fills the room left of them.
+	local edge, far = right, {}
+	for k = last, i, -1 do
+		local e = list[k]
+		if e.layout.right and Usable(e) then
+			local w = math.min(NaturalWidth(e), right - x0)
+			edge = edge - w
+			far[e] = edge
+			edge = edge - BUTTON_GAP
+		end
+	end
+	right = math.max(x0 + 40, edge + BUTTON_GAP)
 	for k = i, last do
 		local e = list[k]
-		if Usable(e) then
+		if far[e] then
+			tallest = math.max(tallest, Place(e, far[e], y, math.min(NaturalWidth(e), PAD_LEFT + COLUMN_W - x0)))
+			line[#line + 1] = e
+		elseif Usable(e) then
 			local w = math.min(NaturalWidth(e), right - x0)
 			if x > x0 and x + w > right then
 				Level(line, tallest)
@@ -883,6 +910,10 @@ UI.SectionText = SectionText
 -- What a fold says of itself at its right: how many of its settings differ
 -- from the default, else how many it holds.
 local function FoldSummary(sec)
+	-- A fold with words of its own says them (Home's: the key, the version).
+	local own = sec.def.summary
+	if type(own) == "function" then own = own() end
+	if type(own) == "string" and own ~= "" then return own end
 	local count, changed = 0, 0
 	for _, e in ipairs(sec.entries) do
 		if e.isControl and e.visible then
@@ -1260,8 +1291,13 @@ end
 -- The line under the page's title, saying what the page is for; answers the
 -- y under it.
 local function PaintBlurb(m, y)
-	if m.page.blurb then
-		m.blurb:SetText(m.page.blurb)
+	-- A page may say it by a function as well (Home: what the next press does,
+	-- while there is a prompt to press).
+	local blurb = m.page.blurb
+	local now = m.page.blurbNow and m.page.blurbNow()
+	if type(now) == "string" and now ~= "" then blurb = now end
+	if blurb then
+		m.blurb:SetText(blurb)
 		m.blurb:SetWidth(CONTENT_W)
 		m.blurb:SetWordWrap(true)
 		m.blurb:ClearAllPoints()
@@ -1287,13 +1323,14 @@ function UI.PaintPage(mode)
 	COLUMN_W = CONTENT_W
 	local y = PAD_TOP
 	-- The group the page is in, small and grey over its title.
-	local kicker = UI.GroupLabelOf(m.id)
+	local kicker = m.page.kicker or UI.GroupLabelOf(m.id)
 	m.kicker:SetText(kicker or "")
 	m.kicker:ClearAllPoints()
 	m.kicker:SetPoint("TOPLEFT", UI.view.child, "TOPLEFT", PAD_LEFT, -y)
 	m.kicker:SetShown(kicker ~= nil)
 	if kicker then y = y + UI.TextHeight(m.kicker, 13) + 4 end
-	m.title:SetText(m.page.title or "")
+	-- Home is titled by what it shows (heading), the page's name over it.
+	m.title:SetText(m.page.heading or m.page.title or "")
 	m.title:SetWidth(CONTENT_W)
 	m.title:ClearAllPoints()
 	m.title:SetPoint("TOPLEFT", UI.view.child, "TOPLEFT", PAD_LEFT, -y)
@@ -1328,6 +1365,16 @@ function UI.PaintPage(mode)
 		end
 	end
 	for _, sec in ipairs(m.sections) do
+		-- A fold that opens by itself the first time it shows (Quick setup,
+		-- while a new profile's questions wait), and is the player's after.
+		if sec.visible and sec.def.openOnce then
+			local state = UI.State()
+			state.opened = type(state.opened) == "table" and state.opened or {}
+			if not state.opened[sec.key] then
+				state.opened[sec.key] = true
+				state.open[sec.key] = true
+			end
+		end
 		-- Out of the sub-division in view: put away, and not read.
 		sec.away = sub ~= nil and sec.sub ~= nil and sec.sub ~= sub
 		if mode == nil and sec.visible and not sec.away then
@@ -1339,7 +1386,7 @@ function UI.PaintPage(mode)
 		else
 			-- Over the first fold of fine print: a `plain` fold (What's new
 			-- on Start here) holds no setting and takes no caption.
-			if sec.fold and not sec.def.plain and not captioned then
+			if sec.fold and not sec.def.plain and not m.page.noCaption and not captioned then
 				Flush()
 				y = PlaceCaption(m, y)
 				captioned = true

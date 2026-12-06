@@ -149,14 +149,15 @@ local TABLE = {
 		if targeting and targeting.sec.visible then fail(scenario, "a hunter has a Targeting fold") end
 		unfold(ns, "advanced.retryCooldown")
 		if not UI.RowShown("advanced.retryCooldown") then fail(scenario, "a hunter has no Timing") end
-		if not (shown(UI.header.preview) and shown(UI.header.snooze)) then
-			fail(scenario, "a hunter's header lacks the preview or Snooze")
+		ns.OpenOptions("general")
+		if not (UI.RowShown("general.previewStart") and shown(UI.header.snooze)) then
+			fail(scenario, "a hunter lacks Home's preview or the header's Snooze")
 		end
 	end },
 	{ "ROGUE", "general quiet click self combat services pet achievements profiles diagnostics", function(scenario, ns, UI)
 		ns.OpenOptions("general")
 		if not UI.RowShown("general.noBuffs") then fail(scenario, "a rogue's Start here does not lead with noBuffs") end
-		if shown(UI.header.preview) or shown(UI.header.snooze) then fail(scenario, "a rogue has a preview or Snooze") end
+		if UI.RowShown("general.previewStart") or shown(UI.header.snooze) then fail(scenario, "a rogue has a preview or Snooze") end
 		if not shown(UI.header.enabled and UI.header.enabled.frame) then fail(scenario, "a rogue has no master switch") end
 		if (UI.strip.height or 0) > 0 then fail(scenario, "a rogue carries a strip: " .. tostring(UI.strip.line)) end
 		for _, id in ipairs({ "general", "profiles", "diagnostics" }) do

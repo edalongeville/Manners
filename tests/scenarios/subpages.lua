@@ -114,7 +114,8 @@ do
 				if s.header or s.title then titled = titled + 1 end
 			end
 			local subs = page.subpages
-			if titled > 3 and type(subs) ~= "table" then
+			-- Home is a card over folds, which are its own way of putting fine print away.
+			if titled > 3 and type(subs) ~= "table" and not page.noCaption then
 				fail(scenario, id .. " has " .. titled .. " sections with a title and no sub-divisions")
 			end
 			if subs ~= nil then

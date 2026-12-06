@@ -1414,7 +1414,7 @@ function Page.BuildStartTab()
 			previewStart = {
 				type = "execute",
 				name = function()
-					return ns.Prompt:InTest() and L["Stop preview"] or L["Show me the prompt"]
+					return ns.Prompt:InTest() and L["Hide preview"] or L["Show the prompt"]
 				end,
 				desc = L["Shows a sample prompt so you can see it and put it where you want."],
 				order = 31,
@@ -1424,12 +1424,45 @@ function Page.BuildStartTab()
 				disabled = function()
 					return not ns.Prompt:InTest() and InCombatLockdown()
 				end,
-				func = function() ns.Prompt:ToggleTest() end,
+				func = function()
+					-- A preview stopped by hand stays stopped while the window is up.
+					local running = ns.Prompt:InTest()
+					ns.Prompt:ToggleTest()
+					local window = ns.WindowUI
+					if running and window and window.session then window.session.stoppedPreview = true end
+				end,
 			},
-			-- Beside it in the window's header too, so moving the prompt is
-			-- one press from every page; Look leads with the same control
-			-- (appearance.move).
-			moveToggle = Page.MoveControl(32),
+			-- Beside it on Home, so moving the prompt is one press from the
+			-- page that shows it; Look leads with the same control
+			-- (appearance.move). Not while the prompt stands unlocked: Lock it
+			-- (general.lockNow) takes its place there.
+			moveToggle = Page.MoveControl(32, function() return P().locked == true end),
+
+			-- Home's card: who the prompt is on right now (WidgetsHome.lua). Of
+			-- this tab, not Who to buff's rightNow, which a hunter's window hides.
+			promptNow = {
+				type = "description",
+				order = 30.5,
+				fontSize = "medium",
+				hidden = noPrompt,
+				name = function() return Page.PromptNow().who or "" end,
+			},
+
+			-- Home's line under the prompt card: what waits behind it.
+			nextNote = {
+				type = "description",
+				order = 32.5,
+				fontSize = "medium",
+				hidden = noPrompt,
+				name = function() return Page.NextLine() or "" end,
+			},
+			-- Home's jump to the bug report, which Diagnostics holds.
+			reportJump = {
+				type = "execute",
+				name = L["Report a bug"],
+				order = 32.6,
+				func = function() ns.OpenOptions("diagnostics") end,
+			},
 
 			-- Step 4. What is said, as a preset; the words are on What I say.
 			voiceHeader = {

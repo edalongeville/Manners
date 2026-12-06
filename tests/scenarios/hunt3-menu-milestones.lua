@@ -210,9 +210,10 @@ do
 		elseif not (row.hit._ft and row.hit._ft.motionWhileDisabled) then
 			fail(scenario, "a switch's button runs no OnEnter while it is disabled")
 		end
-		local move = UI.header and UI.header.move
+		local moveRow = UI.RowFor("general.moveToggle")
+		local move = moveRow and moveRow.button
 		if not (move and move:GetScript("OnEnter")) then
-			fail(scenario, "SKIPPED -- no Move the prompt in the header")
+			fail(scenario, "SKIPPED -- no Move the prompt on Home")
 		elseif not (move._ft and move._ft.motionWhileDisabled) then
 			fail(scenario, "Move the prompt runs no OnEnter while it is disabled, which is in a fight")
 		end

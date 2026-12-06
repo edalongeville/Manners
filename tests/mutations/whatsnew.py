@@ -62,8 +62,8 @@ mutate("Options/Start.lua",
        expect="the release before the newest has 0 lines for", script=S)
 
 mutate("Options/Window/Layout.lua",
-       "{ key = \"general.news\", header = \"general.newsHeader\", fold = true, plain = true, items = {\n",
-       "{ key = \"general.news\", header = \"general.newsHeader\", plain = true, items = {\n",
+       "{ key = \"general.support\", title = L[\"Release notes and support\"], fold = true,\n",
+       "{ key = \"general.support\", title = L[\"Release notes and support\"],\n",
        "whatsnew: the notes unfolded on Start here",
        expect="general.newsNote1 is not folded", script=S)
 

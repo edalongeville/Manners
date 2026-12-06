@@ -353,6 +353,8 @@ do
 	local scenario = "ux-redesign: the chat switch greys while all Manners lines are hidden"
 	session(scenario, { page = "general" }, function(ns, UI)
 		local p = ns.db.profile
+		-- The switch is in Chat and minimap's fold.
+		UI.State().open["general.minimap"] = true
 		local item = ns.WindowBind.Item("general.verbose")
 		p.silentChat = false
 		if ns.WindowBind.Disabled(item) then fail(scenario, "the chat switch is greyed with nothing hiding the lines") end
@@ -418,7 +420,7 @@ do
 			return
 		end
 		local sections = ns.WindowLayout.pages.general.sections
-		if not (sections[2].key == "general.lead" and sections[3].key == "general.firstRun") then
+		if not (sections[3].key == "general.lead" and sections[4].key == "general.firstRun") then
 			fail(scenario, "the paragraph about the prompt does not come before the questions")
 		end
 		UI.ShowPage("people")
@@ -866,7 +868,7 @@ do
 		ns.Prompt:ExitTest()
 		ns.RefreshOptionsDisplay()
 		local UI = ns.WindowUI
-		for _, pair in ipairs({ { "general", "who.rightNow" } }) do
+		for _, pair in ipairs({ { "general", "general.promptNow" } }) do
 			UI.ShowPage(pair[1])
 			if not UI.RowShown(pair[2]) then fail(scenario, pair[2] .. " is not drawn on " .. pair[1]) end
 		end

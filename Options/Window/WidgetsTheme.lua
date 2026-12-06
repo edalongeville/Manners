@@ -813,7 +813,7 @@ local function Hint()
 	local prompt = ns.Prompt
 	local button = prompt and prompt.GetButton and prompt:GetButton()
 	if prompt and not prompt:InTest() and not (button and button:IsShown()) then
-		text = text .. " " .. L["The prompt is not on screen now: Show me the prompt, at the top of this window, puts it up."]
+		text = text .. " " .. L["The prompt is not on screen now: Show the prompt, on Home, puts it up."]
 	end
 	return text
 end

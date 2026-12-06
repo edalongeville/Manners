@@ -1,7 +1,7 @@
 -- Moving the prompt (hunt 30). The switch for it was a small checkbox, second
 -- on the Look page, and people did not find it. Now Move the prompt is a button
--- in the options window's header, one press from every page (general.moveToggle,
--- Options/Shared.lua's MoveControl, Options/Window/WindowChrome.lua), and the
+-- on Home, beside Show the prompt (general.moveToggle, Options/Shared.lua's
+-- MoveControl, Options/Window/Layout.lua's general.press section), and the
 -- first thing on Look, big, with the ready-made places beside it
 -- (appearance.move); Lock position is no longer drawn, the button reads the
 -- same lock. Pressed while locked it unlocks exactly as /manners unlock does,
@@ -31,6 +31,13 @@ local function press(button)
 	if onClick then onClick(button, "LeftButton", false) end
 end
 
+-- Home's buttons: the row of a control of the page, which is open.
+local function homeButton(ns, UI, path)
+	ns.OpenOptions("general", true)
+	local row = UI.RowFor(path)
+	return row and row.button or nil
+end
+
 local function label(button)
 	return button and button.label and button.label:GetText() or nil
 end
@@ -56,28 +63,28 @@ local function with(scenario, class, body)
 	if not ok then fail(scenario, "threw: " .. tostring(err)) end
 end
 
--- ------------------------------------------------------------------ the header
--- Beside Show me the prompt, from every page: Move the prompt unlocks the
--- prompt, and the same button reads Lock it and locks it while it is unlocked.
+-- ------------------------------------------------------------------ Home
+-- Beside Show the prompt, on Home: Move the prompt unlocks the prompt. While
+-- it is unlocked the button is not there, and Lock it takes its place (the
+-- status strip's, and the card's when nothing is on the prompt).
 -- The window steps out of the prompt's way when there is a prompt to drag.
 do
-	local scenario = "hunt30-move: the header's Move the prompt button unlocks, and reads Lock it while unlocked"
+	local scenario = "hunt30-move: Home's Move the prompt button unlocks, and is replaced by Lock it while unlocked"
 	with(scenario, "MAGE", function(ns, UI)
 		local p = ns.db.profile.prompt
-		if (ns.WindowLayout.header or {}).move ~= "general.moveToggle" then
-			fail(scenario, "the window's header does not place general.moveToggle")
+		if not H.placedOn(ns, "general.moveToggle") then
+			fail(scenario, "Home does not place general.moveToggle")
 		end
-		for _, page in ipairs({ "general", "who", "when", "appearance" }) do
-			ns.OpenOptions(page, true)
-			if not (UI.header.move and UI.header.move:IsShown()) then
-				fail(scenario, "there is no Move the prompt button in the header on " .. page)
-			end
+		if (ns.WindowLayout.header or {}).move then
+			fail(scenario, "the window's header still places Move")
 		end
-		ns.OpenOptions("who", true)
-		local move = UI.header.move
+		local move = homeButton(ns, UI, "general.moveToggle")
+		if not (move and move:IsShown()) then
+			fail(scenario, "there is no Move the prompt button on Home")
+		end
 		if not move then return end
 		if label(move) ~= "Move" then
-			fail(scenario, "locked, the header's button reads " .. tostring(label(move)))
+			fail(scenario, "locked, Home's button reads " .. tostring(label(move)))
 		end
 		if not (move:IsEnabled()) then fail(scenario, "Move is greyed out while no fight is on") end
 
@@ -94,11 +101,11 @@ do
 		if not ns.PromptMove.Active() then fail(scenario, "pressing Move opened no move mode") end
 		ns.Mover.Bar(true).done:GetScript("OnClick")(ns.Mover.Bar(true).done)
 		if p.locked ~= true then fail(scenario, "Done left the prompt unlocked") end
-		if not (ns.OptionsOpen() and UI.page == "who") then
+		if not (ns.OptionsOpen() and UI.page == "general") then
 			fail(scenario, "Done did not bring the options back on the page the move was opened from: " .. tostring(UI.page))
 		end
-		if label(UI.header.move) ~= "Move" then
-			fail(scenario, "after Done, the header's button reads " .. tostring(label(UI.header.move)))
+		if label(homeButton(ns, UI, "general.moveToggle")) ~= "Move" then
+			fail(scenario, "after Done, Home's button reads " .. tostring(label(homeButton(ns, UI, "general.moveToggle"))))
 		end
 
 		-- Look's old Lock position switch is a Move button now.
@@ -109,32 +116,32 @@ do
 	end)
 end
 
--- Three buttons and the switch share the header with the title: in a row, the
--- new one between the preview and Snooze, each wide enough for both its words.
+-- Show the prompt and Move stand together at the right of their line on Home,
+-- the note about what waits at the left, each button wide enough for its words.
 do
-	local scenario = "hunt30-move: the header's buttons sit in a row, Move the prompt between Show me the prompt and Snooze"
+	local scenario = "hunt30-move: Home's buttons sit in a row at the right, Show the prompt left of Move"
 	with(scenario, "MAGE", function(ns, UI)
-		ns.OpenOptions("who", true)
-		local function span(button)
-			local p = button and button.points and button.points[#button.points]
-			if not p then return nil end
-			return p[4] or 0, (p[4] or 0) + button:GetWidth()
+		local preview = homeButton(ns, UI, "general.previewStart")
+		local move = homeButton(ns, UI, "general.moveToggle")
+		local function span(path)
+			local w = UI.Where(path)
+			local e = w and w.e
+			if not (e and e.row and e.x) then return nil end
+			return e.x, e.x + e.row.frame:GetWidth(), e.y
 		end
-		local a0, a1 = span(UI.header.preview)
-		local b0, b1 = span(UI.header.move)
-		local c0, c1 = span(UI.header.snooze)
-		if not (a0 and b0 and c0) then
-			fail(scenario, "SKIPPED -- a header button has no place")
-		elseif not (a1 <= b0 and b1 <= c0) then
-			fail(scenario, ("the header's buttons overlap or are out of order: Show me the prompt %d-%d,"
-				.. " Move the prompt %d-%d, Snooze %d-%d"):format(a0, a1, b0, b1, c0, c1))
-		elseif a0 < 130 then
-			fail(scenario, "the buttons crowd the title: the first starts at " .. a0)
+		local a0, a1, ay = span("general.previewStart")
+		local b0, b1, by = span("general.moveToggle")
+		if not (a0 and b0) then
+			fail(scenario, "SKIPPED -- a button has no place")
+		elseif not (a1 <= b0) then
+			fail(scenario, ("Home's buttons overlap or are out of order: Show the prompt %d-%d, Move %d-%d"):format(a0, a1, b0, b1))
+		elseif ay ~= by then
+			fail(scenario, ("Home's buttons are not on one line: %s and %s"):format(tostring(ay), tostring(by)))
+		elseif a0 < 300 then
+			fail(scenario, "the buttons are not at the right of the page: the first starts at " .. a0)
 		end
-		for _, text in ipairs({ ns.L["Move"] }) do
-			if UI.Measure(text) + 12 > UI.header.move:GetWidth() then
-				fail(scenario, ("the button is %d wide, too narrow for %q"):format(UI.header.move:GetWidth(), text))
-			end
+		if UI.Measure(ns.L["Move"]) + 12 > move:GetWidth() then
+			fail(scenario, ("the button is %d wide, too narrow for %q"):format(move:GetWidth(), ns.L["Move"]))
 		end
 	end)
 end
@@ -151,12 +158,13 @@ do
 		-- Opening onto Look starts a preview; one started by hand does the same.
 		ns.OpenOptions("appearance", true)
 		if not ns.Prompt:InTest() then ns.Prompt:ToggleTest() end
+		local move = homeButton(ns, UI, "general.moveToggle")
 		if not ns.Prompt:InTest() then
 			fail(scenario, "SKIPPED -- the preview did not start")
 			return
 		end
 		Mock.printed = {}
-		press(UI.header.move)
+		press(move)
 		if ns.Prompt:InTest() then
 			fail(scenario, "the preview stayed over the prompt Move the prompt unlocked")
 		end
@@ -177,7 +185,7 @@ do
 		if ns.Prompt:InTest() then
 			fail(scenario, "opening Look started a preview over the unlocked prompt")
 		end
-		-- Show me the prompt still asks for one, which is its job.
+		-- Show the prompt still asks for one, which is its job.
 		ns.addon:HandleSlash("lock")
 		ns.OpenOptions("appearance", true)
 		ns.OpenOptions("who", true)
@@ -199,7 +207,7 @@ do
 		local B = ns.WindowBind
 		local p = ns.db.profile.prompt
 		ns.OpenOptions("general", true)
-		local move = UI.header.move
+		local move = homeButton(ns, UI, "general.moveToggle")
 		if not move then
 			fail(scenario, "SKIPPED -- no Move the prompt button")
 			return
@@ -254,7 +262,7 @@ for _, case in ipairs({ "on", "off", "snoozed" }) do
 		ns.addon:HandleSlash("lock")
 		ns.OpenOptions("general", true)
 		Mock.printed = {}
-		press(UI.header.move)
+		press(homeButton(ns, UI, "general.moveToggle"))
 		local viaButton = said()
 		if p.locked ~= false then fail(scenario, "the button left the prompt locked") end
 		if viaSlash == "" then
@@ -316,7 +324,7 @@ do
 			fail(scenario, "the places are not under or beside the button")
 		end
 		local button = move.e.row.button
-		if not (button and button:GetHeight() >= 30) then
+		if not (button and button:GetHeight() >= 40) then
 			fail(scenario, "the button is not big: " .. tostring(button and button:GetHeight()))
 		end
 		if label(button) ~= "Move" then fail(scenario, "the button reads " .. tostring(label(button))) end
@@ -327,7 +335,7 @@ do
 			end
 		end
 
-		-- It is the same control as the header's: pressed, it opens the one move mode and
+		-- It is the same control as Home's: pressed, it opens the one move mode and
 		-- the window steps aside; Done locks and brings the window back on Look.
 		press(button)
 		if ns.db.profile.prompt.locked ~= false then fail(scenario, "pressing the button did not unlock") end
@@ -373,8 +381,9 @@ do
 		local item = B.Item("general.moveToggle", nil, UI.ctx)
 		if not (item and B.Hidden(item)) then fail(scenario, "a rogue is offered Move the prompt") end
 		ns.OpenOptions("general", true)
-		if UI.header.move and UI.header.move:IsShown() then
-			fail(scenario, "the header shows Move the prompt to a class with nothing for the prompt to show")
+		local gone = UI.RowFor("general.moveToggle")
+		if gone and gone.frame:IsShown() then
+			fail(scenario, "Home shows Move the prompt to a class with nothing for the prompt to show")
 		end
 	end)
 end
@@ -409,8 +418,9 @@ do
 		if said() ~= viaUnlock or viaUnlock == "" then
 			fail(scenario, ("/manners move said %q where /manners unlock says %q"):format(said(), viaUnlock))
 		end
-		if label(UI.header.move) ~= "Move" then
-			fail(scenario, "the open window's button reads " .. tostring(label(UI.header.move)))
+		local open = UI.RowFor("general.moveToggle")
+		if label(open and open.button) ~= "Move" then
+			fail(scenario, "the open window's button reads " .. tostring(label(open and open.button)))
 		end
 		-- In a fight too: the same line, the setting written, nothing moved.
 		ns.addon:HandleSlash("lock")

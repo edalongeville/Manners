@@ -1,5 +1,5 @@
 -- Manners -- options window: the frame's own parts around the page. The
--- header (icon and title, Show me the prompt, Move, Snooze, the
+-- header (icon and title, Snooze, the
 -- master switch, the X), the status strip, the sidebar's page list and the footer.
 
 local _, ns = ...
@@ -30,44 +30,12 @@ local COMBAT_NEEDS = { when = "advanced.restoreTarget" }
 local CHEVRON, CHEVRON_ROOM = 12, 16
 
 ---------------------------------------------------------------------------
--- header: icon and title, Show me the prompt, Move, Snooze, the
--- switch, the X
+-- header: icon and title, Snooze, the
+-- switch, the X (Show the prompt and Move are Home's)
 ---------------------------------------------------------------------------
 
 local header = {}
 UI.header = header
-
-local function PreviewClicked()
-	local item = header.previewItem
-	if not item then return end
-	local running = ns.Prompt and ns.Prompt:InTest()
-	ns.WindowBind.Run(item)
-	if running then UI.session.stoppedPreview = true end
-	-- Still resting on it: the 0.4 s counts again from the click, so a
-	-- preview just started gets its peek without the pointer moving.
-	if header.preview:IsMouseOver() then UI.HoverPreview(true) end
-end
-
--- Move: the model's button (general.moveToggle) run as the window runs any, so it
--- opens the one move mode (Options/Shared.lua, MoveControl).
-local function MoveClicked()
-	local item = header.moveItem
-	if item then ns.WindowBind.Run(item) end
-end
-
--- The button's name in gold and its tooltip under it: what it does now, and in
--- a fight why it cannot.
-local function MoveTip(button)
-	local item = header.moveItem
-	if not item then return end
-	local B = ns.WindowBind
-	local desc = B.Text(item, "desc")
-	if not desc then return end
-	GameTooltip:SetOwner(button, "ANCHOR_BOTTOM")
-	GameTooltip:AddLine(UI.Plain(B.Text(item, "name")), 1, 0.82, 0)
-	GameTooltip:AddLine(desc, 1, 1, 1, true)
-	GameTooltip:Show()
-end
 
 -- A menu entry's work. It answers nothing: the menu takes anything a
 -- callback returns as its response, and only none (or CloseAll) shuts it, so
@@ -112,8 +80,7 @@ local function FlashStep(frame, elapsed)
 end
 
 function UI.FlashHeader(key)
-	local target = header[key == "preview" and "preview" or key == "move" and "move"
-		or key == "enabled" and "enabled" or key == "snooze" and "snooze" or ""]
+	local target = header[key == "enabled" and "enabled" or key == "snooze" and "snooze" or ""]
 	local frame = target and (target.frame or target)
 	if not frame or not frame.CreateTexture then return end
 	if not frame.flashWash then
@@ -220,24 +187,6 @@ function UI.BuildHeader(f)
 		header.enabled:Refresh()
 	end
 
-	header.previewItem = UI.Item(layout.preview)
-	header.preview = W.Button(h, L["Show me the prompt"], UI.Guarded(PreviewClicked))
-	-- Hooked, so the button keeps whatever hover look the widgets give it.
-	header.preview:HookScript("OnEnter", UI.Guarded(function() UI.HoverPreview(true) end))
-	header.preview:HookScript("OnLeave", UI.Guarded(function() UI.HoverPreview(false) end))
-	-- Sized once to the longer of its two labels, so it does not jump.
-	header.previewWidth = math.ceil(math.max(UI.Measure(L["Show me the prompt"], GameFontHighlight),
-		UI.Measure(L["Stop preview"], GameFontHighlight))) + 28
-
-	header.moveItem = UI.Item(layout.move)
-	header.move = W.Button(h, L["Move"], UI.Guarded(MoveClicked))
-	-- Greyed out in a fight, which is when its tooltip says why.
-	W.TipsWhileOff(header.move)
-	header.move:HookScript("OnEnter", UI.Guarded(MoveTip))
-	header.move:HookScript("OnLeave", function() GameTooltip:Hide() end)
-	-- Sized once to its label, so it does not jump.
-	header.moveWidth = math.ceil(UI.Measure(L["Move"], GameFontHighlight)) + 28
-
 	header.snoozeItems = {}
 	for _, path in ipairs(layout.snooze or {}) do
 		local item = UI.Item(path)
@@ -284,8 +233,7 @@ local function PaintWho()
 	end
 end
 
--- Placed from the right edge in: the X, the switch, Snooze, Move, the
--- preview.
+-- Placed from the right edge in: the X, the switch, Snooze.
 function UI.PaintHeader()
 	local B = ns.WindowBind
 	PaintWho()
@@ -321,29 +269,6 @@ function UI.PaintHeader()
 		snooze:ClearAllPoints()
 		snooze:SetPoint("TOPLEFT", h, "TOPLEFT", right - w, -11)
 		right = right - w - 10
-	end
-
-	local moveItem, move = header.moveItem, header.move
-	local moveShown = moveItem ~= nil and not UI.Hidden(moveItem)
-	move:SetShown(moveShown)
-	if moveShown then
-		UI.SetButtonText(move, B.Text(moveItem, "name") or L["Move"])
-		move:SetEnabled(not UI.Disabled(moveItem))
-		move:SetSize(header.moveWidth, 32)
-		move:ClearAllPoints()
-		move:SetPoint("TOPLEFT", h, "TOPLEFT", right - header.moveWidth, -11)
-		right = right - header.moveWidth - 10
-	end
-
-	local item, preview = header.previewItem, header.preview
-	local shown = item ~= nil and not UI.Hidden(item)
-	preview:SetShown(shown)
-	if shown then
-		UI.SetButtonText(preview, B.Text(item, "name") or L["Show me the prompt"])
-		preview:SetEnabled(not UI.Disabled(item))
-		preview:SetSize(header.previewWidth, 32)
-		preview:ClearAllPoints()
-		preview:SetPoint("TOPLEFT", h, "TOPLEFT", right - header.previewWidth, -11)
 	end
 end
 
@@ -392,12 +317,25 @@ function UI.BuildStrip(f)
 	strip.height = 0
 end
 
+-- Home's card says why nothing is on the prompt, with the one button that
+-- helps: the strip leaves that to it while it is on screen.
+local function HomeSaysIt()
+	if UI.page ~= "general" then return nil end
+	local card = UI.Item("general.promptNow")
+	if not card or UI.Hidden(card) or UI.HiddenBySimple("general.promptNow") then return nil end
+	local state = ns.OptionsPage.PromptNow()
+	return state.kind == "empty" and state or nil
+end
+
 -- Line 1: the launcher's own line, for the states the player can act on.
 local function StateLine()
 	if not ns.LauncherState then return nil end
+	if HomeSaysIt() then return nil end
 	local _, line, r, g, b, _, heldOnly, kind = ns.LauncherState()
 	if type(line) ~= "string" or not (STRIP_KINDS[kind] or heldOnly) then return nil end
-	if kind == "plates" and PLATES_SAID_ON[UI.page] then return nil end
+	-- Home keeps the button in a fold: said there only while that is open.
+	if kind == "plates" and PLATES_SAID_ON[UI.page]
+		and (UI.page ~= "general" or UI.RowShown(PLATES_BUTTON)) then return nil end
 	return line, r or 1, g or 0.82, b or 0, kind
 end
 
@@ -431,7 +369,8 @@ end
 function UI.PaintStrip()
 	local s, width = strip, UI.WIDTH - UI.SIDEBAR - 1 - 56
 	local line, r, g, b, kind = StateLine()
-	local lockShown = strip.lockItem ~= nil and not UI.Hidden(strip.lockItem)
+	local home = HomeSaysIt()
+	local lockShown = strip.lockItem ~= nil and not UI.Hidden(strip.lockItem) and not (home and home.action == "lock")
 	strip.kind = line and kind or nil
 	local combat = CombatLine()
 	local y, height = 6, 0

@@ -74,7 +74,7 @@ mutate("Options/Window/WindowChrome.lua",
        expect="When to offer's strip says", script=S)
 
 mutate("Options/Window/WindowChrome.lua",
-       "\tif kind == \"plates\" and PLATES_SAID_ON[UI.page] then return nil end\n",
+       "\tif kind == \"plates\" and PLATES_SAID_ON[UI.page]\n\t\tand (UI.page ~= \"general\" or UI.RowShown(PLATES_BUTTON)) then return nil end\n",
        "",
        "par: the strip repeats Start here's note",
        expect="Start here says it twice", script=S)

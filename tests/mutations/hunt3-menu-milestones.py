@@ -32,14 +32,14 @@ mutate("Modules/Services/Options.lua",
 
 # 2: the caption over any fold again.
 mutate("Options/Window/WindowPage.lua",
+       "\t\t\tif sec.fold and not sec.def.plain and not m.page.noCaption and not captioned then\n",
        "\t\t\tif sec.fold and not sec.def.plain and not captioned then\n",
-       "\t\t\tif sec.fold and not captioned then\n",
        "hunt3-menu-milestones: the fine-print caption over What's new",
        expect=P + "no fine-print caption over What's new on Start here", script=S)
 
 mutate("Options/Window/Layout.lua",
-       "header = \"general.newsHeader\", fold = true, plain = true, items = {\n",
-       "header = \"general.newsHeader\", fold = true, items = {\n",
+       "\t\t\tnoCaption = true,\n",
+       "",
        "hunt3-menu-milestones: What's new is fine print",
        expect=P + "no fine-print caption over What's new on Start here", script=S)
 
@@ -63,8 +63,8 @@ mutate("Options/Window/Widgets.lua",
        "hunt3-menu-milestones: a greyed switch runs no tooltip",
        expect=P + "a greyed button still runs its tooltip", script=S)
 
-mutate("Options/Window/WindowChrome.lua",
-       "\tW.TipsWhileOff(header.move)\n",
-       "",
+mutate("Options/Window/Widgets.lua",
+       "\t\tW.Tip(b, row)\n\t\trow.button = b\n",
+       "\t\trow.button = b\n",
        "hunt3-menu-milestones: Move the prompt runs no tooltip in a fight",
        expect=P + "a greyed button still runs its tooltip", script=S)

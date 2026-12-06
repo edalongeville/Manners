@@ -126,8 +126,10 @@ end
 -- them all but the lead, a new profile's two questions
 -- (tests/scenarios/quick-setup.lua).
 local START_PAGE = {
-	-- Home: the Right now line leads; the quick choice about who is on People.
-	"who.rightNow", "general.noBuffs", "general.howItWorks",
+	-- Home: the card for who is on the prompt, what waits behind it, and Show the
+	-- prompt and Move; the quick choice about who is on People.
+	"general.promptNow", "general.nextNote", "general.previewStart", "general.moveToggle",
+	"general.noBuffs", "general.howItWorks",
 	-- Asking for buffs, for a class with nothing to give (tests/scenarios/ask.lua).
 	"general.startAsk",
 	"general.firstWho", "general.firstVoice", "general.firstDone", "general.firstSkip",
@@ -140,9 +142,11 @@ local START_PAGE = {
 	"general.chatFrame",
 	-- Passers-by on and the friendly nameplates off (tests/scenarios/plates-cta.lua).
 	"general.startPlatesNote", "general.startShowPlates",
-	-- Release notes and support: the welcome again, the modules' one-time welcome and reload.
+	-- Release notes and support: the welcome again, the modules' one-time welcome and reload,
+	-- the way to the bug report.
 	"general.welcomeAgain", "general.modulesWelcome", "general.modulesWelcomeDone", "general.modulesReload",
-	-- What's new, folded (tests/scenarios/whatsnew.lua).
+	"general.reportJump",
+	-- What's new, in the same fold (tests/scenarios/whatsnew.lua).
 	"general.newsHead1", "general.newsNote1", "general.newsHead2", "general.newsNote2", "general.newsHead3", "general.newsNote3", "general.newsHead4", "general.newsNote4", "general.newsHead5", "general.newsNote5", "general.newsHead6", "general.newsNote6", "general.newsHead7", "general.newsNote7", "general.newsHead8", "general.newsNote8", "general.newsHead9", "general.newsNote9", "general.newsHead10", "general.newsNote10", "general.newsHead11", "general.newsNote11", "general.newsHead12", "general.newsNote12", "general.newsHead13", "general.newsNote13", "general.newsHead14", "general.newsNote14", "general.newsHead15", "general.newsNote15", "general.newsHead16", "general.newsNote16",
 }
 local START_FOLDED = { ["general.newsHead1"] = true, ["general.newsNote1"] = true, ["general.newsHead2"] = true, ["general.newsNote2"] = true, ["general.newsHead3"] = true, ["general.newsNote3"] = true, ["general.newsHead4"] = true, ["general.newsNote4"] = true, ["general.newsHead5"] = true, ["general.newsNote5"] = true, ["general.newsHead6"] = true, ["general.newsNote6"] = true, ["general.newsHead7"] = true, ["general.newsNote7"] = true, ["general.newsHead8"] = true, ["general.newsNote8"] = true, ["general.newsHead9"] = true, ["general.newsNote9"] = true, ["general.newsHead10"] = true, ["general.newsNote10"] = true, ["general.newsHead11"] = true, ["general.newsNote11"] = true, ["general.newsHead12"] = true, ["general.newsNote12"] = true, ["general.newsHead13"] = true, ["general.newsNote13"] = true, ["general.newsHead14"] = true, ["general.newsNote14"] = true, ["general.newsHead15"] = true, ["general.newsNote15"] = true, ["general.newsHead16"] = true, ["general.newsNote16"] = true }
@@ -158,18 +162,16 @@ do
 		for i, want in ipairs(START_PAGE) do
 			if list[i] ~= want then
 				fail(scenario, ("Start here's row %d is %s, not %s"):format(i, tostring(list[i]), want))
-			elseif sections[want].fold and not START_FOLDED[want] then
-				fail(scenario, want .. " is folded away on Start here")
-			elseif START_FOLDED[want] and not sections[want].fold then
-				fail(scenario, want .. " is not in What's new's fold on Start here")
+			elseif START_FOLDED[want] and sections[want].key ~= "general.support" then
+				fail(scenario, want .. " is not in Release notes and support's fold on Home")
 			end
 		end
 		if #list ~= #START_PAGE then
 			fail(scenario, ("Start here draws %d rows, not %d"):format(#list, #START_PAGE))
 		end
 		local header = layout.header or {}
-		if header.preview ~= "general.previewStart" or header.enabled ~= "general.enabled" then
-			fail(scenario, "the switch or the preview is not in the window's header")
+		if header.preview or header.move or header.enabled ~= "general.enabled" then
+			fail(scenario, "the header holds the preview or Move, or lacks the switch")
 		end
 		local snooze = table.concat(header.snooze or {}, " ")
 		if snooze ~= "general.snooze5 general.snooze15 general.snooze30 general.snooze60 general.snooze120 general.snooze240 general.snoozeSession general.snoozeStop" then
@@ -447,7 +449,7 @@ do
 	local ns, a = session(scenario)
 	if ns then
 		local preview = a.previewStart
-		if text(preview.name) ~= "Show me the prompt" then
+		if text(preview.name) ~= "Show the prompt" then
 			fail(scenario, "the preview button reads " .. text(preview.name))
 		end
 		Mock.inCombat = true
@@ -459,7 +461,7 @@ do
 		preview.func({ "previewStart" })
 		if not ns.Prompt:InTest() then
 			fail(scenario, "SKIPPED -- the preview did not start")
-		elseif text(preview.name) ~= "Stop preview" then
+		elseif text(preview.name) ~= "Hide preview" then
 			fail(scenario, "with a preview up, the button reads " .. text(preview.name))
 		end
 		ns.Prompt:ExitTest()

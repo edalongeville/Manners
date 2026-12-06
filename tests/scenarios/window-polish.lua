@@ -205,9 +205,10 @@ do
 		Mock.closeColour(true)
 		if UI.PeekTarget() ~= 1 then fail(scenario, "shutting the picker left the window faded") end
 
-		-- Resting on Show me the prompt while a preview runs, and the preview
+		-- Resting on Show the prompt (Home's) while a preview runs, and the preview
 		-- ended by something else (/manners test, a fight): no peek without one.
-		local preview = UI.header.preview
+		ns.OpenOptions("general")
+		local preview = UI.RowFor("general.previewStart").button
 		if not ns.Prompt:InTest() then ns.Prompt:ToggleTest() end
 		preview._mouseOver = true
 		preview:GetScript("OnEnter")(preview)

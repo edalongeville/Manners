@@ -144,9 +144,11 @@ do
 		local title = head and head.name
 		if type(title) == "function" then title = title({}) end
 		if title ~= "Seeing passers-by" then fail(scenario, "the call is titled " .. tostring(title) .. " while Quick setup asks") end
-		-- Drawn in the window, not only unhidden in the model.
+		-- Drawn in the window, not only unhidden in the model (Chat and minimap's fold open).
 		ns.OpenOptions("general")
 		local UI = ns.WindowUI
+		UI.State().open["general.minimap"] = true
+		ns.RefreshOptionsDisplay()
 		if not (UI.RowShown("general.startPlatesNote") and UI.RowShown("general.startShowPlates")) then
 			fail(scenario, "the note and the button are not drawn on Start here while Quick setup asks")
 		end
@@ -198,7 +200,14 @@ do
 			return
 		end
 		-- Start here and Who to buff carry the note and the button themselves.
+		-- Home keeps them in Chat and minimap's fold: shut, the strip carries the
+		-- button; open, the fold does.
 		ns.OpenOptions("general")
+		ns.WindowUI.State().open["general.minimap"] = nil
+		ns.RefreshOptionsDisplay()
+		if not (strip.kind == "plates" and button:IsShown()) then fail(scenario, "Start here, with the fold shut, has no button") end
+		ns.WindowUI.State().open["general.minimap"] = true
+		ns.RefreshOptionsDisplay()
 		if strip.kind == "plates" or button:IsShown() then fail(scenario, "Start here says it twice") end
 		ns.OpenOptions("when")
 		local click = button:GetScript("OnClick")

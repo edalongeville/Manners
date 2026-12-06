@@ -267,8 +267,8 @@ do
 	local scenario = "menu: the line a page opens with runs across the columns"
 	with(scenario, { page = "general", class = "PRIEST" }, function(ns, UI)
 		UI.SetWindowSize(1320, 720)
-		local w = UI.Where("who.rightNow")
-		if not (w and w.e.row) then fail(scenario, "no Right now line on Home") return end
+		local w = UI.Where("general.promptNow")
+		if not (w and w.e.row) then fail(scenario, "no prompt card on Home") return end
 		if not near(w.e.row.frame:GetWidth(), contentWidth(UI)) then
 			fail(scenario, ("Right now is %s wide in a page of %s"):format(tostring(w.e.row.frame:GetWidth()), tostring(contentWidth(UI))))
 		end
@@ -504,7 +504,7 @@ do
 		for id, page in pairs(ns.WindowLayout.pages) do
 			for i, section in ipairs(page.sections) do
 				if i > 1 and section.title == nil and section.header == nil
-					and section.key ~= "general.lead" and section.key ~= "services.module" then
+					and section.key ~= "general.lead" and section.key ~= "services.module" and section.key ~= "general.press" then
 					fail(scenario, ("%s, section %d (%s) has no heading"):format(id, i, tostring(section.key)))
 				end
 			end

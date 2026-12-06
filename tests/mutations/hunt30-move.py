@@ -5,7 +5,7 @@
 
 S = "runscenarios.py"
 
-HEADER = "hunt30-move: the header's Move the prompt button unlocks, and reads Lock it while unlocked"
+HEADER = "hunt30-move: Home's Move the prompt button unlocks, and is replaced by Lock it while unlocked"
 SCREEN = "hunt30-move: unlocking leaves the prompt on screen to drag, a preview out of its way"
 FIGHT = "hunt30-move: Move the prompt is refused in a fight, and says why"
 WORDS = "hunt30-move: Move the prompt says what /manners unlock says"
@@ -15,14 +15,14 @@ NOPROMPT = "hunt30-move: a class with no prompt has no Move the prompt button"
 SLASH = "hunt30-move: /manners move unlocks the prompt as /manners unlock does"
 LINES = "hunt30-move: the unlocked prompt says what happens next"
 TIP = "hunt30-move: the unlocked prompt's tooltip keeps the warning while there is something to drag"
-ROW = "hunt30-move: the header's buttons sit in a row, Move the prompt between Show me the prompt and Snooze"
+ROW = "hunt30-move: Home's buttons sit in a row at the right, Show the prompt left of Move"
 
 # ------------------------------------------------ the control
 # The label stuck on its first word, so Lock it never shows.
-mutate("Options/Window/WindowChrome.lua",
-       "\t\tUI.SetButtonText(move, B.Text(moveItem, \"name\") or L[\"Move\"])\n",
-       "\t\tUI.SetButtonText(move, L[\"Lock it\"])\n",
-       "hunt30-move: the header's button does not read Move",
+mutate("Options/Shared.lua",
+       "\t\tname = L[\"Move\"],\n\t\tdesc = function()\n",
+       "\t\tname = L[\"Lock it\"],\n\t\tdesc = function()\n",
+       "hunt30-move: Home's button does not read Move",
        expect=HEADER, script=S)
 
 # Unlocking by writing the setting, which says nothing in chat: not what
@@ -66,14 +66,14 @@ mutate("Options/Shared.lua",
 
 # Offered to a class with nothing for the prompt to show.
 mutate("Options/Shared.lua",
-       "\t\thidden = function() return not HasPrompt() end,\n\t\tdisabled = function() return InCombatLockdown() end,\n",
+       "\t\thidden = function() return not HasPrompt() or (also ~= nil and not also()) end,\n\t\tdisabled = function() return InCombatLockdown() end,\n",
        "\t\thidden = function() return false end,\n\t\tdisabled = function() return InCombatLockdown() end,\n",
        "hunt30-move: Move offered to a class with no prompt",
        expect=NOPROMPT, script=S)
 
 # ------------------------------------------------ the model
 mutate("Options/Start.lua",
-       "\t\t\tmoveToggle = Page.MoveControl(32),\n",
+       "\t\t\tmoveToggle = Page.MoveControl(32, function() return P().locked == true end),\n",
        "",
        "hunt30-move: no general.moveToggle in the model",
        expect=HEADER,
@@ -86,43 +86,43 @@ mutate("Options/Look.lua",
        expect=LOOK,
        script=S)
 
-# ------------------------------------------------ the window's header
+# ------------------------------------------------ Home
 mutate("Options/Window/Layout.lua",
-       "\t\tmove = \"general.moveToggle\",\n",
+       "\t\t\t\t\t{ \"general.moveToggle\", buttons = true, right = true },\n",
        "",
-       "hunt30-move: the header does not place the button",
+       "hunt30-move: Home does not place the button",
        expect=HEADER,
        script=S)
 
-# Pressable in a fight as far as the header knows.
-mutate("Options/Window/WindowChrome.lua",
-       "\t\tmove:SetEnabled(not UI.Disabled(moveItem))\n",
-       "\t\tmove:SetEnabled(true)\n",
-       "hunt30-move: the header's button never greys out",
+# Pressable in a fight as far as the window knows.
+mutate("Options/Window/Widgets.lua",
+       "\t\trow.button:SetEnabled(not row.off)\n",
+       "\t\trow.button:SetEnabled(true)\n",
+       "hunt30-move: Home's button never greys out",
        expect=FIGHT,
        script=S)
 
 # Shown for a class with no prompt.
-mutate("Options/Window/WindowChrome.lua",
-       "\tlocal moveShown = moveItem ~= nil and not UI.Hidden(moveItem)\n",
-       "\tlocal moveShown = moveItem ~= nil\n",
-       "hunt30-move: the header's button shown to a class with no prompt",
+mutate("Options/Shared.lua",
+       "\t\thidden = function() return not HasPrompt() or (also ~= nil and not also()) end,\n",
+       "\t\thidden = function() return also ~= nil and not also() end,\n",
+       "hunt30-move: Home's button shown to a class with no prompt",
        expect=NOPROMPT,
        script=S)
 
 # Placed over the preview button.
-mutate("Options/Window/WindowChrome.lua",
-       "\t\tright = right - header.moveWidth - 10\n",
-       "\t\tright = right - 10\n",
-       "hunt30-move: the header's buttons overlap",
+mutate("Options/Window/WindowPage.lua",
+       "\t\t\tedge = edge - w\n\t\t\tfar[e] = edge\n",
+       "\t\t\tfar[e] = edge\n",
+       "hunt30-move: Home's buttons overlap",
        expect=ROW,
        script=S)
 
-# The tooltip left out of the header.
-mutate("Options/Window/WindowChrome.lua",
-       "\theader.move:HookScript(\"OnEnter\", UI.Guarded(MoveTip))\n",
-       "",
-       "hunt30-move: the header's button has no tooltip",
+# The tooltip left out of the button.
+mutate("Options/Window/Widgets.lua",
+       "\t\tW.Tip(b, row)\n\t\trow.button = b\n",
+       "\t\trow.button = b\n",
+       "hunt30-move: Home's button has no tooltip",
        expect=FIGHT,
        script=S)
 

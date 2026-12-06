@@ -1,0 +1,265 @@
+-- Home, "On your prompt" (Options/Window/Layout.lua's general page,
+-- Options/Window/WidgetsHome.lua, Options/Shared.lua's PromptNow, NextLine and
+-- PressLine): the card of who the prompt is on with the spell's icon and why,
+-- what waits behind it, Show the prompt and Move beside that line, and the
+-- folds under it. With nobody on the prompt the card says why and carries the
+-- one button that helps. The header keeps the switch and Snooze only.
+--
+-- Every scenario name starts with "home:" so the mutations in
+-- tests/mutations/home.py can name the one that has to catch them.
+--
+-- Called by scenarios.lua with the addon directory and its helpers.
+
+local dir, H = ...
+local fail, load = H.fail, H.load
+
+local function press(button)
+	local onClick = button and button:GetScript("OnClick")
+	if onClick then onClick(button, "LeftButton", false) end
+end
+
+local function text(fs) return fs and fs.GetText and fs:GetText() or nil end
+
+-- One session as `class` with the window opened on Home and no preview up;
+-- body(ns, UI); the fight and the snooze put away however it ends.
+local function with(scenario, class, body)
+	Mock.reset()
+	Mock.class = class or "MAGE"
+	local ns = load(scenario)
+	if not ns then return end
+	local ok, err = pcall(function()
+		H.freshPrompt(ns, scenario)
+		ns.Guard("probe", ns.ProbeCapabilities)
+		ns.OpenOptions("general", true)
+		ns.Prompt:ExitTest()
+		body(ns, ns.WindowUI)
+		for _, e in ipairs(ns.errors or {}) do
+			fail(scenario, "guarded: " .. tostring(e.where) .. " -> " .. tostring(e.err))
+		end
+	end)
+	Mock.inCombat = false
+	ns.StopSnooze(true)
+	Mock.reset()
+	if not ok then fail(scenario, "threw: " .. tostring(err)) end
+end
+
+local function card(UI) return UI.RowFor("general.promptNow") end
+
+-- ------------------------------------------------------------------ the page
+do
+	local scenario = "home: the page is titled On your prompt, with the folds under the card and nothing in the header but the switch and Snooze"
+	with(scenario, "MAGE", function(ns, UI)
+		local layout = ns.WindowLayout
+		local page = layout.pages.general
+		if page.heading ~= ns.L["On your prompt"] or page.kicker ~= ns.L["Home"] then
+			fail(scenario, "Home is headed " .. tostring(page.heading) .. " over " .. tostring(page.kicker))
+		end
+		if page.subpages then fail(scenario, "Home still has tabs over it") end
+		local keys = {}
+		for _, sec in ipairs(page.sections) do keys[#keys + 1] = sec.key end
+		if table.concat(keys, " ") ~= "general.now general.press general.lead general.firstRun general.key general.ledger general.minimap general.support" then
+			fail(scenario, "Home's sections are " .. table.concat(keys, " "))
+		end
+		for _, sec in ipairs(page.sections) do
+			if sec.key ~= "general.now" and sec.key ~= "general.press" and sec.key ~= "general.lead" then
+				if not sec.fold or type(sec.summary) ~= "function" then
+					fail(scenario, sec.key .. " is not a fold with a summary at its right")
+				end
+			end
+		end
+		if layout.header.preview or layout.header.move then fail(scenario, "the header still places Show the prompt or Move") end
+		if UI.header.preview or UI.header.move then fail(scenario, "the header still draws Show the prompt or Move") end
+		for _, path in ipairs({ "general.previewStart", "general.moveToggle", "general.nextNote", "general.promptNow" }) do
+			if not UI.RowShown(path) then fail(scenario, path .. " is not drawn on Home") end
+		end
+		-- The new profile's questions open their fold once, then it is the player's.
+		if ns.QuickSetup.Asking() then
+			if not UI.State().open["general.firstRun"] then fail(scenario, "Quick setup did not open by itself the first time") end
+			UI.State().open["general.firstRun"] = nil
+			ns.RefreshOptionsDisplay()
+			if UI.State().open["general.firstRun"] then fail(scenario, "Quick setup opened again after it was shut") end
+		end
+		-- Each fold's summary.
+		local summaries = {
+			["general.firstRun"] = ns.L["Who I buff and what I say"], ["general.key"] = ns.L["No key set"],
+			["general.ledger"] = ns.L["Past buffs and favours"], ["general.minimap"] = ns.L["Messages and minimap button"],
+			["general.support"] = ns.L["Version %s"]:format(tostring(ns.BUILD)),
+		}
+		for key, want in pairs(summaries) do
+			local sec = UI.Model("general").sections
+			for _, s in ipairs(sec) do
+				if s.key == key and s.visible and s.button and text(s.button.summary) ~= want then
+					fail(scenario, key .. " says " .. tostring(text(s.button.summary)) .. " at its right, not " .. want)
+				end
+			end
+		end
+	end)
+end
+
+-- ------------------------------------------------------------------ the card
+do
+	local scenario = "home: the card names who the prompt is on, their spell and why, and what waits behind"
+	with(scenario, "MAGE", function(ns, UI)
+		H.owe(ns, "Zora Zeal")
+		H.owe(ns, "Yuri Yew")
+		ns.addon:Tick()
+		local showing = ns.Prompt:Showing()
+		if not showing then
+			fail(scenario, "SKIPPED -- nobody is on the prompt")
+			return
+		end
+		local row = card(UI)
+		if not (row and row.who) then
+			fail(scenario, "Home has no card")
+			return
+		end
+		local who = tostring(showing.display or showing.short or showing.name)
+		if text(row.who) ~= who then fail(scenario, "the card names " .. tostring(text(row.who)) .. ", the prompt is on " .. who) end
+		if text(row.spell) ~= ns.EntrySpellName(showing) then
+			fail(scenario, "the card's spell is " .. tostring(text(row.spell)))
+		end
+		local drawn
+		local was = row.icon.SetTexture
+		row.icon.SetTexture = function(self, file, ...) drawn = file return was(self, file, ...) end
+		row:Refresh()
+		row.icon.SetTexture = was
+		if not drawn then fail(scenario, "the card has no icon for the spell") end
+		local why = { owed = ns.L["Return buff"], target = ns.L["Your target"], group = ns.L["Group buff"],
+			nearby = ns.L["Passer-by"], asked = ns.L["Asked for"] }
+		if text(row.eyebrow) ~= why[showing.reason] then
+			fail(scenario, "the card's reason reads " .. tostring(text(row.eyebrow)) .. " for " .. tostring(showing.reason))
+		end
+		if text(row.head) ~= ns.Prompt:ReasonText(showing) then fail(scenario, "the card's second line reads " .. tostring(text(row.head))) end
+		if row.reason:IsShown() or row.action:IsShown() then fail(scenario, "the empty card's reason and button show over a person") end
+		local next = text(UI.RowFor("general.nextNote").text)
+		if not (next and next:find(ns.L["Next: %s"]:format(""), 1, true)) then
+			fail(scenario, "the line under the card reads " .. tostring(next))
+		else
+			-- The people behind the one on the prompt, counted by the kind of each.
+			local waiting = 0
+			for _, entry in ipairs(ns.Prompt.state.pickedFrom or {}) do
+				if entry.name ~= showing.name then waiting = waiting + 1 end
+			end
+			local said = 0
+			for n in next:gmatch("%((%d+)%)") do said = said + tonumber(n) end
+			if said ~= waiting or waiting == 0 then
+				fail(scenario, ("the line counts %d waiting where %d are: %s"):format(said, waiting, next))
+			end
+		end
+		-- The blurb under the title says what the next press does.
+		local press = ns.OptionsPage.PressLine()
+		if press ~= ns.L["Your next press returns a buff."] and press ~= ns.L["Your next press goes to the person on the card."] then
+			fail(scenario, "the press line reads " .. press)
+		end
+		-- A sample is a sample: its own words, no person.
+		ns.Prompt:ToggleTest()
+		ns.RefreshOptionsDisplay()
+		if text(row.eyebrow) ~= ns.L["Prompt preview"] then fail(scenario, "a preview reads " .. tostring(text(row.eyebrow))) end
+		if text(UI.RowFor("general.previewStart").button.label) ~= ns.L["Hide preview"] then
+			fail(scenario, "with a preview up, the button reads " .. tostring(text(UI.RowFor("general.previewStart").button.label)))
+		end
+		ns.Prompt:ExitTest()
+		ns.RefreshOptionsDisplay()
+		if text(UI.RowFor("general.previewStart").button.label) ~= ns.L["Show the prompt"] then
+			fail(scenario, "with no preview, the button reads " .. tostring(text(UI.RowFor("general.previewStart").button.label)))
+		end
+	end)
+end
+
+-- ------------------------------------------------------------------ nobody on it
+do
+	local scenario = "home: with nobody on the prompt the card says why and has the one button that helps"
+	with(scenario, "MAGE", function(ns, UI)
+		local L = ns.L
+		local row = card(UI)
+		-- Snoozed: Stop snoozing, which ends it.
+		ns.addon:HandleSlash("snooze 15")
+		ns.RefreshOptionsDisplay()
+		local _, line = ns.LauncherState()
+		if text(row.reason) ~= line then fail(scenario, "snoozed, the card says " .. tostring(text(row.reason)) .. ", not " .. tostring(line)) end
+		if not row.action:IsShown() or text(row.action.label) ~= L["Stop snoozing"] then
+			fail(scenario, "snoozed, the card's button reads " .. tostring(text(row.action.label)))
+		end
+		press(row.action)
+		if ns.SnoozeLeft() then fail(scenario, "the card's button did not end the snooze") end
+		-- Off: Turn Manners on, which turns it on.
+		ns.db.profile.enabled = false
+		ns.Prompt:Refresh()
+		ns.RefreshOptionsDisplay()
+		if text(row.action.label) ~= L["Turn Manners on"] then
+			fail(scenario, "off, the card's button reads " .. tostring(text(row.action.label)) .. " (" .. tostring(select(8, ns.LauncherState())) .. ", " .. tostring(ns.OptionsPage.PromptNow().action) .. ")")
+		end
+		press(row.action)
+		if ns.db.profile.enabled ~= true then fail(scenario, "the card's button did not switch Manners on") end
+		-- Nothing about: Why is it empty?, which goes to Diagnostics.
+		ns.Prompt:ApplyTarget(nil)
+		ns.Prompt:GetButton():Hide()
+		ns.RefreshOptionsDisplay()
+		if ns.Prompt:Showing() then
+			fail(scenario, "SKIPPED -- the prompt would not empty")
+			return
+		end
+		if text(row.action.label) ~= L["Why is it empty?"] then fail(scenario, "with nobody about the card's button reads " .. tostring(text(row.action.label))) end
+		press(row.action)
+		if UI.page ~= "diagnostics" then fail(scenario, "Why is it empty? went to " .. tostring(UI.page)) end
+		-- Unlocked: Lock it, which locks.
+		ns.OpenOptions("general", true)
+		ns.db.profile.prompt.locked = false
+		ns.Prompt:Refresh()
+		ns.RefreshOptionsDisplay()
+		if text(row.action.label) ~= L["Lock it"] then fail(scenario, "unlocked, the card's button reads " .. tostring(text(row.action.label))) end
+		if UI.RowShown("general.moveToggle") then fail(scenario, "Move is drawn beside Lock it") end
+		press(row.action)
+		if ns.db.profile.prompt.locked ~= true then fail(scenario, "the card's Lock it did not lock") end
+	end)
+end
+
+-- ------------------------------------------------------------------ the strip
+do
+	local scenario = "home: the strip leaves the reason to the card on Home and says it on other pages"
+	with(scenario, "MAGE", function(ns, UI)
+		ns.addon:HandleSlash("snooze 15")
+		ns.RefreshOptionsDisplay()
+		if UI.strip.line then fail(scenario, "Home's strip repeats the card: " .. tostring(UI.strip.line)) end
+		ns.OpenOptions("who", true)
+		if not UI.strip.line then fail(scenario, "People's strip does not say the snooze") end
+	end)
+end
+
+-- ------------------------------------------------------------------ a fight
+do
+	local scenario = "home: in a fight Move is greyed with its reason beside it, and the combat pages say why theirs is"
+	with(scenario, "MAGE", function(ns, UI)
+		H.owe(ns, "Zora Zeal")
+		ns.addon:Tick()
+		if not ns.Prompt:Showing() then
+			fail(scenario, "SKIPPED -- nobody is on the prompt")
+			return
+		end
+		Mock.inCombat = true
+		ns.RefreshOptionsDisplay()
+		local move = UI.RowFor("general.moveToggle")
+		if not (move and move.button and not move.button:IsEnabled()) then fail(scenario, "Move can be pressed in a fight") end
+		local line = text(UI.RowFor("general.nextNote").text)
+		if not (line and line:find(ns.L["Move waits until the fight ends."], 1, true)) then
+			fail(scenario, "the line beside Move does not say why: " .. tostring(line))
+		end
+		Mock.inCombat = false
+		ns.RefreshOptionsDisplay()
+		line = text(UI.RowFor("general.nextNote").text)
+		if line and line:find(ns.L["Move waits until the fight ends."], 1, true) then
+			fail(scenario, "the reason stayed after the fight")
+		end
+		-- Look's Move, greyed in a fight, has its reason under it.
+		local offNotes = ns.WindowLayout.offNotes
+		for _, path in ipairs({ "appearance.move", "appearance.combatActionMove" }) do
+			local note = offNotes[path]
+			if type(note) == "function" then note = note() end
+			if type(note) ~= "string" or note == "" then fail(scenario, path .. " has no reason when it is greyed") end
+		end
+		Mock.inCombat = true
+		local note = offNotes["appearance.combatActionMove"]()
+		if note ~= ns.L["Available after the fight."] then fail(scenario, "the combat cards' Move says " .. tostring(note) .. " in a fight") end
+		Mock.inCombat = false
+	end)
+end

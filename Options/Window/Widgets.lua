@@ -544,6 +544,8 @@ local function ButtonLook(b)
 	TextColour(b.label, on and T.ink or T.btnOffInk)
 end
 
+W.ButtonLook = ButtonLook
+
 local function ButtonClicked(b, mouse)
 	if b.onClick then b.onClick(b, mouse) end
 end
@@ -946,6 +948,11 @@ KIND.execute = {
 			b.minWidth = BIG_MIN_WIDTH
 			W.SetFont(b.label, T.fonts.large)
 		end
+		-- The page's one primary action, gold with dark words.
+		if (row.item.layout or {}).primary then
+			b.primary = true
+			ButtonLook(b)
+		end
 		b:SetPoint("TOPLEFT", row.frame, "TOPLEFT", 0, 0)
 		W.Tip(b, row)
 		row.button = b
@@ -953,6 +960,11 @@ KIND.execute = {
 	Refresh = function(row)
 		W.ButtonLabel(row.button, W.Trim(W.Name(row)))
 		row.button:SetEnabled(not row.off)
+		-- `primary = "card"`: gold unless Home's card has its own button.
+		if (row.item.layout or {}).primary == "card" then
+			row.button.primary = ns.OptionsPage.PromptNow().kind ~= "empty"
+			ButtonLook(row.button)
+		end
 	end,
 	Layout = function(row, width)
 		local w = W.ButtonLabel(row.button, row.button.label:GetText())

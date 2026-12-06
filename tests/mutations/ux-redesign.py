@@ -287,7 +287,7 @@ mutate("Options/Shared.lua", "\t\tif entry.name ~= showing.name then others = ot
        "ux-redesign: the one on the prompt counted as waiting",
        expect="ux-redesign: the pages say who is on the prompt right now", script=S)
 
-mutate(LAYOUT, "\t\t\t\t{ key = \"general.now\", items = { \"who.rightNow\" } },\n",
+mutate(LAYOUT, "\t\t\t\t{ key = \"general.now\", items = { { \"general.promptNow\", widget = \"promptnow\" } } },\n",
        "",
        "ux-redesign: When to offer does not say who is on the prompt",
        expect="ux-redesign: the pages say who is on the prompt right now", script=S)

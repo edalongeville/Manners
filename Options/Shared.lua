@@ -209,7 +209,7 @@ function Page.MoveDesc()
 	return L["Shows everything Manners puts on screen, with a light grid and a bar of tools: the prompt, each combat card, the fight buttons and the consumables button. Drag one, nudge it with the arrow keys or right-click it to type its place. Done or Escape ends the move and brings you back to this page."]
 end
 
-local function MoveControl(order)
+local function MoveControl(order, also)
 	return {
 		type = "execute",
 		name = L["Move"],
@@ -221,7 +221,7 @@ local function MoveControl(order)
 			return text
 		end,
 		order = order,
-		hidden = function() return not HasPrompt() end,
+		hidden = function() return not HasPrompt() or (also ~= nil and not also()) end,
 		disabled = function() return InCombatLockdown() end,
 		func = function()
 			if InCombatLockdown() then return end
@@ -405,6 +405,137 @@ function Page.RightNow()
 		text = text .. " " .. L["%d more are waiting."]:format(others)
 	end
 	return "|cff888888" .. text .. "|r"
+end
+
+-- What Home's card says: the prompt's person and spell with its icon, why,
+-- and what waits behind it. Read off what the last scan left, as RightNow is
+-- (the prompt's entry and the queue it was picked from), never a queue built
+-- for a paint. Answers a table:
+--   kind    "entry" (the real prompt), "preview" (the sample) or "empty"
+--   who, spell, icon, eyebrow, head   the card's words, for the first two
+--   reason, hint, action              for "empty": the launcher's line, the
+--                                     line under it, and the one button
+--                                     ("on", "resume", "lock" or "why")
+local EYEBROW = {
+	owed = L["Return buff"], group = L["Group buff"], target = L["Your target"],
+	nearby = L["Passer-by"], asked = L["Asked for"], self = L["Own buff"], ask = L["Ask for a buff"],
+}
+
+local function EyebrowOf(entry)
+	if entry.ask then return EYEBROW.ask end
+	if entry.res then return L["Resurrection"] end
+	if entry.cure then return L["Cure"] end
+	if entry.courtesy then return L["Courtesy"] end
+	if entry.thank then return L["Thank you"] end
+	if entry.care or entry.bond then return L["Pet care"] end
+	if entry.groupCast then return EYEBROW.group end
+	return EYEBROW[entry.reason] or EYEBROW.nearby
+end
+
+local function IconOf(entry)
+	local lib = ns.Prompt and ns.Prompt.lib
+	if lib and type(lib.EntryIcon) == "function" then return lib.EntryIcon(entry) end
+	return 135932
+end
+
+function Page.PromptNow()
+	local prompt = ns.Prompt
+	if not prompt then return { kind = "empty", reason = "", action = "why" } end
+	if prompt.InTest and prompt:InTest() then
+		local buff = ns.ResolveBuff and ns.ResolveBuff(true)
+		local sample = { reason = "owed", buff = buff }
+		return {
+			kind = "preview", who = L["Preview"], spell = buff and ns.BuffName(buff) or "",
+			icon = IconOf(sample), eyebrow = L["Prompt preview"], head = L["Sample"],
+		}
+	end
+	local showing = prompt.Showing and prompt:Showing()
+	if showing then
+		local who = tostring(showing.display or showing.short or showing.name)
+		local spell = (ns.EntrySpellName and ns.EntrySpellName(showing)) or "?"
+		local head = prompt.ReasonText and prompt:ReasonText(showing) or ""
+		return {
+			kind = "entry", entry = showing, who = who, spell = spell, icon = IconOf(showing),
+			eyebrow = EyebrowOf(showing), head = type(head) == "string" and head or "",
+		}
+	end
+	-- Nobody on the prompt: why, as the launcher and the status strip say it,
+	-- and the one next step.
+	local watching, line, _, _, _, _, _, kind
+	if ns.LauncherState then watching, line, _, _, _, _, _, kind = ns.LauncherState() end
+	local reason = type(line) == "string" and line or ""
+	if InCombatLockdown() and (kind == nil or watching) then
+		reason = L["Nobody new comes on the prompt until this fight ends."]
+	elseif reason == "" or watching then
+		reason = L["Nobody currently meets your offer rules."]
+	end
+	local action, hint = "why", L["Check what is holding offers back, or look at whom you buff."]
+	if kind == "off" then
+		action, hint = "on", L["Your settings are kept."]
+	elseif kind == "snoozed" then
+		action, hint = "resume", L["Your settings are kept."]
+	elseif kind == "unlocked" then
+		action, hint = "lock", nil
+	end
+	return { kind = "empty", reason = reason, hint = hint, action = action }
+end
+
+-- The queue behind the prompt, in the order it will come: runs of one kind
+-- are counted, "your group (2), passers-by (1)".
+local WAITING = {
+	owed = L["who buffed you"], group = L["your group"], target = L["your target"],
+	nearby = L["passers-by"], asked = L["asked for it"], self = L["your own buffs"], ask = L["to ask for"],
+}
+
+function Page.NextLine()
+	local line = Page.NextQueue()
+	-- Move is refused in a fight, and greys out: the reason is beside it.
+	if line and InCombatLockdown() then line = line .. " " .. L["Move waits until the fight ends."] end
+	return line
+end
+
+function Page.NextQueue()
+	local state = Page.PromptNow()
+	if state.kind ~= "entry" then return nil end
+	local queue = ns.Prompt.state and ns.Prompt.state.pickedFrom
+	local runs = {}
+	for _, entry in ipairs(type(queue) == "table" and queue or {}) do
+		if entry.name ~= state.entry.name then
+			local label = WAITING[entry.reason] or WAITING.nearby
+			local last = runs[#runs]
+			if last and last.label == label then
+				last.n = last.n + 1
+			else
+				runs[#runs + 1] = { label = label, n = 1 }
+			end
+		end
+	end
+	if #runs == 0 then return L["No other reminders waiting."] end
+	local parts = {}
+	for i, run in ipairs(runs) do parts[i] = ("%s (%d)"):format(run.label, run.n) end
+	return L["Next: %s"]:format(table.concat(parts, ", "))
+end
+
+-- The sentence under Home's title: what the next press does.
+function Page.PressLine()
+	local state = Page.PromptNow()
+	if state.kind == "preview" then return L["This is a sample; nothing is cast."] end
+	if state.kind ~= "entry" then return "" end
+	local entry = state.entry
+	if entry.ask then return L["Your next press asks for a buff."] end
+	if entry.reason == "owed" and not (entry.res or entry.cure or entry.courtesy) then
+		return L["Your next press returns a buff."]
+	end
+	if entry.reason == "self" then return L["Your next press restores your own buff."] end
+	return L["Your next press goes to the person on the card."]
+end
+
+-- Everything the card shows, as one string: the open page is painted again
+-- when it changes.
+function Page.PromptNowKey()
+	local s = Page.PromptNow()
+	return table.concat({ s.kind, tostring(s.who), tostring(s.spell), tostring(s.head), tostring(s.reason),
+		tostring(s.action), tostring(Page.NextLine()) }, "|")
 end
 
 -- The line as a description, one for each page it leads (a placed control is

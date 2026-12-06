@@ -101,14 +101,7 @@ local function HeaderEntries(out)
 			section = "", page = top, ref = { header = key },
 		}
 	end
-	local item = head.previewItem
-	if item and not UI.Hidden(item) then
-		Put(Ask(B.Text, item, "name"), Ask(B.Text, item, "desc"), nil, "preview")
-	end
-	item = head.moveItem
-	if item and not UI.Hidden(item) then
-		Put(Ask(B.Text, item, "name"), Ask(B.Text, item, "desc"), nil, "move")
-	end
+	local item
 	item = head.enabledItem
 	if item and not UI.Hidden(item) then
 		Put(Ask(B.Text, item, "name"), Ask(B.Text, item, "desc"), L["on off disable turn off stop"], "enabled")

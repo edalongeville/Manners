@@ -256,10 +256,6 @@ end
 ns.WindowLayout = {
 	-- The window frame: shown on every page, so no page shows them.
 	header = {
-		preview = "general.previewStart",
-		-- Beside the preview: Move, which opens the one move mode. The same
-		-- control leads Look (appearance.move).
-		move = "general.moveToggle",
 		enabled = "general.enabled",
 		snooze = { "general.snooze5", "general.snooze15", "general.snooze30", "general.snooze60", "general.snooze120", "general.snooze240", "general.snoozeSession", "general.snoozeStop" },
 		snoozeTip = "general.snoozeNote",
@@ -329,11 +325,25 @@ ns.WindowLayout = {
 	pages = {
 		general = {
 			title = L["Home"],
+			-- Home is titled by what it shows, under its own name.
+			heading = L["On your prompt"],
+			kicker = L["Home"],
 			blurb = L["Set Manners up in a minute, and find your favour ledger."],
+			-- What the next press does, while there is a prompt to press.
+			blurbNow = function() return ns.OptionsPage.PressLine() end,
 			icon = ICONS.general,
+			noCaption = true,
 			sections = {
-				-- Who the prompt is on right now, so a switch can be seen to work.
-				{ key = "general.now", items = { "who.rightNow" } },
+				-- Who the prompt is on right now, as a card: the person and the
+				-- spell with its icon, the key, and why; with nobody on it, the
+				-- reason and the one button that helps (WidgetsHome.lua).
+				{ key = "general.now", items = { { "general.promptNow", widget = "promptnow" } } },
+				-- Under it: what waits behind it, and the two buttons for it.
+				{ key = "general.press", items = {
+					{ "general.nextNote", buttons = true },
+					{ "general.previewStart", buttons = true, right = true, primary = "card", hoverPreview = true },
+					{ "general.moveToggle", buttons = true, right = true },
+				} },
 				-- What the prompt is, first: the questions under it are about it.
 				-- In the body's own size, so it does not read as a heading.
 				{ key = "general.lead", items = {
@@ -344,19 +354,23 @@ ns.WindowLayout = {
 				} },
 				-- A new profile's two questions (Start.lua, Quick.Asking); the
 				-- section goes with them once answered or skipped. The two
-				-- A new profile's two questions (Start.lua, Quick.Asking); the
-				-- section goes with them once answered or skipped. The two
 				-- dropdowns one width, the two buttons side by side.
-				{ key = "general.firstRun", title = L["Quick setup"], items = {
+				{ key = "general.firstRun", title = L["Quick setup"], fold = true, openOnce = true,
+					summary = function() return L["Who I buff and what I say"] end, items = {
 					{ "general.firstWho", match = "first" },
 					{ "general.firstVoice", match = "first" },
 					{ "general.firstDone", buttons = true },
 					{ "general.firstSkip", buttons = true },
 				} },
 				-- The step most players skip, and then can only click the prompt:
-				-- where it stands first (No key yet, or the key), in a block of its
-				-- own, then the box that sets it.
-				{ key = "general.key", title = L["Key and action bar"], items = {
+				-- where it stands first (No key yet, or the key), then the box
+				-- that sets it.
+				{ key = "general.key", title = L["Key and action bar"], fold = true, openOnce = true,
+					summary = function()
+						local key = ns.Setup and ns.Setup.Key and ns.Setup.Key()
+						if not key then return L["No key set"] end
+						return L["Key: %s"]:format(type(GetBindingText) == "function" and GetBindingText(key) or key)
+					end, items = {
 					"general.bindStatus",
 					"general.bindKey",
 					{ "general.makeMacro", buttons = true },
@@ -364,16 +378,17 @@ ns.WindowLayout = {
 					-- The line in chat that says how, while there is no key.
 					"general.keyReminder",
 				} },
-				{ key = "general.ledger", header = "general.ledgerHeader", items = {
+				{ key = "general.ledger", title = L["Favour ledger"], fold = true,
+					summary = function() return L["Past buffs and favours"] end, items = {
 					"general.ledgerSummary",
 					"general.ledgerOpen",
 					"general.givenBox",
 				} },
-				-- Unfolded, and on the one page that never hides: the chat lines
-				-- are what people look for when they annoy them. The plates
-				-- switch of the old step 1 (Who to buff has the same pair, and the
-				-- page's red dot) stands with them.
-				{ key = "general.minimap", title = L["Chat and minimap"], items = {
+				-- The chat lines are what people look for when they annoy them.
+				-- The plates switch of the old step 1 (People has the same pair,
+				-- and the page's red dot) stands with them.
+				{ key = "general.minimap", title = L["Chat and minimap"], fold = true,
+					summary = function() return L["Messages and minimap button"] end, items = {
 					"general.minimap",
 					"general.verbose",
 					"general.silentChat",
@@ -384,17 +399,17 @@ ns.WindowLayout = {
 					"general.startShowPlates",
 				} },
 				-- What /manners welcome says, again, for somebody who skipped it;
-				-- the modules' one-time welcome and the reload they ask for.
-				{ key = "general.support", title = L["Release notes and support"], items = {
+				-- the modules' one-time welcome and the reload they ask for; the
+				-- way to the bug report; and What's new (Options/Start.lua, News):
+				-- the newest release's notes in short, each under a head a size up
+				-- (`lead`).
+				{ key = "general.support", title = L["Release notes and support"], fold = true,
+					summary = function() return L["Version %s"]:format(tostring(ns.BUILD)) end, items = {
 					"general.welcomeAgain",
 					"general.modulesWelcome",
 					"general.modulesWelcomeDone",
 					"general.modulesReload",
-				} },
-				-- What's new (Options/Start.lua, News): the newest release's notes
-				-- in short, folded at the foot of the page, each note under a head a
-				-- size up (`lead`). `plain`: no setting in it.
-				{ key = "general.news", header = "general.newsHeader", fold = true, plain = true, items = {
+					{ "general.reportJump", buttons = true },
 					{ "general.newsHead1", lead = 8 }, "general.newsNote1",
 					{ "general.newsHead2", lead = 3 }, "general.newsNote2",
 					{ "general.newsHead3", lead = 3 }, "general.newsNote3",
@@ -412,13 +427,6 @@ ns.WindowLayout = {
 					{ "general.newsHead15", lead = 3 }, "general.newsNote15",
 					{ "general.newsHead16", lead = 3 }, "general.newsNote16",
 				} },
-			},
-			subpages = {
-				{ "general.lead", "general.firstRun" },
-				{ "general.key" },
-				{ "general.ledger" },
-				{ "general.minimap" },
-				{ "general.support", "general.news" },
 			},
 		},
 
@@ -1102,12 +1110,13 @@ ns.WindowLayout = {
 		items = {
 			-- Home: a new profile's two questions, and the key.
 			["general.noBuffs"] = true,
+			["general.promptNow"] = true, ["general.nextNote"] = true, ["general.previewStart"] = true, ["general.moveToggle"] = true,
 			["general.firstWho"] = true, ["general.firstVoice"] = true,
 			["general.firstDone"] = true, ["general.firstSkip"] = true,
 			["general.bindStatus"] = true, ["general.bindKey"] = true,
 			["general.makeMacro"] = true, ["general.openBindings"] = true,
 			-- People and Buffs I give: who gets it and which buff.
-			["who.rightNow"] = true, ["who.emptyWarning"] = true, ["general.quickWho"] = true, ["general.quickWhoSummary"] = true,
+			["who.emptyWarning"] = true, ["general.quickWho"] = true, ["general.quickWhoSummary"] = true,
 			["who.owed"] = true, ["who.group"] = true, ["who.strangers"] = true,
 			["who.strangersPlatesNote"] = true, ["who.strangersShowPlates"] = true, ["who.strangersNote"] = true,
 			["who.choice"] = true, ["who.autoNote"] = true, ["who.pinNote"] = true,
@@ -1132,6 +1141,7 @@ ns.WindowLayout = {
 	spans = {
 		["general.lead"] = true,
 		["general.now"] = true,
+		["general.press"] = true,
 		-- A module's own controls lead its page across the whole width.
 		["self.switch"] = true, ["combat.switch"] = true, ["services.switch"] = true,
 		["pet.switch"] = true, ["achievements.switch"] = true,
@@ -1197,6 +1207,15 @@ ns.WindowLayout = {
 		["general.modulesPetsReload"] = L["Available after the fight."],
 		["general.modulesAchievementsReload"] = L["Available after the fight."],
 		["general.modulesReload"] = L["Available after the fight."],
+		-- Move is refused in a fight (the prompt is secure); the combat cards'
+		-- own Move also waits for an action to be on. Home's Move says it in
+		-- the line beside it (Page.NextLine).
+		["appearance.move"] = L["Available after the fight."],
+		["who.ownApartMove"] = L["Available after the fight."],
+		["appearance.combatActionMove"] = function()
+			if InCombatLockdown() then return L["Available after the fight."] end
+			return L["Turn on at least one action first: the preview shows the prompt as that action would light it."]
+		end,
 		["general.verbose"] = function() return L["Off while %s is on."]:format(NameOf("general.silentChat")) end,
 		["who.groupBuffsUse"] = function() return L["Needs %s ticked."]:format(NameOf("who.group")) end,
 		["who.skipRaidGroups"] = function() return L["Needs %s ticked."]:format(NameOf("who.group")) end,
@@ -1464,8 +1483,13 @@ ns.WindowLayout = {
 		["when.wayHeader"] = true, ["click.phrasesHeader"] = true,
 		["general.whoHeader"] = true, ["general.firstHeader"] = true, ["general.keyHeader"] = true,
 		["general.minimapHeader"] = true,
-		-- Right now: Home's line says it for every page.
-		["who.rightNowSkip"] = true, ["when.rightNow"] = true,
+		-- "What's new": a fold of its own once, the notes now stand in Release
+		-- notes and support under that title.
+		["general.newsHeader"] = true,
+		-- "Favour ledger": the fold's own title says it.
+		["general.ledgerHeader"] = true,
+		-- Right now: Home's card says it for every page.
+		["who.rightNow"] = true, ["who.rightNowSkip"] = true, ["when.rightNow"] = true,
 		-- "Turn optional modules on or off here": each module's own page says so.
 		["general.modules"] = true,
 		-- AceDBOptions' opening paragraph, hidden today: profilesIntro says it.
