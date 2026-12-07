@@ -91,7 +91,7 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   `SetFrameRef("who<slot>_<n>")`) at alpha 0 with a cover each, and lit by Lua
   (alpha, icon, name, a Shift or Ctrl word) exactly while `needy[unit]` holds a
   record this slot casts, in reach. Lua never shows, hides, moves or arms them in a
-  fight; in a raid `needy` is keyed by raidN, so only your own lights. While they are
+  fight; in a raid `needy` is keyed by raidN, so none is shown there, nor alone: the header shows only you and the party members there were at the pull (`manners-party`, written at each scan and at the pull). While they are
   on and the picked person is in the party the line says "click Name's button". The cure's optional route of the prompt's key
   (`prompt.cureFightPromptKey`, off): an override binding of the keys bound to
   `MannersPrompt` (and the keys of any action button holding the Manners

@@ -53,13 +53,13 @@ mutate(CF,
        expect="cure-people: two people needing it light two buttons, and each goes dark when its debuff goes", script=S)
 
 mutate(CF,
-       "\t\t\tif people then a:Show(true) else a:Hide(true) end\n",
+       "\t\t\tif people and n <= party then a:Show(true) else a:Hide(true) end\n",
        "\t\t\ta:Hide(true)\n",
        "cure-people: the header never shows the person buttons",
        expect="cure-people: in a fight the button of the one who needs the cure lights, the rest stay dark", script=S)
 
 mutate(CF,
-       "\t\t\tif people and self:GetAttribute(\"manners-two\") then b:Show(true) else b:Hide(true) end\n",
+       "\t\t\tif people and n <= party and self:GetAttribute(\"manners-two\") then b:Show(true) else b:Hide(true) end\n",
        "\t\t\tb:Hide(true)\n",
        "cure-people: the header never shows the second cure's person buttons",
        expect="cure-people: a second cure button has a row of its own for its own cure", script=S)
