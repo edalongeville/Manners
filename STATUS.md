@@ -45,6 +45,12 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## State
 
+- **Bug hunt, round 10 (7 December):** person line only for a shown button and with its modifier, the row below
+  the buttons when attached under the prompt (above the prompt, the second slot's row still stands over it: open);
+  both echo watches take a sender only by exact name, full name or name-realm; the thank echo keeps a list of open
+  watches; the companion echo passes over an echo naming somebody else (English "You ..." form only: other
+  languages decide on the first echo as before); toggles carry `row.lastInPanel` and measure the On/Off word.
+  The core flow's finder (secret values, lockdown, roster changes) returned nothing.
 - **Since 1.15.23 (issue 113):** a button for each person in the party for the fight's cure
   (`prompt.cureFightPeople`, on; `MannersCureWho<slot>_<n>`, shown by the cure's own header, lit by Lua from
   `needy`; `tests/scenarios/cure-people.lua`). Whether the client lets a click on a Lua-lit secure button cast

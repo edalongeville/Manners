@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased
+
+### Fixes
+- **Cure in a fight:** the line and the tooltip say Shift-click or Ctrl-click when the cure somebody needs is the
+  Shift or Ctrl one; somebody who joins mid-fight gets "point at them and click", not a button that is not there;
+  attached under the prompt, the row of person buttons no longer covers it.
+- **Options window:** a switch's row lights under the pointer; no stray line under a panel's last switch after
+  a click; a long On or Off word no longer runs over the switch's label.
+- **Companion emote:** your own thank to somebody, or a stranger's emote, is no longer taken for the companion
+  emote missing its mark.
+
 ## 1.15.23
 
 *7 December 2026*
