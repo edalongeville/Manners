@@ -5,6 +5,11 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.25", date = "7 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Battlegrounds on WoW Forever:|r the game hides your team's buffs for the whole match, so with |cffffffffDon't offer when the game hides their buffs|r ticked nobody on your team is offered; /manners debug now says so inside the match.",
+		} },
+	} },
 	{ version = "1.15.24", date = "7 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Cure in a fight:|r the line and the tooltip say Shift-click or Ctrl-click when the cure somebody needs is the Shift or Ctrl one; somebody who joins mid-fight gets \"point at them and click\", not a button that is not there; attached under...",
@@ -20,11 +25,6 @@ ns.WhatsNew = {
 	{ version = "1.15.22", date = "6 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100A tidier options window:|r smaller text and tighter rows, every group of settings on a panel of its own, dropdowns that line up, smooth round switches, sliders with a round knob and a filled rail, and tabs as plain words with a gold line under...",
-		} },
-	} },
-	{ version = "1.15.21", date = "6 December 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Thank with an emote:|r the trail now says how many emotes of yours the game echoed after each thank, so a report of a thank made twice shows where the second came from.",
 		} },
 	} },
 }
