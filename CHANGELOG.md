@@ -2,7 +2,9 @@
 
 ## Unreleased
 
-### Fixes
+*7 December 2026*
+
+### Highlights
 - **Battlegrounds on WoW Forever:** the game hides your team's buffs for the whole match, so with *Don't offer when
   the game hides their buffs* ticked nobody on your team is offered; `/manners debug` now says so inside the match.
 
