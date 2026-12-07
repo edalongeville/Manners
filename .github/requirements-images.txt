@@ -1,4 +1,10 @@
-# ci.yml's images job (tools/make-icon.py, tools/make-screenshots.py).
-Pillow
-numpy
+# ci.yml's images job (tools/make-icon.py, tools/make-screenshots.py) and
+# nightly.yml (the looks' previews and their contrast audit).
+# Pinned to what drew the committed pictures: the looks' previews are held to a
+# fresh drawing pixel by pixel (make_look_previews.py --check-bare), and
+# another Pillow draws two of them otherwise (the Nightly of 7 December 2026,
+# Pillow 13.0.0). Raise a pin together with the pictures: redraw, then commit both.
+Pillow==12.2.0
+numpy==2.4.4
+scipy==1.18.1
 lupa
