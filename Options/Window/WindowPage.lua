@@ -1079,6 +1079,7 @@ local function AnchorSection(sec, ox, oy, column, height)
 			-- row of a panel has the panel's own edge there instead.
 			local rule = e.row.rule
 			if rule and e.row.kind == "toggle" then
+				e.row.lastInPanel = false
 				rule:SetShown(not e.row.compact)
 				if not last or e.y >= last.y then last = e end
 			elseif not last or e.y >= last.y then
@@ -1086,8 +1087,10 @@ local function AnchorSection(sec, ox, oy, column, height)
 			end
 		end
 	end
-	if last and sec.card and sec.card:IsShown() and last.row.kind == "toggle" and last.row.rule and not last.row.offNote then
-		last.row.rule:Hide()
+	if last and sec.card and sec.card:IsShown() and last.row.kind == "toggle" and last.row.rule then
+		local note = last.row.offNote
+		last.row.lastInPanel = not (note and note:IsShown())
+		if last.row.lastInPanel then last.row.rule:Hide() end
 	end
 	if (sec.fold and not flat) or sec.title then sec.y = sec.y + oy end
 	-- Where the section stands: its column (1 the leftmost), that column's

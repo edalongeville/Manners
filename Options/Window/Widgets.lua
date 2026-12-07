@@ -1366,6 +1366,24 @@ end
 
 -- A row that sits among other things (the header's master switch, the
 -- sidebar's simple view) is compact: no hairline, and not 40 px high.
+-- The room the On or Off word takes before the track: the longer of the two
+-- words in this language and its 8 px gap, never less than SW_WORD.
+local function WordRoom(row)
+	if row.wordless then return 0 end
+	local word = row.box.word
+	local on, off = ns.L["On"], ns.L["Off"]
+	if row.wordOn ~= on or row.wordOff ~= off then
+		local keep = word:GetText()
+		word:SetText(on)
+		local a = word:GetStringWidth()
+		word:SetText(off)
+		row.wordW = math.max(a, word:GetStringWidth())
+		word:SetText(keep)
+		row.wordOn, row.wordOff = on, off
+	end
+	return math.max(SW_WORD, math.ceil(row.wordW) + 8)
+end
+
 KIND.toggle = {
 	Build = function(row)
 		local hit = CreateFrame("Button", nil, row.frame)
@@ -1414,7 +1432,7 @@ KIND.toggle = {
 			row.icon:SetAlpha(row.off and 0.55 or 1)
 		end
 		row.icon:SetShown(image ~= nil)
-		row.rule:SetShown(not row.compact)
+		row.rule:SetShown(not row.compact and not row.lastInPanel)
 		row.textX = x
 		W.SwitchLook(row.box, Bind().Value(row.item) == true, row.off)
 		-- The header's switch is labelled by its own words ("Manners is on"):
@@ -1424,7 +1442,7 @@ KIND.toggle = {
 	end,
 	Layout = function(row, width)
 		local x = row.textX or 0
-		local room = math.max(1, width - x - SW_W - (row.wordless and 0 or SW_WORD) - 12)
+		local room = math.max(1, width - x - SW_W - WordRoom(row) - 12)
 		row.label:ClearAllPoints()
 		row.label:SetPoint("LEFT", row.hit, "LEFT", x, 0)
 		row.label:SetWidth(room)
@@ -1435,7 +1453,7 @@ KIND.toggle = {
 		row.fieldTop, row.fieldHeight = math.floor((h - SW_H) / 2), SW_H
 		return h
 	end,
-	Natural = function(row) return (row.textX or 0) + W.Measure(row.label) + SW_W + (row.wordless and 0 or SW_WORD) + 12 end,
+	Natural = function(row) return (row.textX or 0) + W.Measure(row.label) + SW_W + WordRoom(row) + 12 end,
 }
 
 ---------------------------------------------------------------------------
