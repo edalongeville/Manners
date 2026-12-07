@@ -196,7 +196,7 @@ mutate("Modules/Pets/Companion.lua",
        expect="after an emote that went at nobody the press is", script="runscenarios.py")
 
 mutate("Modules/Pets/Companion.lua",
-       "\tif type(me) ~= \"string\" or sender:find(me, 1, true) ~= 1 then return end\n",
+       "\tif type(me) ~= \"string\" or not (sender == me or sender == ns.UnitFullName(\"player\") or sender:sub(1, #me + 1) == me .. \"-\") then return end\n",
        "",
        "companion: somebody else's emote read as the echo of yours",
        expect="after an emote that went at nobody the press is", script="runscenarios.py")
