@@ -5,11 +5,11 @@
 local _, ns = ...
 
 ns.WhatsNew = {
-	{ version = "1.15.24", date = nil, sections = {
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Cure in a fight:|r the line and the tooltip say Shift-click or Ctrl-click when the cure somebody needs is the Shift or Ctrl one; somebody who joins mid-fight gets \"point at them and click\", not a button that is not there; attached under...",
-			"|cffff9a52Options window:|r a switch's row lights under the pointer; no stray line under a panel's last switch after a click; a long On or Off word no longer runs over the switch's label.",
-			"|cffff9a52Companion emote:|r your own thank to somebody, or a stranger's emote, is no longer taken for the companion emote missing its mark.",
+	{ version = "1.15.24", date = "7 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Cure in a fight:|r the line and the tooltip say Shift-click or Ctrl-click when the cure somebody needs is the Shift or Ctrl one; somebody who joins mid-fight gets \"point at them and click\", not a button that is not there; attached under...",
+			"|cffffd100Options window:|r a switch's row lights under the pointer; no stray line under a panel's last switch after a click; a long On or Off word no longer runs over the switch's label.",
+			"|cffffd100Companion emote:|r your own thank to somebody, or a stranger's emote, is no longer taken for the companion emote missing its mark.",
 		} },
 	} },
 	{ version = "1.15.23", date = "7 December 2026", sections = {

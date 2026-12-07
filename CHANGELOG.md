@@ -2,7 +2,9 @@
 
 ## 1.15.24
 
-### Fixes
+*7 December 2026*
+
+### Highlights
 - **Cure in a fight:** the line and the tooltip say Shift-click or Ctrl-click when the cure somebody needs is the
   Shift or Ctrl one; somebody who joins mid-fight gets "point at them and click", not a button that is not there;
   attached under the prompt, the row of person buttons no longer covers it.

@@ -68,10 +68,10 @@ mutate("Options/Window/Layout.lua",
        expect="general.newsNote1 is not folded", script=S)
 
 mutate("WhatsNew.lua",
-       "\t\t{ title = \"Fixes\", accent",
-       "\t\t{ title = \"Fixes-\", accent",
+       "\t\t{ title = \"Highlights\", accent",
+       "\t\t{ title = \"Highlights-\", accent",
        "whatsnew: a section's title that is not the changelog's",
-       expect="and the changelog says Fixes", script=S)
+       expect="and the changelog says Highlights", script=S)
 
 mutate("CHANGELOG.md",
        "*7 December 2026*\n\n### Highlights\n",
