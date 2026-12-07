@@ -399,9 +399,11 @@ do
 			if type(unit) == "string" and unit:find("^party%d$") then return false end
 			return exists(unit)
 		end)
-		ns.addon:Tick()
+		-- The pull's event comes before the lockdown, as on the client.
+		ns.addon:PLAYER_REGEN_DISABLED()
+		Mock.frameEvent("PLAYER_REGEN_DISABLED")
+		Mock.inCombat = true
 		Mock.runTimers(0)
-		pull(ns)
 		if header:GetAttribute("manners-party") ~= 0 then
 			fail(scenario, "alone, the header counts " .. tostring(header:GetAttribute("manners-party")))
 		end
