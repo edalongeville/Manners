@@ -71,14 +71,14 @@ mutate(CF,
        expect="cure-people: with the setting off no button is armed or lit", script=S)
 
 mutate(CF,
-       "\tif not key and slot.peopleOn and unit:find(\"^party%d$\") then",
+       "\tif not key and slot.peopleOn and unit:find(\"^party%d$\") and header and tonumber(unit:sub(6)) + 1 <= (header:GetAttribute(\"manners-party\") or 0) then",
        "\tif false then",
        "cure-people: the line still says point at and click",
        expect="cure-people: the line says click the person's button with no key, and keeps the key line with one", script=S)
 
 mutate(CF,
-       "\tif not key and slot.peopleOn and unit:find(\"^party%d$\") then",
-       "\tif slot.peopleOn and unit:find(\"^party%d$\") then",
+       "\tif not key and slot.peopleOn and unit:find(\"^party%d$\") and header and tonumber(unit:sub(6)) + 1 <= (header:GetAttribute(\"manners-party\") or 0) then",
+       "\tif slot.peopleOn and unit:find(\"^party%d$\") and header and tonumber(unit:sub(6)) + 1 <= (header:GetAttribute(\"manners-party\") or 0) then",
        "cure-people: the line drops a bound key",
        expect="cure-people: the line says click the person's button with no key, and keeps the key line with one", script=S)
 
