@@ -161,3 +161,36 @@ do
 		if not okBody then error(err, 0) end
 	end)
 end
+
+-- ------------------------------------------------------------------ W4
+-- The whole row of a switch is the target: a wash under the pointer says so.
+-- The tooltip's own scripts must not put that away, and a row greyed while the
+-- pointer rests on it lets go of the wash.
+do
+	local scenario = "window10-fix: a switch's row lights under the pointer, and not when greyed"
+	local path = "click.thankNotInGroup"
+	session(scenario, path, function(ns, UI)
+		local P = ns.db.profile.prompt
+		local row = UI.RowFor(path)
+		if not (row and row.wash and row.hit and row.kind == "toggle") or row.off then
+			fail(scenario, "SKIPPED -- " .. path .. " is not a live switch with a wash")
+			return
+		end
+		local enter, leave = row.hit:GetScript("OnEnter"), row.hit:GetScript("OnLeave")
+		enter(row.hit)
+		if not shown(row.wash) then fail(scenario, "the pointer on a switch's row lights no wash") end
+		leave(row.hit)
+		if shown(row.wash) then fail(scenario, "the pointer gone, the wash stays") end
+		enter(row.hit)
+		P.thankEmote, P.thankWhisper = false, false
+		ns.RefreshOptionsDisplay()
+		if not row.off then
+			fail(scenario, "SKIPPED -- with both thanks off the row is not greyed")
+		elseif shown(row.wash) then
+			fail(scenario, "greyed under the pointer, the row keeps its wash")
+		end
+		leave(row.hit)
+		P.thankEmote = true
+		ns.RefreshOptionsDisplay()
+	end, function(ns) ns.db.profile.prompt.thankEmote = true end)
+end

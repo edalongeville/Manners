@@ -21,3 +21,15 @@ mutate("Options/Window/Widgets.lua",
        "\treturn SW_WORD\n",
        "window10: a long word given no room",
        expect="the word Desactivado starts at", script=S)
+
+mutate("Options/Window/Widgets.lua",
+       "\t\tW.Tip(hit, row)\n\t\thit:HookScript(\"OnEnter\", function()\n\t\t\trow.hot = true\n\t\t\trow.wash:SetShown(not row.off and not row.compact)\n\t\tend)\n\t\thit:HookScript(\"OnLeave\", function()\n\t\t\trow.hot = false\n\t\t\trow.wash:Hide()\n\t\tend)\n",
+       "\t\thit:HookScript(\"OnEnter\", function()\n\t\t\trow.hot = true\n\t\t\trow.wash:SetShown(not row.off and not row.compact)\n\t\tend)\n\t\thit:HookScript(\"OnLeave\", function()\n\t\t\trow.hot = false\n\t\t\trow.wash:Hide()\n\t\tend)\n\t\tW.Tip(hit, row)\n",
+       "window10: the tooltip's scripts put the row's hover away",
+       expect="the pointer on a switch's row lights no wash", script=S)
+
+mutate("Options/Window/Widgets.lua",
+       "\t\trow.wash:SetShown(row.hot == true and not row.off and not row.compact)\n",
+       "",
+       "window10: a row greyed under the pointer keeps its wash",
+       expect="greyed under the pointer, the row keeps its wash", script=S)

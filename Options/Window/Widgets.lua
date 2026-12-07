@@ -1410,6 +1410,8 @@ KIND.toggle = {
 		row.wash:SetPoint("TOPLEFT", hit, "TOPLEFT", -6, 0)
 		row.wash:SetPoint("BOTTOMRIGHT", hit, "BOTTOMRIGHT", 6, 0)
 		row.wash:Hide()
+		-- The tooltip first: its SetScript would put away a hook made before it.
+		W.Tip(hit, row)
 		hit:HookScript("OnEnter", function()
 			row.hot = true
 			row.wash:SetShown(not row.off and not row.compact)
@@ -1418,7 +1420,6 @@ KIND.toggle = {
 			row.hot = false
 			row.wash:Hide()
 		end)
-		W.Tip(hit, row)
 		row.hit = hit
 	end,
 	Refresh = function(row)
@@ -1433,6 +1434,7 @@ KIND.toggle = {
 		end
 		row.icon:SetShown(image ~= nil)
 		row.rule:SetShown(not row.compact and not row.lastInPanel)
+		row.wash:SetShown(row.hot == true and not row.off and not row.compact)
 		row.textX = x
 		W.SwitchLook(row.box, Bind().Value(row.item) == true, row.off)
 		-- The header's switch is labelled by its own words ("Manners is on"):
