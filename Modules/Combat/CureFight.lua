@@ -1079,8 +1079,8 @@ local SNIPPET = [=[
 
 -- How many person buttons a fight shows: you and each party member there is;
 -- none alone (the cure button itself lands on you) and none in a raid (the
--- list is keyed by raidN there). Written on the header out of combat only: at
--- every scan and at the pull, before the lockdown.
+-- list is keyed by raidN there). Written on the header out of combat only: when
+-- the buttons are armed and at the pull, before the lockdown.
 local function SyncParty()
 	if not header or InCombatLockdown() then return end
 	local count = 0
@@ -1414,7 +1414,6 @@ function CureFight:Wanted()
 	if slots[1].button == nil and (db.prompt.cureFight ~= true or not ns.ClassHasCures() or ns.CureFightSpells() == nil) then
 		return false
 	end
-	SyncParty()
 	local changed = dirtyRefresh
 	if not changed then
 		local on = CureFight.Applies(db) and true or false
