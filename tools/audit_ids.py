@@ -121,6 +121,12 @@ CLASS_BIT = {"WARRIOR": 1, "PALADIN": 2, "HUNTER": 4, "ROGUE": 8, "PRIEST": 16, 
 BUILD_OVERRIDE = {}
 
 
+def default_cache():
+    """Where the CSVs are cached: one folder for every tool that reads them, on every
+    system (a runner has no TEMP: tools that read it there looked in ./ and found nothing)."""
+    return os.environ.get("MANNERS_AUDIT_CACHE") or os.path.join(tempfile.gettempdir(), "manners-audit-cache")
+
+
 def build_for(flavour):
     if flavour in BUILD_OVERRIDE:
         return BUILD_OVERRIDE[flavour]
@@ -1920,7 +1926,7 @@ def selftest(cache, offline):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--client", action="append", choices=FLAVOURS, help="a client (repeatable); default all five")
-    ap.add_argument("--cache", default=os.environ.get("MANNERS_AUDIT_CACHE") or os.path.join(tempfile.gettempdir(), "manners-audit-cache"))
+    ap.add_argument("--cache", default=default_cache())
     ap.add_argument("--offline", action="store_true", help="download nothing")
     ap.add_argument("--fetch-only", action="store_true", help="fill the cache and stop")
     ap.add_argument("--notes", action="store_true", help="also print NOTE lines")

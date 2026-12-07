@@ -16,6 +16,7 @@ import csv
 import glob
 import os
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "Modules", "Combat", "ImpairData.lua")
@@ -69,7 +70,8 @@ def render(cache):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--cache", default=os.path.join(os.environ.get("TEMP", "."), "manners-audit-cache"))
+    parser.add_argument("--cache", default=os.environ.get("MANNERS_AUDIT_CACHE")
+                        or os.path.join(tempfile.gettempdir(), "manners-audit-cache"))
     args = parser.parse_args()
     text = render(args.cache)
     if args.check:

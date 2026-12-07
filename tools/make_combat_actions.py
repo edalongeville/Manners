@@ -9,6 +9,7 @@ import argparse
 import os
 import re
 import sys
+import tempfile
 
 from audit_combat import owners, index_rows
 from audit_ids import Client, FLAVOURS, build_for, num
@@ -354,7 +355,7 @@ def render(data):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--cache", default=os.environ.get("MANNERS_AUDIT_CACHE")
-                        or os.path.join(os.environ.get("TEMP", "/tmp"), "manners-audit-cache"))
+                        or os.path.join(tempfile.gettempdir(), "manners-audit-cache"))
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     data = {flavour: action_rows(flavour, args.cache) for flavour in FLAVOURS}

@@ -346,8 +346,7 @@ def render(cache):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="exit 1 when Consumables.lua is not what the tables give")
-    parser.add_argument("--cache", default=os.environ.get("MANNERS_AUDIT_CACHE")
-                        or os.path.join(os.environ.get("TEMP", "."), "manners-audit-cache"))
+    parser.add_argument("--cache", default=audit_ids.default_cache())
     args = parser.parse_args()
     text = render(args.cache)
     if args.check:

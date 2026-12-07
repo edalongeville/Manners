@@ -159,10 +159,7 @@ def render(trees):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--check", action="store_true", help="exit 1 when Talents.lua is not what the tables give")
-    default = os.path.join(os.environ.get("TEMP", "."), "manners-audit-cache")
-    if not os.path.isdir(default) and os.environ.get("LOCALAPPDATA"):
-        default = os.path.join(os.environ["LOCALAPPDATA"], "Temp", "manners-audit-cache")
-    parser.add_argument("--cache", default=default)
+    parser.add_argument("--cache", default=audit_ids.default_cache())
     args = parser.parse_args()
     trees, dropped, problems = read(args.cache)
     for p in problems:
