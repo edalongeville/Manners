@@ -5,6 +5,11 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.23", date = "7 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Cure in a fight:|r each person in your party who needs your cure now gets a small button of their own with their name above the cure button, and a click on it cures that person.",
+		} },
+	} },
 	{ version = "1.15.22", date = "6 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100A tidier options window:|r smaller text and tighter rows, every group of settings on a panel of its own, dropdowns that line up, smooth round switches, sliders with a round knob and a filled rail, and tabs as plain words with a gold line under...",
@@ -21,36 +26,6 @@ ns.WhatsNew = {
 		} },
 		{ title = "Fixes", accent = "ff9a52", entries = {
 			"|cffff9a52Oath of Light (WoW Forever):|r now lasts an hour, as the game's latest build says, so it is offered again at the right time.",
-		} },
-	} },
-	{ version = "1.15.19", date = "6 December 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100A new options menu.|r A sidebar in three groups (Buffing, The prompt, Optional modules) with Profiles and Diagnostics fixed at the foot, a labelled switch on each module's row, and a flat, calmer look.",
-			"|cffffd100Home|r shows the prompt as it is now, with |cffffffffShow the prompt|r and |cffffffffMove|r, then Quick setup, the key and action bar, the favour ledger, chat and minimap, and the release notes.",
-			"|cffffd100The Prompt look studio|r (Prompt look): eight tabs under a sample of your prompt that changes as you choose: Look, Colour, Text and words, Icon and key, Size and place, Alerts, Waiting list, Tooltip.",
-			"|cffffd100Diagnostics|r says right now why Manners is quiet or running, step by step, and has tabs for what Manners sees, the errors, the full report and the tools.",
-			"|cffffd100Achievements|r has its own page: rank and figures, what you earned lately, and a card grid you can filter and sort.",
-			"|cffffd100The move editor|r (Move): drag the prompt and its frames on screen, attach a frame to the prompt so it moves along, pick |cffffffffWhere it sits|r from presets, scale, centre across the screen; |cffffffffH|r hides the bar.",
-		} },
-		{ title = "In a fight", accent = "7cc4ff", entries = {
-			"Each healing or defensive action you turned on can light at a health line of its own (Combat, When an action is needed): Blessing of Protection at 25%, Lay on Hands at 20%, Divine Intervention at 10%.",
-		} },
-		{ title = "What I say", accent = "7cc4ff", entries = {
-			"|cffffffffIn character|r has about 215 new lines, where the same line came round most: each WoW Forever blessing and buff, every class that gives one, thanks for each spell given to you, a hunter's words to the pet, and kin.",
-		} },
-		{ title = "Look", accent = "7cc4ff", entries = {
-			"Four fonts come with Manners for the prompt (Look, Text, Font): Cinzel, Alegreya, MedievalSharp and IM Fell English, on English, German, French, Spanish, Italian and Portuguese clients.",
-			"The pictures on the look cards (Look, Panel style) are drawn twice as sharp.",
-			"Arcane Mage: the reason line no longer runs onto the pale glow at the foot of its dark well.",
-		} },
-		{ title = "My own buffs", accent = "7cc4ff", entries = {
-			"Dampen Magic, Amplify Magic and Ice Barrier each have their own |cffffffffonly when an enemy is near|r switch, under each spell, in place of one for all three.",
-		} },
-		{ title = "WoW Forever", accent = "7cc4ff", entries = {
-			"|cffffffffLeave a campsite's Boosted Stamina, Intellect or Spirit alone|r (Who to buff, Other people's buffs) is now on: a campsite's buff stays on whoever sat down for it.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Achievements:|r |cffffffffNot started|r no longer overlaps |cffffffffIn progress|r, and sorting by name no longer shows where a hidden achievement sits in the list.",
 		} },
 	} },
 }
