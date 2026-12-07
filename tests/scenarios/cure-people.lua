@@ -21,7 +21,7 @@ local WHO = { "player", "party1", "party2", "party3", "party4" }
 local MOTW, CURE_POISON, REMOVE_CURSE = 1126, 8946, 2782
 local NAMES = { [1126] = "Mark of the Wild", [8946] = "Cure Poison", [2782] = "Remove Curse" }
 local TOUCHED = { "IsSpellKnown", "IsPlayerSpell", "UnitInParty", "C_UnitAuras", "C_Spell", "UnitIsUnit",
-	"UnitGUID", "UnitCanAssist" }
+	"UnitGUID", "UnitCanAssist", "UnitExists" }
 
 -- One session: a druid in a party of four on Classic Era; env.key binds a key.
 local function with(scenario, env, body)
@@ -372,4 +372,43 @@ do
 		if row(s) ~= "00100" then fail(s, "not lit once they came back into reach: " .. tostring(row(s))) end
 	end)
 	Mock.rangeByUnit = nil
+end
+
+-- Only you and the party there is at the pull get a button on the screen: an
+-- unseen button nobody could need would only stand in the way of a click.
+do
+	local scenario = "cure-people: only the party there is gets buttons, none alone"
+	with(scenario, {}, function(ns)
+		pull(ns)
+		local header = ns.CureFight:Header()
+		if header:GetAttribute("manners-party") ~= 4 then
+			fail(scenario, "the header counts " .. tostring(header:GetAttribute("manners-party")) .. " people, wanted 4 (you and three)")
+		end
+		for n = 1, 5 do
+			local b = person(1, n)
+			if not b then
+				fail(scenario, "no button " .. n)
+			elseif b:IsShown() ~= (n <= 4) then
+				fail(scenario, "button " .. n .. " shown: " .. tostring(b:IsShown()))
+			end
+		end
+		release(ns)
+		Mock.groupSize = 0
+		local exists = UnitExists
+		rawset(_G, "UnitExists", function(unit)
+			if type(unit) == "string" and unit:find("^party%d$") then return false end
+			return exists(unit)
+		end)
+		ns.addon:Tick()
+		Mock.runTimers(0)
+		pull(ns)
+		if header:GetAttribute("manners-party") ~= 0 then
+			fail(scenario, "alone, the header counts " .. tostring(header:GetAttribute("manners-party")))
+		end
+		for n = 1, 5 do
+			local b = person(1, n)
+			if b and b:IsShown() then fail(scenario, "alone, button " .. n .. " is on the screen") end
+		end
+		release(ns)
+	end)
 end

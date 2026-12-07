@@ -93,3 +93,15 @@ mutate(CF,
        "\t\t\t\tperson.modText:SetText(\"\")\n",
        "cure-people: a person's button does not say Shift",
        expect="cure-people: the Shift cure of the first button is mirrored on its people's buttons", script=S)
+
+mutate(CF,
+       "\t\t\tif plain(UnitExists(PARTY[n])) == true then count = n + 1 end\n",
+       "\t\t\tcount = 5\n",
+       "cure-people: every person's button is shown, party or not",
+       expect="cure-people: only the party there is gets buttons, none alone", script=S)
+
+mutate(CF,
+       "\t\t\tif people and n <= party then a:Show(true) else a:Hide(true) end\n",
+       "\t\t\tif people then a:Show(true) else a:Hide(true) end\n",
+       "cure-people: the header shows a button for nobody",
+       expect="cure-people: only the party there is gets buttons, none alone", script=S)

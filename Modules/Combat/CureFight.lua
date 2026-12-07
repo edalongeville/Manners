@@ -58,7 +58,9 @@
 -- Pick makes): alpha 1, the cure's icon and the short name along its bottom edge,
 -- with Shift or Ctrl on it when that is the modifier of the cure they need. Dark
 -- again when the debuff goes and at the release. In a raid the list is keyed by
--- raidN, so only your own button lights there. Off, none is armed or lit.
+-- raidN, so none is shown there, and none while you are alone: the header shows
+-- only you and as many party members as there were at the pull (manners-party).
+-- Off, none is armed or lit.
 --
 -- WHAT MOVES IN A FIGHT, AND WHAT DOES IT
 --
@@ -1058,19 +1060,37 @@ local SNIPPET = [=[
 			two:Hide(true)
 		end
 	end
-	-- The person buttons of each: the same test, and manners-people.
+	-- The person buttons of each: the same test, and manners-people; only as
+	-- many as the party held at the pull (manners-party), so no button nobody
+	-- could need stands in the way of a click.
 	local people = on and self:GetAttribute("manners-people")
+	local party = people and self:GetAttribute("manners-party") or 0
 	for n = 1, 5 do
 		local a = self:GetFrameRef("who1_" .. n)
 		if a then
-			if people then a:Show(true) else a:Hide(true) end
+			if people and n <= party then a:Show(true) else a:Hide(true) end
 		end
 		local b = self:GetFrameRef("who2_" .. n)
 		if b then
-			if people and self:GetAttribute("manners-two") then b:Show(true) else b:Hide(true) end
+			if people and n <= party and self:GetAttribute("manners-two") then b:Show(true) else b:Hide(true) end
 		end
 	end
 ]=]
+
+-- How many person buttons a fight shows: you and each party member there is;
+-- none alone (the cure button itself lands on you) and none in a raid (the
+-- list is keyed by raidN there). Written on the header out of combat only: at
+-- every scan and at the pull, before the lockdown.
+local function SyncParty()
+	if not header or InCombatLockdown() then return end
+	local count = 0
+	if plain(IsInRaid and IsInRaid()) ~= true then
+		for n = 1, 4 do
+			if plain(UnitExists(PARTY[n])) == true then count = n + 1 end
+		end
+	end
+	if header:GetAttribute("manners-party") ~= count then header:SetAttribute("manners-party", count) end
+end
 
 -- A slot's five person buttons, made out of combat with the slot's button: each
 -- hidden, at alpha 0, with a cover of its own over it (the cure button's rule),
@@ -1217,6 +1237,7 @@ function CureFight:Create(index)
 			made2:SetAttribute("_onstate-" .. STATE, SNIPPET)
 			_G.RegisterStateDriver(made2, STATE, DRIVER)
 			made2:SetAttribute("manners-people", false)
+			made2:SetAttribute("manners-party", 0)
 			header = made2
 		end
 	end
@@ -1368,6 +1389,7 @@ function CureFight:Refresh()
 	placedPeople = people
 	if header then
 		if header:GetAttribute("manners-people") ~= people then header:SetAttribute("manners-people", people) end
+		SyncParty()
 		if header:GetAttribute("manners-on") ~= true then header:SetAttribute("manners-on", true) end
 		if header:GetAttribute("manners-two") ~= each then header:SetAttribute("manners-two", each) end
 		if header:GetAttribute("state-" .. STATE) ~= "peace" then header:SetAttribute("state-" .. STATE, "peace") end
@@ -1392,6 +1414,7 @@ function CureFight:Wanted()
 	if slots[1].button == nil and (db.prompt.cureFight ~= true or not ns.ClassHasCures() or ns.CureFightSpells() == nil) then
 		return false
 	end
+	SyncParty()
 	local changed = dirtyRefresh
 	if not changed then
 		local on = CureFight.Applies(db) and true or false
@@ -1417,6 +1440,7 @@ end
 -- The pull, before the lockdown: who is read, and the fight's events.
 local function Pull()
 	if not (settledOn and slots[1].button) then return end
+	SyncParty()
 	for index = 1, 2 do
 		local slot = slots[index]
 		if slot.button then
