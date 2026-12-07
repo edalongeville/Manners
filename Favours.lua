@@ -52,22 +52,32 @@ ns.castWatch = { armed = false, seen = 0, named = 0, late = 0, several = 0, none
 -- the trail. Manners makes one emote per favour; two echoes show the game, or
 -- something else, made a second one.
 do
-	local watch, watching
+	local watch
+	local open = {} -- the watches still counting, oldest first
 	local function Echo(_, _, text, sender)
-		if not watching then return end
+		if #open == 0 then return end
 		text, sender = plain(text), plain(sender)
 		if type(text) ~= "string" or type(sender) ~= "string" then return end
 		local me = plain(UnitName("player"))
-		if type(me) ~= "string" or sender:find(me, 1, true) ~= 1 then return end
-		watching.echoes = watching.echoes + 1
-		if text:find(watching.short, 1, true) then watching.named = watching.named + 1 end
+		if type(me) ~= "string" or not (sender == me or sender == ns.UnitFullName("player") or sender:sub(1, #me + 1) == me .. "-") then return end
+		-- An echo belongs to the thank whose name it holds, else to the newest.
+		local mine = open[#open]
+		for i = 1, #open do
+			if text:find(open[i].short, 1, true) then mine = open[i] break end
+		end
+		mine.echoes = mine.echoes + 1
+		if text:find(mine.short, 1, true) then mine.named = mine.named + 1 end
 	end
 	local function Done(mine)
-		if watching ~= mine then return end
-		watching = nil
-		if watch then watch:UnregisterEvent("CHAT_MSG_TEXT_EMOTE") end
-		ns.Trail("thank", ("thanked with an emote; the game echoed %d emote(s) of yours in 3 s, %d naming them")
-			:format(mine.echoes, mine.named), mine.name)
+		for i = 1, #open do
+			if open[i] == mine then
+				table.remove(open, i)
+				if #open == 0 and watch then watch:UnregisterEvent("CHAT_MSG_TEXT_EMOTE") end
+				ns.Trail("thank", ("thanked with an emote; the game echoed %d emote(s) of yours in 3 s, %d naming them")
+					:format(mine.echoes, mine.named), mine.name)
+				return
+			end
+		end
 	end
 	function ns.WatchThankEcho(name)
 		if type(name) ~= "string" then return end
@@ -77,9 +87,8 @@ do
 			watch = CreateFrame("Frame")
 			watch:SetScript("OnEvent", function(...) ns.Guard("thank echo", Echo, ...) end)
 		end
-		if watching then Done(watching) end
 		local mine = { name = name, short = name:match("^[^%- ]+") or name, echoes = 0, named = 0 }
-		watching = mine
+		open[#open + 1] = mine
 		watch:RegisterEvent("CHAT_MSG_TEXT_EMOTE")
 		timer.After(3, function() ns.Guard("thank echo", Done, mine) end)
 	end

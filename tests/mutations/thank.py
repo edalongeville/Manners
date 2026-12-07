@@ -322,12 +322,12 @@ mutate("Favours.lua",
        "thank: the echo of a thank is not watched",
        expect="two echoes of your own, one stranger's", script=S)
 mutate("Favours.lua",
-       "\t\tif type(me) ~= \"string\" or sender:find(me, 1, true) ~= 1 then return end\n\t\twatching.echoes",
-       "\t\twatching.echoes",
+       "\t\tif type(me) ~= \"string\" or not (sender == me or sender == ns.UnitFullName(\"player\") or sender:sub(1, #me + 1) == me .. \"-\") then return end\n",
+       "",
        "thank: a stranger's emote is counted as an echo of yours",
        expect="two echoes of your own, one stranger's", script=S)
 mutate("Favours.lua",
-       "\t\twatching.echoes = watching.echoes + 1\n",
+       "\t\tmine.echoes = mine.echoes + 1\n",
        "",
        "thank: echoes are not counted",
        expect="two echoes of your own, one stranger's", script=S)

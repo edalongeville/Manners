@@ -479,7 +479,9 @@ local function Echo(_, _, text, sender)
 	end
 	if type(text) ~= "string" or type(sender) ~= "string" then return end
 	local me = plain(UnitName("player"))
-	if type(me) ~= "string" or sender:find(me, 1, true) ~= 1 then return end
+	if type(me) ~= "string" or not (sender == me or sender == ns.UnitFullName("player") or sender:sub(1, #me + 1) == me .. "-") then return end
+	-- An echo that names somebody else is another emote of yours: keep listening.
+	if not text:find(aim.name, 1, true) and (text:match("^You%s+(.*)") or ""):find("%u") then return end
 	aim.untilAt = nil
 	aimWatch:UnregisterEvent("CHAT_MSG_TEXT_EMOTE")
 	if text:find(aim.name, 1, true) then
