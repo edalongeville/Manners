@@ -339,6 +339,14 @@ function Battle.Lines(now)
 	else
 		out[#out + 1] = L["|cffffd100battleground|r -- your team is offered while you are out of combat, and only within reach"]
 	end
+	-- Forever hides the team's buffs for the whole match (clients.md): with this
+	-- switch on, nobody of the team is offered, and the player is told why.
+	local f = db.filters
+	if Battle.On("team") and ns.caps and ns.caps.hasSecrets and type(f) == "table"
+		and f.verifiedOnly == true and f.whenBuffed ~= "always" then
+		out[#out + 1] = L["|cffffd100battleground|r -- the game hides your team's buffs here, and %s is on: nobody of your team is offered"]
+			:format(name(L["Don't offer when the game hides their buffs"]))
+	end
 	if db.speech and db.speech.enabled == true and not Battle.On("speak") then
 		out[#out + 1] = L["|cffffd100battleground|r -- nothing is said here: %s is off"]:format(name(L["Say my line there"]))
 	end
