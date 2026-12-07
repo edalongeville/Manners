@@ -797,6 +797,7 @@ ns.WindowLayout = {
 					{ "appearance.cureFightKey", indent = true },
 					{ "appearance.cureFightPromptKey", indent = true },
 					{ "appearance.cureFightEach", indent = true },
+					{ "appearance.cureFightPeople", indent = true },
 					{ "appearance.cureFightKey2", indent = true },
 					{ "appearance.cureFightPlain", indent = true },
 					{ "appearance.cureFightShift", indent = true },
@@ -1356,6 +1357,7 @@ ns.WindowLayout = {
 		["appearance.cureFightPromptKey"] = L["cure prompt same key fight dispel decurse"],
 		["appearance.fightKeySpell"] = L["fight combat key spell shield heal barrier cast shift ctrl modifier self"],
 		["appearance.cureFightEach"] = L["cure each second button druid poison curse fight"],
+		["appearance.cureFightPeople"] = L["cure each person party member button name fight dispel decurse"],
 		["appearance.cureFightPlain"] = L["cure plain press modifier fight"],
 		["appearance.cureFightShift"] = L["cure shift press modifier fight"],
 		["appearance.cureFightCtrl"] = L["cure control ctrl press modifier fight"],
@@ -1448,6 +1450,7 @@ ns.WindowLayout = {
 		["appearance.cureFightKey"] = "appearance.cureFight",
 		["appearance.cureFightPromptKey"] = "appearance.cureFight",
 		["appearance.cureFightEach"] = "appearance.cureFight",
+		["appearance.cureFightPeople"] = "appearance.cureFight",
 		["appearance.cureFightKey2"] = "appearance.cureFightEach",
 		["appearance.cureFightPlain"] = "appearance.cureFight",
 		["appearance.cureFightShift"] = "appearance.cureFight",
@@ -1465,6 +1468,9 @@ ns.WindowLayout = {
 			return ns.CureLearned and ns.CureLearned()
 		end,
 		["appearance.cureFightPromptKey"] = function()
+			return ns.CureLearned and ns.CureLearned()
+		end,
+		["appearance.cureFightPeople"] = function()
 			return ns.CureLearned and ns.CureLearned()
 		end,
 		["appearance.cureFightEach"] = function()

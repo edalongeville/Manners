@@ -63,7 +63,7 @@ local ORDER = {
 	"posHeader", "scale", "alpha", "width", "height",
 	"styleHeader", "classLook", "style", "lookHeader", "classicArt", "classicArtNote", "keycap", "bgColor", "accentByReason", "reasonPalette", "accentColor",
 	"accentMode", "accentDead",
-	"attentionHeader", "flashStyle", "effects", "hideInFight", "fightRota", "fightKeySpell", "fightKeyWho", "fightKeyShift", "fightKeyShiftWho", "fightKeyCtrl", "fightKeyCtrlWho", "breakFree", "breakFreeKey", "mendInFight", "mendInFightKey", "fightButtons", "cureFight", "cureFightEach", "cureFightKey", "cureFightPromptKey", "cureFightKey2", "cureFightPlain", "cureFightShift", "cureFightCtrl", "reactiveWards", "soundHeader", "soundEnabled", "soundFile",
+	"attentionHeader", "flashStyle", "effects", "hideInFight", "fightRota", "fightKeySpell", "fightKeyWho", "fightKeyShift", "fightKeyShiftWho", "fightKeyCtrl", "fightKeyCtrlWho", "breakFree", "breakFreeKey", "mendInFight", "mendInFightKey", "fightButtons", "cureFight", "cureFightPeople", "cureFightEach", "cureFightKey", "cureFightPromptKey", "cureFightKey2", "cureFightPlain", "cureFightShift", "cureFightCtrl", "reactiveWards", "soundHeader", "soundEnabled", "soundFile",
 	"soundOwedOnly", "noSound", "peekOnChange",
 	"tooltipHeader", "tooltip", "tooltipPosition", "legend", "screenMap", "tryAlert",
 	"textHeader", "font", "fontSize", "fontColor", "classColor", "textShadow", "showSub", "showGuild",

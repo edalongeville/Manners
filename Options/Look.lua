@@ -688,6 +688,25 @@ function Page.BuildLookTab()
 					if ns.CureFight then ns.Guard("cure in a fight", ns.CureFight.Refresh, ns.CureFight) end
 				end,
 			},
+			-- In a fight, a small button for each person in the party who needs the
+			-- cure (Modules/Combat/CureFight.lua).
+			cureFightPeople = {
+				type = "toggle",
+				name = L["A button for each person in my party"],
+				desc = L["In a fight, each person in your party who needs your cure gets a small button with their name beside the cure button, and a click on it cures that person. Off: only the cure button, which casts at your target or at you. A change made in a fight counts from the next one."],
+				order = 32.4912,
+				width = "full",
+				hidden = function()
+					return not ns.CureFight or not (ns.ClassHasCures() and ns.CureLearned())
+						or P().cureFight ~= true
+				end,
+				disabled = function() return InCombatLockdown() end,
+				get = pGet,
+				set = function(info, value)
+					pSet(info, value)
+					if ns.CureFight then ns.Guard("cure in a fight", ns.CureFight.Refresh, ns.CureFight) end
+				end,
+			},
 			cureFightKey = {
 				type = "keybinding",
 				name = L["Key for my cure in a fight"],

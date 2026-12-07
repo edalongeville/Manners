@@ -48,6 +48,7 @@ local RESET_MODULE_PATH = {
 	["prompt.breakFree"] = "combat",
 	["prompt.cureFight"] = "combat",
 	["prompt.cureFightEach"] = "combat",
+	["prompt.cureFightPeople"] = "combat",
 	["prompt.cureFightMods"] = "combat",
 	["prompt.cureFightPromptKey"] = "combat",
 	["prompt.fightKeyPicks"] = "combat",
@@ -81,7 +82,7 @@ Page.RESET = {
 		"sources.owed", "sources.group", "sources.pets", "sources.share", "sources.strangers", "sources.strangerPets", "sources.asked",
 		"sources.res", "sources.resStrangers",
 		"sources.cures", "sources.curesStrangers", "sources.curesSelf", "filters.cureSeconds", "prompt.cureFight", "prompt.cureFightEach",
-		"prompt.cureFightPromptKey",
+		"prompt.cureFightPromptKey", "prompt.cureFightPeople",
 		"filters.proximity", "filters.restingOnly", "groupBuffs.use", "groupBuffs.atLeast", "groupBuffs.lowStock", "groupBuffs.restNote", "filters.skipRaidGroups",
 		"buff.leaveBlessed",
 		"buff.detectPassers",
@@ -306,7 +307,7 @@ Page.RESET.combat = {
 	"prompt.hideInFight", "prompt.fightRota",
 	"prompt.breakFree", "beast.fightMend", "prompt.cureFight", "prompt.cureFightEach",
 	"prompt.cureFightMods", "prompt.reactiveWards", "prompt.fightButtons",
-	"prompt.cureFightPromptKey", "prompt.fightKeyPicks", "prompt.fightKeyWho",
+	"prompt.cureFightPromptKey", "prompt.cureFightPeople", "prompt.fightKeyPicks", "prompt.fightKeyWho",
 	keep = ModuleKeeps,
 	after = function()
 		restyleAndMacro()

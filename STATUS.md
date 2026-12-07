@@ -45,6 +45,10 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## State
 
+- **Unreleased, branch `curepeople` (issue 113):** a button for each person in the party for the fight's cure
+  (`prompt.cureFightPeople`, on; `MannersCureWho<slot>_<n>`, shown by the cure's own header, lit by Lua from
+  `needy`; `tests/scenarios/cure-people.lua`). Whether the client lets a click on a Lua-lit secure button cast
+  at its `unit` in a fight is a game-only question: a report with `/manners debug` settles it.
 - **Released:** 1.15.19 (6 December 2026), on all five clients through
   CurseForge, Wago and GitHub. `CHANGELOG.md` says what each version brought.
 - **The owner does not test in the game** (21 November). The code is taken as

@@ -129,6 +129,10 @@ slot shows its icon, cooldown and range.
 **In a fight** the game freezes secure buttons, so the prompt keeps what it
 held at the pull and casts nothing new. The fight's own buttons (cures, Will
 of the Forsaken, Mend Pet, the combat prompt) come with **Manners: Combat**.
+With the cure button on, each person in your party who needs your cure gets a
+small button of their own with their name above the cure button (below the
+second cure's), and a click on it cures that person; *A button for each person
+in my party* turns that off. In a raid only your own button is there.
 With *In a fight where the prompt holds nothing, its key casts my cure* on (off
 by default), the prompt's own key casts your cure in a fight that starts with
 nobody to buff.

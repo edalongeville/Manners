@@ -395,7 +395,7 @@ local EXPECTED = {
 		"sources.pets", "sources.share", "sources.strangers", "sources.strangerPets", "sources.asked", "filters.proximity",
 		-- Resurrection and cures stay on Who; request services have their own page.
 		"sources.res", "sources.resStrangers", "sources.cures", "sources.curesStrangers", "sources.curesSelf", "filters.cureSeconds", "prompt.cureFight", "prompt.cureFightEach",
-		"prompt.cureFightPromptKey",
+		"prompt.cureFightPromptKey", "prompt.cureFightPeople",
 		"filters.restingOnly", "groupBuffs.use",
 		"groupBuffs.atLeast", "groupBuffs.lowStock", "groupBuffs.restNote", "filters.skipRaidGroups", "priority.target", "priority.friends",
 		"priority.readyCheck", "priority.revived", "priority.self",
@@ -472,7 +472,7 @@ local EXPECTED = {
 		"prompt.hideInFight", "prompt.fightRota",
 		"prompt.breakFree", "beast.fightMend", "prompt.cureFight", "prompt.cureFightEach",
 		"prompt.cureFightMods", "prompt.reactiveWards", "prompt.fightButtons",
-		"prompt.cureFightPromptKey", "prompt.fightKeyPicks", "prompt.fightKeyWho",
+		"prompt.cureFightPromptKey", "prompt.cureFightPeople", "prompt.fightKeyPicks", "prompt.fightKeyWho",
 	},
 	-- Not a page of the window: the old dialog's Advanced tab, which the
 	-- window falls back to (Register.lua). Its reset is the old one's

@@ -65,6 +65,7 @@ end
 --   env.owe         a person on a nameplate the prompt owes a buff
 --   env.raid        { size, names } a raid of that many, in place of the party
 --   env.single      "A button for each cure" off: one button, Shift for the second
+--   env.noPeople    "A button for each person in my party" off: the line says point at
 --   env.dispelList  the stub C_UnitAuras has the game's own list of the debuffs
 --                   you can remove (GetUnitAuraInstanceIDs, "HARMFUL|RAID"):
 --                   world.listSecret withholds it, world.listReads counts it
@@ -195,6 +196,7 @@ local function with(scenario, env, body)
 		if env.off then ns.db.profile.prompt.cureFight = false
 		elseif not env.keep then ns.db.profile.prompt.cureFight = true end
 		if env.single then ns.db.profile.prompt.cureFightEach = false end
+		if env.noPeople then ns.db.profile.prompt.cureFightPeople = false end
 		ns.Guard("probe", ns.ProbeCapabilities)
 		Mock.bindings = Mock.bindings or {}
 		if env.key ~= false then Mock.bindings[env.key or "F"] = COMMAND end
@@ -566,7 +568,7 @@ with("curefight: the key line names Shift for the second cure", { single = true 
 	if curse ~= "point at Gwen and press F" then fail(scenario, "for a curse the key line reads " .. curse) end
 	release(ns)
 end)
-with("curefight: the key line names Shift for the second cure", { single = true, key = false }, function(ns, world)
+with("curefight: the key line names Shift for the second cure", { single = true, key = false, noPeople = true }, function(ns, world)
 	local scenario = "curefight: the key line names Shift for the second cure"
 	world.debuffs.party1 = { debuff("Poison", 30) }
 	pull(ns)

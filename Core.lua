@@ -911,6 +911,10 @@ local defaults = {
 			-- first, each shown only for the kinds its cure takes off. Off: one
 			-- button, the second cure on Shift (Prompt/CureFight.lua).
 			cureFightEach = true,
+			-- In a fight, a small button for each person in the party who needs
+			-- the cure (five a cure button: you and party1 to party4), a click
+			-- cures that person (Modules/Combat/CureFight.lua).
+			cureFightPeople = true,
 			-- A cure assigned to Plain, Shift or Ctrl by the Combat module.
 			-- Kept per class because profiles are shared by every character.
 			cureFightMods = {},
@@ -6843,6 +6847,7 @@ function ns.ClampSettings()
 	end
 	if p.hideInFight ~= true then p.hideInFight = false end
 	if p.cureFightPromptKey ~= true then p.cureFightPromptKey = false end
+	if type(p.cureFightPeople) ~= "boolean" then p.cureFightPeople = true end
 	oneOf(p, "thankEmoteToken", ns.THANK_EMOTE_SET, "THANK")
 	-- The others to pick from: a table of known tokens, each true; anything
 	-- else in it is dropped.

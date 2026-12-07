@@ -1,5 +1,14 @@
 # Changelog
 
+## Unreleased
+
+*6 December 2026*
+
+### Highlights
+- **Cure in a fight:** each person in your party who needs your cure now gets a small button of their own with
+  their name beside the cure button, and a click on it cures that person. *A button for each person in my party*
+  turns it off.
+
 ## 1.15.22
 
 *6 December 2026*

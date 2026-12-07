@@ -81,7 +81,18 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   or hides the second by the same newstate test); each shows only for the
   kinds its own cure removes, and Lua shows, hides, moves or arms neither in a
   fight. With the switch off, or one cure, there is one button and the second
-  cure is on Shift. The cure's optional route of the prompt's key
+  cure is on Shift. A click on a button casts at what is under the mouse, which is
+  the button, so each slot also has five person buttons (`prompt.cureFightPeople`,
+  on; `MannersCureWho<slot>_<n>`, units `player` and `party1` to `party4`): secure
+  buttons armed out of combat with `type1 = "spell"`, the plain cure and a `unit`
+  of their own (slot 1 mirrors its macro's Shift and Ctrl as `shift-spell1` and
+  `ctrl-spell1`; no macro text, no `[@unit]`), anchored to the slot's button (above
+  the first's, below the second's), shown by the same header (`manners-people`,
+  `SetFrameRef("who<slot>_<n>")`) at alpha 0 with a cover each, and lit by Lua
+  (alpha, icon, name, a Shift or Ctrl word) exactly while `needy[unit]` holds a
+  record this slot casts, in reach. Lua never shows, hides, moves or arms them in a
+  fight; in a raid `needy` is keyed by raidN, so only your own lights. While they are
+  on and the picked person is in the party the line says "click Name's button". The cure's optional route of the prompt's key
   (`prompt.cureFightPromptKey`, off): an override binding of the keys bound to
   `MannersPrompt` (and the keys of any action button holding the Manners
   macro, `ns.PromptKeys`, Clicks.lua, read only at the pull and in the debug
