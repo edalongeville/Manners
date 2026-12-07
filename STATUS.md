@@ -45,7 +45,7 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## State
 
-- **Unreleased, branch `curepeople` (issue 113):** a button for each person in the party for the fight's cure
+- **Since 1.15.23 (issue 113):** a button for each person in the party for the fight's cure
   (`prompt.cureFightPeople`, on; `MannersCureWho<slot>_<n>`, shown by the cure's own header, lit by Lua from
   `needy`; `tests/scenarios/cure-people.lua`). Whether the client lets a click on a Lua-lit secure button cast
   at its `unit` in a fight is a game-only question: a report with `/manners debug` settles it.
