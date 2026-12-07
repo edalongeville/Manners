@@ -466,12 +466,16 @@ local function Place(p)
 	-- its lines to the right and of the second below it), below the second.
 	for index = 1, 2 do
 		local slot = slots[index]
-		if slot.people and tostring(size) ~= slot.peopleKey then
-			slot.peopleKey = tostring(size)
+		local under = Layout.AttachGet(KEY) == "under"
+		if slot.people and size .. tostring(under) ~= slot.peopleKey then
+			slot.peopleKey = size .. tostring(under)
 			for n, person in ipairs(slot.people) do
 				local at = (n - 1) * (size + PEOPLE_GAP)
 				person.button:ClearAllPoints()
-				if index == 1 then
+				if index == 1 and under then
+					-- Under the prompt, the row above would stand over it: below the buttons instead.
+					person.button:SetPoint("TOPLEFT", second.button or slot.button, "BOTTOMLEFT", at, -PEOPLE_GAP - (second.button and size + PEOPLE_GAP or 0))
+				elseif index == 1 then
 					person.button:SetPoint("BOTTOMLEFT", slot.button, "TOPLEFT", at, PEOPLE_GAP)
 				else
 					person.button:SetPoint("TOPLEFT", slot.button, "BOTTOMLEFT", at, -PEOPLE_GAP)
@@ -827,7 +831,11 @@ local function KeyLine(slot, unit, spell)
 	end
 	local who = mine and L["yourself"] or NameOf(needy[unit])
 	-- Somebody in the party has a button of their own to click.
-	if not key and slot.peopleOn and unit:find("^party%d$") then return L["click %s's button"]:format(who) end
+	-- (only where the header shows that person's button: one who joined after the pull has none)
+	if not key and slot.peopleOn and unit:find("^party%d$") and header and tonumber(unit:sub(6)) + 1 <= (header:GetAttribute("manners-party") or 0) then
+		local line = L["click %s's button"]:format(who)
+		return ctrl and L["Ctrl-%s"]:format(line) or shift and L["Shift-%s"]:format(line) or line
+	end
 	if caps.conditionalTargeting then
 		if key then return L["point at %s and press %s"]:format(who, key) end
 		return (ctrl and L["point at %s and ctrl-click"] or shift and L["point at %s and shift-click"] or L["point at %s and click"]):format(who)
@@ -898,7 +906,7 @@ local function PaintPeople(slot, fighting)
 				person.paintedKey = key
 				person.icon:SetTexture(spell.cure.info and spell.cure.info.icon or FALLBACK_ICON)
 				local who = unit == "player" and L["You"] or NameOf(rec)
-				person.who, person.spellName = who, spell.name
+				person.who, person.spellName, person.mod = who, spell.name, mod
 				local colour = rec.class and _G.RAID_CLASS_COLORS and _G.RAID_CLASS_COLORS[rec.class]
 				colour = colour and colour.colorStr
 				person.nameText:SetText(colour and ("|c" .. colour .. who .. "|r") or who)
@@ -1004,7 +1012,8 @@ local function PersonEnter(person, self)
 	if not tip then return end
 	tip:SetOwner(self, "ANCHOR_TOP")
 	tip:AddLine(tostring(person.spellName), 1, 1, 1)
-	tip:AddLine(L["Click to cure %s"]:format(tostring(person.who)), 0.75, 0.75, 0.75, true)
+	local line = L["Click to cure %s"]:format(tostring(person.who))
+	tip:AddLine(person.mod == "ctrl" and L["Ctrl-%s"]:format(line) or person.mod == "shift" and L["Shift-%s"]:format(line) or line, 0.75, 0.75, 0.75, true)
 	ns.AddSettingsLine(tip, "appearance.cureFight")
 	tip:Show()
 end
