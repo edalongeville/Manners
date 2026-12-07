@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.15.24
 
 ### Fixes
 - **Cure in a fight:** the line and the tooltip say Shift-click or Ctrl-click when the cure somebody needs is the

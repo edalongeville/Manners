@@ -5,6 +5,13 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.24", date = nil, sections = {
+		{ title = "Fixes", accent = "ff9a52", entries = {
+			"|cffff9a52Cure in a fight:|r the line and the tooltip say Shift-click or Ctrl-click when the cure somebody needs is the Shift or Ctrl one; somebody who joins mid-fight gets \"point at them and click\", not a button that is not there; attached under...",
+			"|cffff9a52Options window:|r a switch's row lights under the pointer; no stray line under a panel's last switch after a click; a long On or Off word no longer runs over the switch's label.",
+			"|cffff9a52Companion emote:|r your own thank to somebody, or a stranger's emote, is no longer taken for the companion emote missing its mark.",
+		} },
+	} },
 	{ version = "1.15.23", date = "7 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Cure in a fight:|r each person in your party who needs your cure now gets a small button of their own with their name above the cure button, and a click on it cures that person.",
@@ -18,14 +25,6 @@ ns.WhatsNew = {
 	{ version = "1.15.21", date = "6 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Thank with an emote:|r the trail now says how many emotes of yours the game echoed after each thank, so a report of a thank made twice shows where the second came from.",
-		} },
-	} },
-	{ version = "1.15.20", date = "6 December 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100Moments with your companion:|r when the emote finds no companion by its exact name, the next press looks for it by the start of its name instead.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Oath of Light (WoW Forever):|r now lasts an hour, as the game's latest build says, so it is offered again at the right time.",
 		} },
 	} },
 }
