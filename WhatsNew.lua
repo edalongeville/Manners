@@ -5,6 +5,11 @@
 local _, ns = ...
 
 ns.WhatsNew = {
+	{ version = "1.15.22", date = "6 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100A tidier options window:|r smaller text and tighter rows, every group of settings on a panel of its own, dropdowns that line up, smooth round switches, sliders with a round knob and a filled rail, and tabs as plain words with a gold line under...",
+		} },
+	} },
 	{ version = "1.15.21", date = "6 December 2026", sections = {
 		{ title = "Highlights", accent = "ffd100", entries = {
 			"|cffffd100Thank with an emote:|r the trail now says how many emotes of yours the game echoed after each thank, so a report of a thank made twice shows where the second came from.",
@@ -46,18 +51,6 @@ ns.WhatsNew = {
 		} },
 		{ title = "Fixes", accent = "ff9a52", entries = {
 			"|cffff9a52Achievements:|r |cffffffffNot started|r no longer overlaps |cffffffffIn progress|r, and sorting by name no longer shows where a hidden achievement sits in the list.",
-		} },
-	} },
-	{ version = "1.15.18", date = "5 December 2026", sections = {
-		{ title = "Highlights", accent = "ffd100", entries = {
-			"|cffffd100How often I say a line|r (What I say): a line with every buff as before, or with one buff in two, three or five, for busy places; the others are cast quietly (issue 109).",
-		} },
-		{ title = "What I say", accent = "7cc4ff", entries = {
-			"A thank-you whisper and asking for a buff are never held back by it; only the line said with a cast.",
-		} },
-		{ title = "Fixes", accent = "ff9a52", entries = {
-			"|cffff9a52Dark lines on Ghost, Slate and Pill:|r two thin dark lines showed down the see-through bar, one left of the count and one by the key's spot; the bar is now one even pane (issue 100).",
-			"|cffff9a52Keys eaten on the Start here page:|r while the options window showed the prompt's key box, the box took every key you typed even before you clicked it; it now takes keys only after a click, until the key is set or you press Escape (issue 106).",
 		} },
 	} },
 }
