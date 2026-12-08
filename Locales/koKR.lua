@@ -6250,6 +6250,7 @@ L["Casts at the player under your mouse, else your target, else you."] = "마우
 L["Casts at your target when it is a friend, else at you."] = "대상이 아군이면 대상에게, 아니면 나에게 시전합니다."
 L["Click to cure %s"] = "클릭하여 %s 해제"
 L["you used your fight key instead"] = "대신 전투용 단축키를 사용했습니다"
+L["%s in a fight"] = "전투 중 %s"
 L["you cast a ward instead"] = "대신 수호를 시전했습니다"
 L["Manners: a left click here casts this ward."] = "Manners: 여기를 왼쪽 클릭하면 이 수호를 시전합니다."
 L["your target is casting"] = "대상이 주문을 시전 중입니다"

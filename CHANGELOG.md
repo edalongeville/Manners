@@ -33,6 +33,10 @@
 - **Add a spell of my own:** an item you add is offered at once, without waiting for your bags to change.
 - **/thank people who buff me:** names are read as whole words, so thanking Annabelle is no thanks to Anna.
 
+### Controllers and keys
+- **Fire Ward and Frost Ward** in a fight take a key or a controller button of their own, in
+  Options > Keybindings > Manners: Combat, beside break free, Mend Pet and the cures.
+
 ## 1.15.25
 
 *7 December 2026*

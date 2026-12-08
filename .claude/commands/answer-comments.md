@@ -20,6 +20,9 @@ the session).
    post whose newest message is not from fpsacha is new. Answer it in its
    thread, once; a real bug or idea also gets an issue (step 3) with the thread
    link, and the issue shows in #bug-reports or #suggestions by itself.
+   Players also write in #general, #bug-reports and #suggestions (open to
+   everyone since 8 December 2026): read those too, skip the GitHub webhook's
+   own posts, and answer a player's message with Discord's Reply, once.
 3. **One issue per report**, so both sessions see it:
    `gh issue create --label player --label <bug|enhancement|question> --title
    "<short>" --body "<the comment verbatim, the author, the date, a link>"`.

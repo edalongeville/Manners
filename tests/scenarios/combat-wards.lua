@@ -210,3 +210,39 @@ do
 	rawset(_G, "C_Spell", rawSpells)
 	Mock.reset()
 end
+
+-- A controller or a key (asked for on CurseForge, 8 December 2026: "I can't bind
+-- any of the combat clickables to my action bar"): each ward has a line in Key
+-- Bindings, Manners: Combat, which clicks the button the ward is armed on.
+do
+	local scenario = "combat-wards: each ward has a key binding that clicks its armed button"
+	Mock.reset()
+	Mock.setFlavour("vanilla")
+	Mock.class = "MAGE"
+	Mock.knownSpells = { [10225] = true, [28609] = true }
+	Mock.secureActions = true
+	local ns = load(scenario)
+	if ns then
+		drive(scenario, ns)
+		local f = io.open(dir .. "/Modules/Combat/Bindings.xml", "r")
+		local xml = f and f:read("*a") or ""
+		if f then f:close() end
+		ns.db.profile.prompt.reactiveWards = true
+		ns.ReactiveWards:Refresh()
+		for _, case in ipairs({ { key = "fire", name = "MannersFireWard", label = "Fire Ward in a fight" },
+			{ key = "frost", name = "MannersFrostWard", label = "Frost Ward in a fight" } }) do
+			local command = "CLICK " .. case.name .. ":LeftButton"
+			if not xml:find('name="' .. command .. '"', 1, true) then fail(scenario, "Bindings.xml has no " .. command) end
+			if _G["BINDING_NAME_" .. command] ~= case.label then
+				fail(scenario, case.key .. ": the binding is named " .. tostring(_G["BINDING_NAME_" .. command]))
+			end
+			local button = ns.ReactiveWards:Button(case.key)
+			local named = Mock.namedFrames and Mock.namedFrames[case.name]
+			if not button or named ~= button then
+				fail(scenario, case.key .. ": the binding's " .. case.name .. " is not the ward's button")
+			end
+		end
+		for _, e in ipairs(ns.errors or {}) do fail(scenario, "guarded: " .. tostring(e.where) .. " -> " .. tostring(e.err)) end
+	end
+	Mock.reset()
+end

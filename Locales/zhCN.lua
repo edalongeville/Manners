@@ -6250,6 +6250,7 @@ L["Casts at the player under your mouse, else your target, else you."] = "施放
 L["Casts at your target when it is a friend, else at you."] = "目标是友方时施放在目标身上，否则施放在你自己身上。"
 L["Click to cure %s"] = "点击以驱散%s"
 L["you used your fight key instead"] = "你改用了战斗按键"
+L["%s in a fight"] = "战斗中%s"
 L["you cast a ward instead"] = "你改为施放了护盾"
 L["Manners: a left click here casts this ward."] = "Manners：左键点击这里即可施放此结界。"
 L["your target is casting"] = "你的目标正在施法"
