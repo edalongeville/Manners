@@ -579,12 +579,20 @@ do
 		-- subgroup of the one they were cast on.
 		local subgroup = inRaid and not ns.GROUP_IS_RAID and ns.RaidSubgroup(theirs) or nil
 		if inRaid and not ns.GROUP_IS_RAID and not subgroup then return end
+		-- A paladin's Greater Blessing reaches one class only (ns.GROUP_BY_CLASS):
+		-- the others it never touched, and one whose class is unread is left alone.
+		local class
+		if ns.GROUP_BY_CLASS[caps.class] == true then
+			class = plain(select(2, UnitClass(theirs)))
+			if not class then return end
+		end
 		local at = now - single + math.min(single, THIS_BUFF_SECONDS)
 		local covered = 0
 		local function Cover(unit)
 			local who = ns.UnitFullName(unit)
 			-- A cast of ours that reached them later keeps its own, longer cover.
 			if who and who ~= name and (not subgroup or ns.RaidSubgroup(unit) == subgroup)
+				and (not class or plain(select(2, UnitClass(unit))) == class)
 				and not ns.CoveredByCast(who, buff, now) then
 				ns.NoteCover(who, buffKey, at)
 				covered = covered + 1

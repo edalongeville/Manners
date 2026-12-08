@@ -5542,6 +5542,13 @@ end
 -- long that aura lasts in all, the aura's own `duration` where the client says
 -- it, else the table's for the id found (Buffs.lua), nil when neither does:
 -- what a top-up's lead is worked out from.
+-- [guid] = when a campsite's Boosted buff last held a buff off them under
+-- "Leave a campsite's Boosted buffs alone" (UnitHasBuff's source "camp"):
+-- GroupBuffs.lua's CampSafe walks the group only while it holds anybody, and
+-- drops the old ones. Wiped whole at 200.
+local campHeldAt, campHeldCount = {}, 0
+ns.campHeldAt = campHeldAt
+
 local function UnitHasBuff(unit, buff, guid)
 	local info = ns.BuffInfo(buff)
 	-- A buff nothing can read gives no answer. One a probe made in a fight took
@@ -5568,6 +5575,9 @@ local function UnitHasBuff(unit, buff, guid)
 	local kept = wornBy and wornBy[buff.key]
 	local has, expires, mine, over, refused = false, nil, nil, nil, false
 	local withheld, keptRefused, found = false, false, nil
+	-- Held off by a campsite's Boosted buff under "Leave a campsite's Boosted
+	-- buffs alone": `src` "camp", which GroupBuffs.lua's CampSafe asks.
+	local camped = false
 	local duration
 	local threw = not pcall(PrefetchAuras, unit, buff.readIds or buff.auraIds, info.secrecy)
 	for index, id in ipairs(buff.auraIds) do
@@ -5735,6 +5745,7 @@ local function UnitHasBuff(unit, buff, guid)
 				if addon.db and addon.db.profile.buff.spareCamp == true
 					and not (issecretvalue and issecretvalue(wearing)) and type(wearing) == "table" then
 					has, over, mine = true, true, false
+					camped = true
 					break
 				end
 				seen = false
@@ -5756,6 +5767,7 @@ local function UnitHasBuff(unit, buff, guid)
 					local wearing = camp or aura
 					if not (issecretvalue and issecretvalue(wearing)) and type(wearing) == "table" then
 						has, over, mine = true, true, false
+						camped = spare and ns.CAMP_FEATURE[id] ~= nil
 						break
 					end
 					refused = true
@@ -5798,6 +5810,16 @@ local function UnitHasBuff(unit, buff, guid)
 	-- a reading with a timer, read on a refusal of that same id while that timer
 	-- runs, in a fight or just after it. `src` says so to the walk.
 	local src = withheld and has == nil and "withheld" or nil
+	if camped then
+		src = "camp"
+		if guid then
+			if not campHeldAt[guid] then
+				if campHeldCount >= 200 then wipe(campHeldAt); campHeldCount = 0 end
+				campHeldCount = campHeldCount + 1
+			end
+			campHeldAt[guid] = now
+		end
+	end
 	if guid then
 		if has and expires then
 			if not wornBy then

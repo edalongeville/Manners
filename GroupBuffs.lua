@@ -341,6 +341,42 @@ local function Reached(unit)
 	return true
 end
 
+-- The same campsite question for a group version that lands on a party, a
+-- raid subgroup or the whole raid (`where`, a bucket's): somebody it reaches
+-- whose reading a campsite's Boosted buff held off, under "Leave a campsite's
+-- Boosted buffs alone" (Core.lua, UnitHasBuff: the reading's source "camp"),
+-- keeps it back. They are in no bucket, but the group version lands on them
+-- all the same. You count, as anybody it reaches. The walk's own readings
+-- answer, and the group is walked only while somebody was lately held off by
+-- a campsite at all (ns.campHeldAt), so a group nowhere near one pays nothing.
+local function CampHeld(unit, buff)
+	local guid = plain(UnitGUID(unit))
+	return guid ~= nil and ns.campHeldAt[guid] ~= nil and ns.ReadingSource(guid, buff.key) == "camp"
+		and Reached(unit)
+end
+
+local function CampSafe(where, buff, inRaid, memo)
+	local held = ns.campHeldAt
+	if not held or next(held) == nil then return true end
+	-- Long past any reading still trusted (a few seconds): forgotten.
+	local now = GetTime()
+	for guid, at in pairs(held) do
+		if now - at > 60 then held[guid] = nil end
+	end
+	if next(held) == nil then return true end
+	if not inRaid and CampHeld("player", buff) then return false end
+	local n = plain(GetNumGroupMembers and GetNumGroupMembers()) or 0
+	local tokens = inRaid and TOKENS.raid or TOKENS.party
+	local count = math.min(inRaid and n or (n - 1), 40)
+	for i = 1, count do
+		local unit = tokens[i]
+		if (not inRaid or where == "raid" or RaidSubgroup(unit, memo) == where) and CampHeld(unit, buff) then
+			return false
+		end
+	end
+	return true
+end
+
 -- Who of everybody a party-wide spell lands on reads as flagged for PvP: the
 -- first one's name in token order, "?" when the game will not name them, or
 -- nil. `where` is a bucket's (a class, a raid subgroup, "party") or "raid" for
@@ -502,6 +538,8 @@ local function Build(bucket, byClass, inRaid, ownSubgroup, pvp, memo)
 			offered[entry.name] = true
 		end
 		if not ClassSafe(bucket.where, bucket.buff.key, offered, inRaid) then return nil end
+	elseif not CampSafe(bucket.where, bucket.buff, inRaid, memo) then
+		return nil
 	end
 
 	-- The anchor is the best of those in reach (Better asks priority first),
