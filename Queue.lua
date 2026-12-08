@@ -1456,6 +1456,43 @@ do
 		return name
 	end
 
+	-- A guild's name in small letters, for comparing in any case. string.lower
+	-- folds A to Z alone, so the two-byte capitals of Latin-1 (É), Latin
+	-- Extended-A (Ł, Œ), Greek and Cyrillic (О) are folded here; strcmputf8i
+	-- only compares, and the list is kept as a set of folded names.
+	local char = string.char
+	local function SmallLetter(lead, rest)
+		local code = (lead:byte() - 192) * 64 + rest:byte() - 128
+		local small
+		if code >= 0xC0 and code <= 0xDE and code ~= 0xD7 then
+			small = code + 32
+		elseif (code >= 0x100 and code <= 0x137) or (code >= 0x14A and code <= 0x177) then
+			if code % 2 == 0 then small = code + 1 end
+		elseif (code >= 0x139 and code <= 0x148) or (code >= 0x179 and code <= 0x17E) then
+			if code % 2 == 1 then small = code + 1 end
+		elseif code == 0x178 then
+			small = 0xFF
+		elseif code >= 0x391 and code <= 0x3AB and code ~= 0x3A2 then
+			small = code + 32
+		elseif code >= 0x410 and code <= 0x42F then
+			small = code + 32
+		elseif code >= 0x400 and code <= 0x40F then
+			small = code + 80
+		end
+		if not small then return nil end
+		return char(192 + math.floor(small / 64), 128 + small % 64)
+	end
+	-- A to Z through lower a run at a time: on a client whose C library has a
+	-- Latin-1 locale, lower over the whole name turns a UTF-8 lead byte (0xC3)
+	-- into another (0xE3).
+	local lower = string.lower
+	local function FoldGuild(name)
+		name = name:gsub("[A-Z]+", lower)
+		if not name:find("[\195-\208]") then return name end
+		return (name:gsub("([\195-\208])([\128-\191])", SmallLetter))
+	end
+	ns.FoldGuild = FoldGuild
+
 	-- The typed list as a set of lower-case names, parsed again only when the
 	-- text changes; nil for an empty list, so the walk asks nobody anything.
 	-- A name with a * in it is a pattern instead (asked for on Discord):
@@ -1475,7 +1512,7 @@ do
 				-- <Name> as the game writes a guild under a player
 				name = name:match("^<(.*)>$") or name
 				name = name:match("^%s*(.-)%s*$")
-				local lower = name:lower()
+				local lower = FoldGuild(name)
 				if lower:find("*", 1, true) then
 					local body = lower:gsub("[%^%$%(%)%%%.%[%]%+%-%?]", "%%%0")
 					wild[#wild + 1] = "^" .. body:gsub("%*+", ".-") .. "$"
@@ -1491,11 +1528,23 @@ do
 	-- Asked through ns: one more upvalue would put BuildQueue over the limit.
 	function ns.GuildFitsWild(guild)
 		if not wild[1] then return false end
-		local lower = guild:lower()
+		local lower = FoldGuild(guild)
 		for _, pattern in ipairs(wild) do
 			if lower:find(pattern) then return true end
 		end
 		return false
+	end
+
+	-- Whether the list leaves out `guild`, or the guild `unit` is in (read as
+	-- the walk reads it), by exact name or * pattern. For the readers outside
+	-- the walk: a passer-by remembered (OfferPassersBy) and the resurrection
+	-- (Resurrect.lua, Consider).
+	function ns.GuildLeftOut(db, guild, unit, full, now)
+		local skip = SkippedGuilds(db)
+		if not skip then return false end
+		if unit then guild = GuildOf(unit, full, now) end
+		if type(guild) ~= "string" or guild == "" then return false end
+		return skip[FoldGuild(guild)] == true or ns.GuildFitsWild(guild)
 	end
 
 	-- The box's text as it is kept: one guild a line, < > taken off, blanks and
@@ -1507,7 +1556,7 @@ do
 			local name = piece:match("^%s*(.-)%s*$")
 			name = name:match("^<(.*)>$") or name
 			name = name:match("^%s*(.-)%s*$")
-			local key = name:lower()
+			local key = FoldGuild(name)
 			if name ~= "" and not seen[key] then
 				seen[key] = true
 				out[#out + 1] = name
@@ -2641,6 +2690,7 @@ local function OfferPassersBy(queue, seen, rejected, now, db, candidates, askOnl
 		-- or switched off is no reason left to offer them.
 		if (nearby and (drop or memo.within ~= db.filters.proximity))
 			or (nearby and skipClasses and memo.class and skipClasses[memo.class])
+			or (nearby and memo.guild and ns.GuildLeftOut(db, memo.guild))
 			or (not nearby and not ns.StillAsked(name, memo.buff.key, now))
 			or (not nearby and dropAsked)
 			or (ns.zonedAt and memo.seen < ns.zonedAt)
@@ -3742,7 +3792,7 @@ function ns.BuildQueue(watch)
 			-- A pet has none: the answer is kept by name, and a player's
 			-- must not leave out a pet that shares it.
 			local guild = not owner and not stray and GuildOf(unit, full, now)
-			if guild and skipGuilds[guild:lower()] then
+			if guild and skipGuilds[ns.FoldGuild(guild)] then
 				rejected[full] = true
 				return
 			end
