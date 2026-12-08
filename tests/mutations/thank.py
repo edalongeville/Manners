@@ -331,3 +331,28 @@ mutate("Favours.lua",
        "",
        "thank: echoes are not counted",
        expect="two echoes of your own, one stranger's", script=S)
+
+# Issue 112: a thank you sent yourself a moment ago.
+mutate("Favours.lua",
+       "\t\tif ns.ThankedOutside(name, now) then return L[\"you sent them an emote yourself a moment ago\"] end\n",
+       "",
+       "thank: thanked again right after your own thank",
+       expect="thank: somebody you thanked yourself a moment ago is not thanked again", script=S)
+
+mutate("Favours.lua",
+       "\t\t\tif now - one.at < HEARD_SECONDS and one.text:find(short, 1, true) then return true end\n",
+       "\t\t\tif one.text:find(short, 1, true) then return true end\n",
+       "thank: your own emote counts for ever",
+       expect="thank: somebody you thanked yourself a moment ago is not thanked again", script=S)
+
+mutate("Favours.lua",
+       "\t\t\t\tif mine.named >= 2 and not warned then\n",
+       "\t\t\t\tif false then\n",
+       "thank: a double thank never said",
+       expect="thank: a second thank right after Manners' own is said once a session", script=S)
+
+mutate("Favours.lua",
+       "\t\t\t\t\twarned = true\n",
+       "",
+       "thank: a double thank said every time",
+       expect="thank: a second thank right after Manners' own is said once a session", script=S)

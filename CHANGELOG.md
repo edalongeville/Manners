@@ -16,6 +16,10 @@
 - **Leave a campsite's Boosted buffs alone** (on) now also keeps Blessing of Might off someone by a Lodestone,
   Blessing of Wisdom off someone by a Mana Well, and Mark of the Wild off someone by an Enchanted Lute.
 
+### Thanks
+- **/thank people who buff me:** someone you thanked yourself in the last minute is not thanked again, and a
+  second thank for one buff from something besides Manners is pointed out once.
+
 ## 1.15.25
 
 *7 December 2026*

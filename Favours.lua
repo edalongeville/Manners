@@ -51,15 +51,28 @@ ns.castWatch = { armed = false, seen = 0, named = 0, late = 0, several = 0, none
 -- (CHAT_MSG_TEXT_EMOTE, "You thank Anna.") are counted, and the count goes in
 -- the trail. Manners makes one emote per favour; two echoes show the game, or
 -- something else, made a second one.
+--
+-- And an emote of yours that no thank of Manners' was waiting for (issue 112
+-- again: the second thank was the player's own, sent by something else on a
+-- buff): the last few are kept a minute, and a thank about to go to somebody
+-- one of them names is skipped (ns.ThankedOutside, in Blocked below). One that
+-- comes after Manners' own, two echoes naming them, is said once a session.
 do
 	local watch
 	local open = {} -- the watches still counting, oldest first
+	local heard = {} -- { text, at } of your own emotes no watch claimed, newest last
+	local HEARD_KEEP, HEARD_SECONDS = 8, 60
+	local warned = false
 	local function Echo(_, _, text, sender)
-		if #open == 0 then return end
 		text, sender = plain(text), plain(sender)
 		if type(text) ~= "string" or type(sender) ~= "string" then return end
 		local me = plain(UnitName("player"))
 		if type(me) ~= "string" or not (sender == me or sender == ns.UnitFullName("player") or sender:sub(1, #me + 1) == me .. "-") then return end
+		if #open == 0 then
+			heard[#heard + 1] = { text = text, at = GetTime() }
+			if #heard > HEARD_KEEP then table.remove(heard, 1) end
+			return
+		end
 		-- An echo belongs to the thank whose name it holds, else to the newest.
 		local mine = open[#open]
 		for i = 1, #open do
@@ -72,9 +85,13 @@ do
 		for i = 1, #open do
 			if open[i] == mine then
 				table.remove(open, i)
-				if #open == 0 and watch then watch:UnregisterEvent("CHAT_MSG_TEXT_EMOTE") end
 				ns.Trail("thank", ("thanked with an emote; the game echoed %d emote(s) of yours in 3 s, %d naming them")
 					:format(mine.echoes, mine.named), mine.name)
+				if mine.named >= 2 and not warned then
+					warned = true
+					addon:Print(L["|cffffd100%s was thanked twice|r -- something besides Manners also thanks people who buff you. Switch one of them off (Manners: What I say, \"/thank people who buff me\")."]
+						:format(mine.name))
+				end
 				return
 			end
 		end
@@ -83,15 +100,24 @@ do
 		if type(name) ~= "string" then return end
 		local timer = _G.C_Timer
 		if not (type(timer) == "table" and type(timer.After) == "function") then return end
-		if not watch then
-			watch = CreateFrame("Frame")
-			watch:SetScript("OnEvent", function(...) ns.Guard("thank echo", Echo, ...) end)
-		end
 		local mine = { name = name, short = name:match("^[^%- ]+") or name, echoes = 0, named = 0 }
 		open[#open + 1] = mine
-		watch:RegisterEvent("CHAT_MSG_TEXT_EMOTE")
 		timer.After(3, function() ns.Guard("thank echo", Done, mine) end)
 	end
+	-- Whether an emote of yours named them in the last minute, outside Manners.
+	function ns.ThankedOutside(name, now)
+		if type(name) ~= "string" or #heard == 0 then return false end
+		local short = name:match("^[^%- ]+") or name
+		for i = #heard, 1, -1 do
+			local one = heard[i]
+			if now - one.at < HEARD_SECONDS and one.text:find(short, 1, true) then return true end
+		end
+		return false
+	end
+	-- Heard from the start: an emote made before Manners' own thank counts.
+	watch = CreateFrame("Frame")
+	watch:SetScript("OnEvent", function(...) ns.Guard("thank echo", Echo, ...) end)
+	watch:RegisterEvent("CHAT_MSG_TEXT_EMOTE")
 end
 
 local ThankFavour, ThankUnseen
@@ -245,6 +271,7 @@ do
 		if last and now - last < (seen.inGroup and PER_MEMBER or PER_PERSON) then
 			return L["thanked them a moment ago"]
 		end
+		if ns.ThankedOutside(name, now) then return L["you sent them an emote yourself a moment ago"] end
 		if noGap then return nil, unit end
 		if lastAt and now - lastAt < GAP then
 			return L["thanked somebody a moment ago"]

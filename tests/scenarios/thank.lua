@@ -772,3 +772,59 @@ do
 		end
 	end)
 end
+
+-- GitHub issue 112: two thanks for one buff, the second sent by something else
+-- the player runs. An emote of your own naming them in the last minute, which
+-- Manners did not make, and Manners' thank is skipped; one that comes after
+-- Manners' own is said once a session, naming the switch.
+do
+	local scenario = "thank: somebody you thanked yourself a moment ago is not thanked again"
+	with(scenario, {}, function(ns)
+		local me = UnitName("player")
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You thank Anna.", me)
+		Mock.advance(2)
+		local text = favour(ns, "nameplate1")
+		if not noticed(scenario, ns, "nameplate1", text) then return end
+		if thanked("nameplate1") ~= 0 then fail(scenario, "Anna, thanked by you two seconds ago, was thanked again") end
+		local log = ns.thankLog and ns.thankLog.skipped
+		if not (log and log.why == "you sent them an emote yourself a moment ago") then
+			fail(scenario, "the skip was not written down: " .. tostring(log and log.why))
+		end
+		-- Somebody else is thanked as ever.
+		Mock.advance(20)
+		favour(ns, "nameplate2")
+		if thanked("nameplate2") ~= 1 then fail(scenario, "Bo, thanked by nobody, was not thanked") end
+		-- A minute on, your own emote no longer counts.
+		Mock.advance(60)
+		favour(ns, "nameplate1")
+		if thanked("nameplate1") ~= 1 then fail(scenario, "Anna, a minute after your own emote, was not thanked") end
+	end)
+end
+
+do
+	local scenario = "thank: a second thank right after Manners' own is said once a session"
+	with(scenario, {}, function(ns)
+		local me = UnitName("player")
+		favour(ns, "nameplate1")
+		if thanked("nameplate1") ~= 1 then
+			fail(scenario, "SKIPPED -- the favour was not thanked")
+			return
+		end
+		Mock.printed = {}
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You thank Anna.", me)
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You thank Anna.", me)
+		Mock.runTimers(3.5)
+		local first = said()
+		if not first:find("was thanked twice", 1, true) or not first:find("/thank people who buff me", 1, true) then
+			fail(scenario, "two thanks for Anna and nothing said: " .. first)
+		end
+		Mock.advance(20)
+		favour(ns, "nameplate2")
+		Mock.printed = {}
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You thank Bo.", me)
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You thank Bo.", me)
+		Mock.runTimers(3.5)
+		if said():find("was thanked twice", 1, true) then fail(scenario, "said a second time in one session") end
+		-- One echo is one thank: nothing said.
+	end)
+end
