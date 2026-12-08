@@ -1060,11 +1060,14 @@ def draw(keys, out, entries, lines, earlier=False):
 # between a drawing with the lines and one without.
 INK = 24
 # The looks that draw art as wide as their words: Warchief lays soot behind
-# its name and reason, sized by the text (Looks/Warchief.lua, Soot). Their
-# pictures are not held to the bare drawing inside the lines' rectangles, where
-# another machine's face moves that art; text baked into one would still show
-# as "the picture is the drawing with its text".
-FOLLOWS_TEXT = {"warchief"}
+# its name and reason, sized by the text (Looks/Warchief.lua, Soot), and
+# Hairline rules a line under the words as long as they are
+# (Looks/MinimalDress.lua). Their pictures are not held to the bare drawing in
+# the rows the lines sit in, across the picture's width: another machine's face
+# moves that art past the words' own rectangles (GitHub's runners: 1145 pixels
+# of Hairline's rule, 10 of Warchief's soot, 7 December). Text baked into one
+# would still show as "the picture is the drawing with its text".
+FOLLOWS_TEXT = {"warchief", "hairline"}
 # What the lines may leave beyond their rectangles, in pixels of the picture: the
 # glyphs' overhang and the shadow.
 OVERHANG = 4
@@ -1132,7 +1135,7 @@ def check_bare(keys, earlier=False):
         # drawn elsewhere than in the Windows-made picture wherever the face
         # is another (GitHub's runners: 155 pixels of Warchief's soot).
         if key in FOLLOWS_TEXT:
-            left &= ~room
+            left &= ~room.any(axis=1)[:, None]
         # Not in the icon's tile: the renderer writes initials there in place of
         # game art, in whatever face this machine has (GitHub's runners drew them
         # 30 to 100 pixels off the Windows-made pictures), and the window lays the

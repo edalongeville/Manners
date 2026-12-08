@@ -63,7 +63,14 @@ local function with(scenario, verifiedOnly, body)
 		for _, id in ipairs(thorns and thorns.auraIds or {}) do hidden[id] = true end
 		Mock.secretAuraIds = hidden
 		Mock.advance(1)
-		body(ns)
+		-- The report is Forever's: a battleground that hides the team's buffs, and
+		-- team-mates named with their surnames (Anna Aim). Elsewhere the names
+		-- read otherwise and the case is not this one.
+		if not (ns.caps and ns.caps.hasSecrets and ns.caps.unitNameIsSurname) then
+			fail(scenario, "SKIPPED -- not Forever's case: no secrets or no surnames on this client")
+		else
+			body(ns)
+		end
 		for _, e in ipairs(ns.errors or {}) do
 			fail(scenario, "guarded: " .. tostring(e.where) .. " -> " .. tostring(e.err))
 		end
