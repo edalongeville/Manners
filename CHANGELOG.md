@@ -24,6 +24,15 @@
 - **Skip these guilds** takes a * for any letters: `*Gankers*` leaves out every guild with Gankers in its name,
   `Olympus*` every guild whose name starts with Olympus.
 
+### Fixes
+- **Battlegrounds:** a Blessing the game turns down on one team-mate no longer takes the other classes off the prompt.
+- **Leave a campsite's Boosted buffs alone** also holds back Gift of the Wild, Arcane Brilliance and the Prayers
+  while someone they would reach sits by a campsite feature.
+- **Skip these guilds** also leaves those guilds out of resurrection offers and drops a remembered passer-by of theirs;
+  names with accented or non-English capitals match in any case.
+- **Add a spell of my own:** an item you add is offered at once, without waiting for your bags to change.
+- **/thank people who buff me:** names are read as whole words, so thanking Annabelle is no thanks to Anna.
+
 ## 1.15.25
 
 *7 December 2026*
