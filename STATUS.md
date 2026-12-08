@@ -36,8 +36,8 @@ stands now. Keep it short: what ships goes to the history file or away.
     retail 12.1.7.71319 (`.claude/docs/data-sources.md`); PTR2 is 120200.
   - `tests/mockwidgets.lua` hands frame events out in registration order: the old walk by address made
     `autoprofile.lua` fail one run in twenty (issue 110).
-  - The whole scenario suite now takes about 21 minutes on four workers, past `selftest.py`'s 1200 s `TIMEOUT`:
-    `--changed` then reports `runscenarios.py ?` and "the tree is already failing" when it is not (6 December).
+  - The whole scenario suite takes about 21 minutes on four workers; `selftest.py` gives the clean tree's whole run an
+    hour (`WHOLE_TIMEOUT`, 7 December), so `--changed` no longer reports a green tree as "already failing".
   - `tests/setversion.py` writes no date: put `*D Month YYYY*` under the new heading before `release.py`, or CI's
     whatsnew scenario stops the release (1.15.20's first run).
   - The screenshot tool draws with DejaVu Sans on CI, wider than Candara here: a label that fits locally can be cut

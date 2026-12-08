@@ -133,6 +133,11 @@ SUITES = ("validate.py", "runharness.py", "runscenarios.py")
 # and every locale, so 600 s turned forty of those into timeouts. A narrowed
 # run or a piece of the suite is a small part of that.
 TIMEOUT = 1200
+# The clean tree's whole scenario suite, spread over every worker: about 21
+# minutes at --jobs 4 since December, past TIMEOUT, which read as the suite
+# timing out ("runscenarios.py ?") and the tree "already failing" when it was
+# green (6 December). The gate waits for it as long as the trace may take.
+WHOLE_TIMEOUT = 3600
 # The trace runs each scenario under a hook, slower, and a few scenarios do
 # a great deal of arithmetic in the scenario file itself (the readable-* files
 # read texels): under the old per-line hook a shard went past 600 s and every
@@ -274,7 +279,8 @@ def verdict(out, status=0):
 
 
 def tally(script, fanout=1):
-    return verdict(*run(script, fanout=fanout))
+    # Spread over several workers it is the clean tree's whole run, the gate.
+    return verdict(*run(script, fanout=fanout, timeout=WHOLE_TIMEOUT if fanout > 1 else None))
 
 
 def findings(out):
