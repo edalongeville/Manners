@@ -1,0 +1,28 @@
+# Round 11, area "thank" (tests/scenarios/thank11-fixes.lua): the thank echo
+# keeping an outside emote that comes inside a watch, and both the echo watch
+# and ns.ThankedOutside reading a name as a whole word.
+#
+# Run by selftest.py with mutate() in scope.
+
+S = "runscenarios.py"
+
+# An echo naming no open thank kept only when no watch is open.
+mutate("Favours.lua",
+       "\t\t\theard[#heard + 1] = { text = text, at = GetTime() }\n",
+       "\t\t\tif #open == 0 then heard[#heard + 1] = { text = text, at = GetTime() } end\n",
+       "thank11-fix: an outside thank inside a watch is not kept",
+       expect="thank11-fix: an outside thank inside Manners' watch still counts", script=S)
+
+# ThankedOutside matching the name anywhere in the text.
+mutate("Favours.lua",
+       "\t\t\tif now - one.at < HEARD_SECONDS and Names(one.text, short) then return true end\n",
+       "\t\t\tif now - one.at < HEARD_SECONDS and one.text:find(short, 1, true) then return true end\n",
+       "thank11-fix: an emote at Annabelle read as one at Anna",
+       expect="thank11-fix: an emote at a longer name is no thank to the shorter one", script=S)
+
+# The echo watch matching the name anywhere in the text.
+mutate("Favours.lua",
+       "\t\t\tif Names(text, open[i].short) then mine = open[i] break end\n",
+       "\t\t\tif text:find(open[i].short, 1, true) then mine = open[i] break end\n",
+       "thank11-fix: Annabelle's echo counted on Anna's thank",
+       expect="thank11-fix: an echo for Annabelle is not counted on Anna's thank", script=S)

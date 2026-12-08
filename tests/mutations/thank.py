@@ -340,8 +340,8 @@ mutate("Favours.lua",
        expect="thank: somebody you thanked yourself a moment ago is not thanked again", script=S)
 
 mutate("Favours.lua",
-       "\t\t\tif now - one.at < HEARD_SECONDS and one.text:find(short, 1, true) then return true end\n",
-       "\t\t\tif one.text:find(short, 1, true) then return true end\n",
+       "\t\t\tif now - one.at < HEARD_SECONDS and Names(one.text, short) then return true end\n",
+       "\t\t\tif Names(one.text, short) then return true end\n",
        "thank: your own emote counts for ever",
        expect="thank: somebody you thanked yourself a moment ago is not thanked again", script=S)
 
