@@ -70,7 +70,7 @@ CI (`ci.yml`, every push): validate, runharness, `selftest.py --anchors`,
 runscenarios (`--jobs 4`), and the listing images drawn with `--strict`.
 `release.yml` runs only validate, runharness and `--anchors` before packaging:
 `tools/release.py` tags only content CI passed. The full
-selftest is `selftest.yml`: 48 runners, 20 at a time, one `--part I/48` each, nightly and
+selftest is `selftest.yml`: 48 runners, 17 at a time (three of the account's 20 left for CI and a release), one `--part I/48` each, nightly and
 on `gh workflow run selftest.yml`; `gh workflow run
 selftest.yml --ref <branch>` proves a branch before it is merged, and the
 release tool counts that run once the branch is in master. Each part runs

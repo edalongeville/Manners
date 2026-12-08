@@ -30,7 +30,7 @@ stands now. Keep it short: what ships goes to the history file or away.
   Judged on the renders only: a player's word on the switch edges in the client is wanted.
 - **Next:** player comments on the new menu; read the first Selftest run in 48 parts.
 - **Watch out:**
-  - Selftest now runs in 48 parts of about 190 mutations on two workers, 20 runners at a time (16 parts on three
+  - Selftest now runs in 48 parts of about 190 mutations on two workers, 17 runners at a time (three left for CI) (16 parts on three
     workers ran out of time or lost their runners from 22 November to 5 December). A run takes most of a day.
   - The cited builds are Forever 1.60.1.71309, Classic Era 1.15.9.71313, TBC 2.5.6.71321, Mists 5.5.4.71317,
     retail 12.1.7.71319 (`.claude/docs/data-sources.md`); PTR2 is 120200.
