@@ -613,6 +613,9 @@ selftest: the main hand and the familiar are compared: Manners reading no famili
 selftest: the main hand and the familiar are compared: Manners reading nothing over a listed imbue reads PASS main hand enchants: weapon unreadable / PASS main hand enchants: C_Item.GetWeaponEnchantInfo: missing -- not used: MAGE has no weapon imbue on this client / PASS main hand enchants: C_PaperDollInfo.GetTemporaryEnchantmentInfo: missing / PASS main hand enchants: GetWeaponEnchantInfo: true, 1800000, 0, 8708 / PASS main hand enchants: MAGE has no imbue reminder
 selftest: the main hand and the familiar are compared: a Rat up reads PASS familiar: MAGE has no familiar
 selftest: the main hand and the familiar are compared: the report does not say the imbue is C_Item's alone: PASS main hand enchants: weapon unreadable / PASS main hand enchants: C_Item.GetWeaponEnchantInfo: missing -- not used: MAGE has no weapon imbue on this client / PASS main hand enchants: C_PaperDollInfo.GetTemporaryEnchantmentInfo: missing / PASS main hand enchants: GetWeaponEnchantInfo: true, 1800000, 0, 8708 / PASS main hand enchants: MAGE has no imbue reminder
+## issue115.lua
+issue115: a hidden team-mate is offered unless Don't offer when the game hides their buffs is on: SKIPPED -- not Forever's case: no secrets or no surnames on this client
+issue115: the battleground's lines name the switch that holds the team back: SKIPPED -- not Forever's case: no secrets or no surnames on this client
 ## layout.lua
 every path in the options window's layout is in the model: self, section 2 (self.myself) places who.own_findtreasure, which no class's model has
 every path in the options window's layout is in the model: self, section 5 (self.weapons) places who.own_warlockstone, which no class's model has
