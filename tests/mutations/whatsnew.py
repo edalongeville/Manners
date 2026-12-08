@@ -17,7 +17,7 @@ mutate("Options/Start.lua",
        "\t\t\t\tlocal title = Accent(section) .. tostring(section.title):upper() .. \"|r\"\n",
        "\t\t\t\tlocal title = \"|cffffd100\" .. tostring(section.title):upper() .. \"|r\"\n",
        "whatsnew: every section's title in the one gold",
-       expect="the second section's title is not in its own accent", script=S)
+       expect="the section's title is not in its own accent (40c0ff)", script=S)
 
 mutate("Options/Start.lua",
        "\t\t\t\thidden = function() return #News.Blocks() == 0 end,\n",

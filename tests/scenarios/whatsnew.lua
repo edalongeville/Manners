@@ -287,3 +287,34 @@ do
 		end
 	end
 end
+
+-- The section titles' colours, judged on notes of the test's own rather than
+-- the changelog's: whichever release is newest, it may hold one section only,
+-- and then nothing above saw the second title's colour.
+do
+	local scenario = "whatsnew: each section's title in its own accent, whatever the newest release holds"
+	Mock.reset()
+	local ns = load(scenario)
+	local News = ns and ns.OptionsPage and ns.OptionsPage.News
+	if ns and type(News) ~= "table" then
+		fail(scenario, "the options page's News is not there")
+	elseif ns then
+		local kept = ns.WhatsNew
+		ns.WhatsNew = {
+			{ version = "9.9.9", date = "1 January 2027", sections = {
+				{ title = "Highlights", accent = "ffd100", entries = { "One." } },
+				{ title = "Fixes", accent = "40c0ff", entries = { "Two." } },
+				{ title = "Look", accent = "c080ff", entries = { "Three." } },
+			} },
+		}
+		local blocks = News.Blocks()
+		for i, want in ipairs({ "ffd100", "40c0ff", "c080ff" }) do
+			local head = tostring((blocks[i + 1] or {}).head)
+			if not head:find("|cff" .. want, 1, true) then
+				fail(scenario, ("the section's title is not in its own accent (%s): %s"):format(want, head))
+			end
+		end
+		ns.WhatsNew = kept
+	end
+	Mock.reset()
+end
