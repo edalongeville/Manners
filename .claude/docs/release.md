@@ -41,8 +41,11 @@ are the secrets `DISCORD_RELEASES_WEBHOOK`, `DISCORD_BUGS_WEBHOOK`,
 skips its post. "Run workflow" on the Discord workflow posts the latest release
 again, or the one named in its *tag* input (`gh workflow run discord.yml -f
 tag=vX.Y.Z`). Renaming the `enhancement` label, or deleting a webhook in Discord,
-breaks the pipe silently. Player questions arrive in the #help forum; the
-nightly pass reads it (see the nightly task's prompt).
+breaks the pipe silently. Player questions arrive in the #help forum, and since
+8 December 2026 players can write in #bug-reports and #suggestions too (Send
+Messages allowed on those two channels alone; #releases stays read-only); the
+nightly pass reads #help, #general, #bug-reports and #suggestions (see the
+nightly task's prompt) and answers only players, never the webhook's posts.
 
 Versions: `X.Y.Z`, `X.Y.Z-alpha.N`, `X.Y.Z-beta.N` only. Never edit a version
 by hand: `tests/setversion.py` writes every toc, `ns.BUILD` in

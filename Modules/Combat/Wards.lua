@@ -33,7 +33,10 @@ local ORDER = { ROWS.fire, ROWS.frost }
 do
 	local spellName = _G.C_Spell and _G.C_Spell.GetSpellName
 	for _, row in ipairs(ORDER) do
-		local name = type(spellName) == "function" and spellName(row.ranks[#row.ranks]) or nil
+		-- Once, at load: a throw here would stop the whole file, so it is guarded.
+		local ok, name = false, nil
+		if type(spellName) == "function" then ok, name = pcall(spellName, row.ranks[#row.ranks]) end
+		if not ok then name = nil end
 		if type(name) ~= "string" or name == "" then name = row.key == "fire" and "Fire Ward" or "Frost Ward" end
 		local button = "Manners" .. row.key:gsub("^%l", string.upper) .. "Ward"
 		_G["BINDING_NAME_CLICK " .. button .. ":LeftButton"] = L["%s in a fight"]:format(name)
