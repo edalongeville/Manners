@@ -16,6 +16,10 @@
 - **Leave a campsite's Boosted buffs alone** (on) now also keeps Blessing of Might off someone by a Lodestone,
   Blessing of Wisdom off someone by a Mana Well, and Mark of the Wild off someone by an Enchanted Lute.
 
+### Guilds
+- **Skip these guilds** takes a * for any letters: `*Gankers*` leaves out every guild with Gankers in its name,
+  `Olympus*` every guild whose name starts with Olympus.
+
 ## 1.15.25
 
 *7 December 2026*

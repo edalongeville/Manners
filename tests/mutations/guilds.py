@@ -92,8 +92,8 @@ mutate("Options/Who.lua",
 WILD = "guilds: a * in a line matches any letters there, in any case"
 
 mutate("Queue.lua",
-       "\t\t\tif guild and GuildFitsWild(guild) then\n",
-       "\t\t\tif false and guild and GuildFitsWild(guild) then\n",
+       "\t\t\tif guild and ns.GuildFitsWild(guild) then\n",
+       "\t\t\tif false and guild and ns.GuildFitsWild(guild) then\n",
        "guilds: a * line never matches",
        expect=WILD, script=S)
 

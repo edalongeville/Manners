@@ -1429,7 +1429,7 @@ end
 -- reads as none: nobody is left out on a guess.
 ---------------------------------------------------------------------------
 
-local GuildOf, SkippedGuilds, GuildFitsWild, SkippedClasses
+local GuildOf, SkippedGuilds, SkippedClasses
 do
 	-- A name is kept longer than a miss, which the client may answer a moment
 	-- on, once the person's details have loaded.
@@ -1488,7 +1488,8 @@ do
 	end
 
 	-- Whether a guild's name fits one of the list's * patterns.
-	function GuildFitsWild(guild)
+	-- Asked through ns: one more upvalue would put BuildQueue over the limit.
+	function ns.GuildFitsWild(guild)
 		if not wild[1] then return false end
 		local lower = guild:lower()
 		for _, pattern in ipairs(wild) do
@@ -3745,7 +3746,7 @@ function ns.BuildQueue(watch)
 				rejected[full] = true
 				return
 			end
-			if guild and GuildFitsWild(guild) then
+			if guild and ns.GuildFitsWild(guild) then
 				rejected[full] = true
 				return
 			end
