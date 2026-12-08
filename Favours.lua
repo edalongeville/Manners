@@ -63,23 +63,43 @@ do
 	local heard = {} -- { text, at } of your own emotes no watch claimed, newest last
 	local HEARD_KEEP, HEARD_SECONDS = 8, 60
 	local warned = false
+	-- Whether `text` names `short` as a whole word: "Anna" is not named by
+	-- "You wave at Annabelle." A letter is A-Z, a-z or any byte of a UTF-8
+	-- character (an accented name).
+	local function Letter(b)
+		return b ~= nil and (b >= 128 or (b >= 65 and b <= 90) or (b >= 97 and b <= 122))
+	end
+	local function Names(text, short)
+		if short == "" then return false end
+		local from = 1
+		while true do
+			local s, e = text:find(short, from, true)
+			if not s then return false end
+			if not Letter(text:byte(s - 1)) and not Letter(text:byte(e + 1)) then return true end
+			from = s + 1
+		end
+	end
 	local function Echo(_, _, text, sender)
 		text, sender = plain(text), plain(sender)
 		if type(text) ~= "string" or type(sender) ~= "string" then return end
 		local me = plain(UnitName("player"))
 		if type(me) ~= "string" or not (sender == me or sender == ns.UnitFullName("player") or sender:sub(1, #me + 1) == me .. "-") then return end
-		if #open == 0 then
+		-- An echo belongs to the thank whose name it holds, else to the newest.
+		-- One naming no open thank is also kept for ns.ThankedOutside: inside a
+		-- watch's three seconds, something else may have thanked somebody else.
+		local mine
+		for i = 1, #open do
+			if Names(text, open[i].short) then mine = open[i] break end
+		end
+		if not mine then
 			heard[#heard + 1] = { text = text, at = GetTime() }
 			if #heard > HEARD_KEEP then table.remove(heard, 1) end
-			return
-		end
-		-- An echo belongs to the thank whose name it holds, else to the newest.
-		local mine = open[#open]
-		for i = 1, #open do
-			if text:find(open[i].short, 1, true) then mine = open[i] break end
+			if #open == 0 then return end
+			mine = open[#open]
+		else
+			mine.named = mine.named + 1
 		end
 		mine.echoes = mine.echoes + 1
-		if text:find(mine.short, 1, true) then mine.named = mine.named + 1 end
 	end
 	local function Done(mine)
 		for i = 1, #open do
@@ -110,7 +130,7 @@ do
 		local short = name:match("^[^%- ]+") or name
 		for i = #heard, 1, -1 do
 			local one = heard[i]
-			if now - one.at < HEARD_SECONDS and one.text:find(short, 1, true) then return true end
+			if now - one.at < HEARD_SECONDS and Names(one.text, short) then return true end
 		end
 		return false
 	end

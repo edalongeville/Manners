@@ -9,7 +9,7 @@ F = "thankpet10-fixes.lua"
 
 # Every echo counted to the newest watch.
 mutate("Favours.lua",
-       "\t\t\tif text:find(open[i].short, 1, true) then mine = open[i] break end\n",
+       "\t\t\tif Names(text, open[i].short) then mine = open[i] break end\n",
        "",
        "thankpet10-fix: an echo counted to the newest thank, not the one it names",
        expect="thankpet10-fix: two thanks close together each count their own echo", script=S)

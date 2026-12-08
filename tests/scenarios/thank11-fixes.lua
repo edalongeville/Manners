@@ -1,0 +1,146 @@
+-- Round 11 of the bug hunt, area "thank": the thank's echo watch and
+-- ns.ThankedOutside (Favours.lua), which read the game's echoes of your own
+-- emotes (GitHub issue 112, "double thanked").
+--
+-- Every scenario name starts with "thank11-fix:" so a mutation can name the
+-- one that has to catch it.
+
+local dir, H = ...
+local fail, load = H.fail, H.load
+local strangers, freshPrompt, primeAuras, favourFrom =
+	H.strangers, H.freshPrompt, H.primeAuras, H.favourFrom
+
+-- Three strangers on nameplates, and nobody else.
+local PEOPLE = {
+	nameplate1 = { "Anna", "Aim" },
+	nameplate2 = { "Bo", "Brisk" },
+	nameplate3 = { "Cy", "Cole" },
+}
+
+local TOUCHED = { "IsInInstance", "DoEmote" }
+local original = {}
+for _, name in ipairs(TOUCHED) do original[name] = rawget(_G, name) end
+
+-- Every emote made, as { emote, target }.
+local emotes = {}
+local function record(emote, target) emotes[#emotes + 1] = { emote, target } end
+local function outdoors() return false, "none" end
+
+local function thanked(target)
+	local n = 0
+	for _, e in ipairs(emotes) do
+		if target == nil or e[2] == target then n = n + 1 end
+	end
+	return n
+end
+
+local function guarded(scenario, ns)
+	for _, e in ipairs(ns.errors or {}) do
+		fail(scenario, "guarded: " .. tostring(e.where) .. " -> " .. tostring(e.err))
+	end
+end
+
+-- The addon up outdoors with the thank on, the baseline of your own buffs
+-- settled, and body(ns, me) run. Everything put back whether it finished or threw.
+local function with(scenario, body)
+	Mock.reset()
+	Mock.nameplates = { "nameplate1", "nameplate2", "nameplate3" }
+	emotes = {}
+	rawset(_G, "IsInInstance", outdoors)
+	rawset(_G, "DoEmote", record)
+	local undo = strangers(PEOPLE)
+	local ok, err = pcall(function()
+		local ns = load(scenario)
+		if not ns then return end
+		freshPrompt(ns, scenario)
+		ns.db.profile.prompt.thankEmote = true
+		primeAuras(ns)
+		if not ns.auraScan.primed then
+			fail(scenario, "SKIPPED -- the baseline never settled")
+			return
+		end
+		body(ns, UnitName("player"))
+		guarded(scenario, ns)
+	end)
+	undo()
+	for _, name in ipairs(TOUCHED) do rawset(_G, name, original[name]) end
+	Mock.reset()
+	if not ok then fail(scenario, "threw: " .. tostring(err)) end
+end
+
+local nextId = 11000
+local function favour(ns, unit)
+	nextId = nextId + 1
+	return favourFrom(ns, unit, 10938, nextId)
+end
+
+-- ------------------------------------------------ an outside thank in a watch
+do
+	-- Manners thanks Anna (her watch open three seconds); Bo buffs a second
+	-- later and is skipped for the ten-second gap, and something besides
+	-- Manners thanks him inside Anna's watch. That thank still counts: Bo's
+	-- next buff is not thanked again.
+	local scenario = "thank11-fix: an outside thank inside Manners' watch still counts"
+	with(scenario, function(ns, me)
+		favour(ns, "nameplate1")
+		if thanked("nameplate1") ~= 1 then
+			fail(scenario, "SKIPPED -- Anna was not thanked")
+			return
+		end
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You thank Anna.", me)
+		Mock.advance(1)
+		favour(ns, "nameplate2")
+		if thanked("nameplate2") ~= 0 then
+			fail(scenario, "SKIPPED -- Bo was thanked inside the ten-second gap")
+			return
+		end
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You thank Bo.", me)
+		Mock.runTimers(3.5)
+		Mock.advance(16)
+		favour(ns, "nameplate2")
+		if thanked("nameplate2") ~= 0 then
+			fail(scenario, "Bo, thanked outside Manners 20 s ago (during Anna's watch), was thanked again")
+		end
+	end)
+end
+
+-- ------------------------------------------------ a name inside another
+do
+	-- An emote of yours at Annabelle is no emote at Anna.
+	local scenario = "thank11-fix: an emote at a longer name is no thank to the shorter one"
+	with(scenario, function(ns, me)
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You wave at Annabelle.", me)
+		Mock.advance(2)
+		favour(ns, "nameplate1")
+		if thanked("nameplate1") ~= 1 then
+			local log = ns.thankLog and ns.thankLog.skipped
+			fail(scenario, "Anna not thanked after an emote at Annabelle; skipped why: "
+				.. tostring(log and log.why))
+		end
+	end)
+end
+
+do
+	-- Two thanks open at once, Anna's and Annabelle's: each echo is its own
+	-- person's, and nobody reads as thanked twice.
+	local scenario = "thank11-fix: an echo for Annabelle is not counted on Anna's thank"
+	with(scenario, function(ns, me)
+		Mock.printed = {}
+		ns.WatchThankEcho("Anna-Realm")
+		ns.WatchThankEcho("Annabelle-Realm")
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You thank Anna.", me)
+		Mock.frameEvent("CHAT_MSG_TEXT_EMOTE", "You thank Annabelle.", me)
+		Mock.runTimers(3.5)
+		local text = table.concat(Mock.printed, "\n")
+		if text:find("was thanked twice", 1, true) then
+			fail(scenario, "one thank each, and: " .. text)
+		end
+		local lines = {}
+		for _, t in ipairs(ns.addon.db.char.trail or {}) do
+			if t.kind == "thank" and t.who == "Annabelle-Realm" then lines[#lines + 1] = t.text end
+		end
+		if not table.concat(lines, " / "):find("echoed 1 emote(s) of yours in 3 s, 1 naming them", 1, true) then
+			fail(scenario, "Annabelle's echo was not hers: " .. table.concat(lines, " / "))
+		end
+	end)
+end
