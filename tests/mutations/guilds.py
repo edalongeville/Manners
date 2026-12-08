@@ -88,3 +88,35 @@ mutate("Options/Who.lua",
        "\t\t\t\torder = 43.6,\n",
        "guilds: the list is a one-line box",
        expect="guilds: Who to skip has the box and Look has the switch, both kept", script=S)
+
+WILD = "guilds: a * in a line matches any letters there, in any case"
+
+mutate("Queue.lua",
+       "\t\t\tif guild and GuildFitsWild(guild) then\n",
+       "\t\t\tif false and guild and GuildFitsWild(guild) then\n",
+       "guilds: a * line never matches",
+       expect=WILD, script=S)
+
+mutate("Queue.lua",
+       "\t\t\tif lower:find(pattern) then return true end\n",
+       "\t\t\tif guild:find(pattern) then return true end\n",
+       "guilds: a * line matched in its own case only",
+       expect=WILD, script=S)
+
+mutate("Queue.lua",
+       "\t\t\t\t\tlocal body = lower:gsub(\"[%^%$%(%)%%%.%[%]%+%-%?]\", \"%%%0\")\n",
+       "\t\t\t\t\tlocal body = lower\n",
+       "guilds: a * line's other characters read as a pattern",
+       expect=WILD, script=S)
+
+mutate("Queue.lua",
+       "\t\t\t\t\twild[#wild + 1] = \"^\" .. body:gsub(\"%*+\", \".-\") .. \"$\"\n",
+       "\t\t\t\t\twild[#wild + 1] = body:gsub(\"%*+\", \".-\")\n",
+       "guilds: a * line not held to the whole name",
+       expect=WILD, script=S)
+
+mutate("Queue.lua",
+       "\t\treturn (next(parsed) or wild[1]) and parsed or nil\n",
+       "\t\treturn next(parsed) and parsed or nil\n",
+       "guilds: a list of * lines alone skips nobody",
+       expect=WILD, script=S)

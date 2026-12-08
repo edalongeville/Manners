@@ -1837,7 +1837,8 @@ function Page.BuildWhoTab()
 			skipGuilds = {
 				type = "input",
 				name = L["Skip these guilds"],
-				desc = L["One guild per line, or several with commas between. Blank lines and repeats are dropped when you press Accept."] .. " " .. L["People in these guilds are not offered anything, in your group or as passers-by. Type a guild's name as it shows under a player, with or without the < >. Somebody who buffed you or asked, and your target and focus, are still offered. |cffffd100Show their guild under the name|r (%s) shows whose guild it is."]:format(TabOf("appearance.showGuild")),
+				desc = L["One guild per line, or several with commas between. Blank lines and repeats are dropped when you press Accept."] .. " " .. L["People in these guilds are not offered anything, in your group or as passers-by. Type a guild's name as it shows under a player, with or without the < >. Somebody who buffed you or asked, and your target and focus, are still offered. |cffffd100Show their guild under the name|r (%s) shows whose guild it is."]:format(TabOf("appearance.showGuild"))
+					.. " " .. L["A * stands for any letters: *Gankers* leaves out every guild with Gankers in its name, Olympus* every guild whose name starts with Olympus."],
 				order = 43.6,
 				multiline = 4,
 				width = "full",

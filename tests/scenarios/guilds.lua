@@ -235,3 +235,31 @@ do
 		if not has(list, ANNA, GWEN) then fail(scenario, "the scan lost people over a damaged list") end
 	end)
 end
+
+-- A * in a line matches anything (asked for on Discord, 8 December 2026:
+-- "*Gankers* ... any guild with 'Gankers' in the name", "Olympus* ... any guild
+-- name starting with Olympus"), in any case; every other character is itself,
+-- and a line with no * is the whole name, as ever. Anna is of Knights, Gwen of
+-- Raiders.
+for _, case in ipairs({
+	{ list = "*night*", anna = false, gwen = true },
+	{ list = "KNIGHTS*", anna = false, gwen = true },
+	{ list = "*aiders", anna = true, gwen = false },
+	{ list = "Rai*s", anna = true, gwen = false },
+	{ list = "Knigh", anna = true, gwen = true },
+	{ list = "night*\n*aider", anna = true, gwen = true },
+	{ list = "K.ights*\n(Raiders)*", anna = true, gwen = true },
+	{ list = "<*nights>\nRaiders", anna = false, gwen = false },
+}) do
+	local scenario = "guilds: a * in a line matches any letters there, in any case"
+	with(scenario, function(ns)
+		ns.db.profile.filters.skipGuilds = case.list
+		local list = queue(ns)
+		if (list[ANNA] ~= nil) ~= case.anna then
+			fail(scenario, ("%q: Anna of Knights %s"):format(case.list, case.anna and "left out" or "offered"))
+		end
+		if (list[GWEN] ~= nil) ~= case.gwen then
+			fail(scenario, ("%q: Gwen of Raiders %s"):format(case.list, case.gwen and "left out" or "offered"))
+		end
+	end)
+end
