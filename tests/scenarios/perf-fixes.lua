@@ -79,7 +79,9 @@ local function longest(ns)
 	local bestClass, best
 	for class, list in pairs(ns.BUFFS) do
 		for _, buff in ipairs(list) do
-			if not buff.own and (not best or #buff.auraIds > #best.auraIds
+			-- One read on its own ids alone: no blockers (Buffs.lua; a campsite's
+			-- for Blessing of Might on Forever) read after them.
+			if not buff.own and not buff.blockerIds and (not best or #buff.auraIds > #best.auraIds
 				or (#buff.auraIds == #best.auraIds and class < bestClass)) then
 				bestClass, best = class, buff
 			end

@@ -495,9 +495,10 @@ local defaults = {
 			-- even with nothing else of yours missing. A request by name still
 			-- gets it. Read only while the switch above is on.
 			neverFishBowl = false,
-			-- WoW Forever: a campsite's Boosted Stamina, Intellect or Spirit is
-			-- never cast over, whatever it is worth beside yours (Core.lua,
-			-- UnitHasBuff; Buffs.lua, statTiers). Asked for on CurseForge. On
+			-- WoW Forever: a campsite's Boosted buff (Stamina, Intellect, Spirit,
+			-- the Lodestone's, the Mana Well's, the Lute's) is never cast over,
+			-- whatever it is worth beside yours (Core.lua, UnitHasBuff; Buffs.lua,
+			-- statTiers, CAMP_HELD). Asked for on CurseForge. On
 			-- since 1.15.19, at the owner's word: a campsite's buff is the one
 			-- the player sat down for.
 			spareCamp = true,
@@ -2466,6 +2467,19 @@ do
 		local fine, holds = pcall(CampBenefitsName, unit, aura, feature)
 		if fine and holds == true then return aura end
 		return nil
+	end
+	-- Whether `unit` sits by a campsite feature whose buff `buff` would replace,
+	-- while "Leave a campsite's Boosted buffs alone" is on: a Greater Blessing
+	-- lands on the whole class, the one by the Lodestone too (GroupBuffs.lua,
+	-- ClassSafe).
+	function ns.CampHolds(unit, buff)
+		local db = addon.db and addon.db.profile
+		if not (db and db.buff.spareCamp == true) or type(buff) ~= "table" then return false end
+		for _, id in ipairs(buff.blockerIds or {}) do
+			local feature = ns.CAMP_FEATURE[id]
+			if feature and ns.CampBenefitsAura(unit, feature) then return true end
+		end
+		return false
 	end
 	-- GroupBuffs.lua asks it of everybody a Greater Blessing of Kings would
 	-- land on (ClassSafe; GitHub issue 17).
@@ -5711,6 +5725,19 @@ local function UnitHasBuff(unit, buff, guid)
 			if feature then
 				camp = ns.CampBenefitsAura(unit, feature)
 				if camp then seen = true end
+			end
+			-- One with no worth to weigh (Buffs.lua, CAMP_HELD: the Lodestone's,
+			-- the Mana Well's and the Enchanted Lute's): it holds yours off while
+			-- "Leave a campsite's Boosted buffs alone" is on, and is cast over
+			-- with it off, as before.
+			if seen and ns.CAMP_HELD[id] then
+				local wearing = camp or aura
+				if addon.db and addon.db.profile.buff.spareCamp == true
+					and not (issecretvalue and issecretvalue(wearing)) and type(wearing) == "table" then
+					has, over, mine = true, true, false
+					break
+				end
+				seen = false
 			end
 			local tiers = seen and ns.STAT_TIERS[id]
 			if tiers then

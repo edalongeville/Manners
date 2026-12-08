@@ -57,8 +57,8 @@ mutate("GroupBuffs.lua",
        expect="fishbowl: on, no Greater Blessing of Kings for a class with somebody by a Fish Bowl", script=S)
 
 mutate("GroupBuffs.lua",
-       "\t\tif buff.key == key and buff.strongest then bowl = true end\n",
-       "\t\tif buff.key == key and buff.strongest then bowl = false end\n",
+       "\t\t\tif buff.strongest then bowl = true end\n",
+       "\t\t\tif buff.strongest then bowl = false end\n",
        "fishbowl: the Fish Bowl never asked about for a Greater Blessing",
        expect="fishbowl: on, no Greater Blessing of Kings for a class with somebody by a Fish Bowl", script=S)
 

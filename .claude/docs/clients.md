@@ -31,7 +31,10 @@ and the entry kinds on the prompt. Moved out of `CLAUDE.md`, word for word;
   SpellEffect. On Forever the blockers also hold the camping buffs Boosted
   Stamina, Intellect and Spirit, whose worth goes by the wearer's level
   (`ns.STAT_TIERS`, `ns.CampWorth`: the aura's own points, else the tier the
-  feature's text gives; the audit holds both), and Forever's Arcane Intellect
+  feature's text gives; the audit holds both), and the Lodestone's, Mana
+  Well's and Enchanted Lute's auras against Might, Wisdom and Mark of the Wild
+  (`CAMP_HELD`: no worth, held only while `buff.spareCamp` is on; a Greater
+  Blessing asks `ns.CampHolds`), and Forever's Arcane Intellect
   also the three other auras its data calls Arcane Intellect, outside the
   rank chain (`ALIKE_BLOCKERS`: 364161, 13326, 16876; the audit takes the
   buff's own name for them). A refusal the game explains only after

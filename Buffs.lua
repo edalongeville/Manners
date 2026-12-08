@@ -2649,13 +2649,22 @@ end
 -- of Wisdom), and the Fish Bowl's Boosted Stats (1230098, against Kings: Core.lua,
 -- SparesFishBowl, behind its own switch). STATUS.md has the question.
 local CAMP_BLOCKER = { fortitude = 1230124, intellect = 1229513, spirit = 1229718 }
+-- Three of those four are blockers all the same, with no worth to weigh: the
+-- cast replaces them (a player whose Lodestone a Blessing of Might took off,
+-- CurseForge, 8 December 2026), so they hold the buff off only while "Leave a
+-- campsite's Boosted buffs alone" is on (buff.spareCamp; Core.lua, UnitHasBuff,
+-- CAMP_HELD). Ids and pairs from Spell.Description, build 1.60.1.71309: Lodestone
+-- 1307254, Mana Well 1307259, Enchanted Lute 1307234, each "mutually exclusive
+-- with" the buff named here.
+local CAMP_HELD = { might = 1230164, wisdom = 1230587, motw = 1230653 }
 -- Those three auras are hidden on the client (SpellMisc Attributes_0 0x80, as
 -- Boosted Stats, GitHub issue 20): a read by id finds nothing. What a player
 -- has is Camp Benefits, whose tooltip names the feature that gives each: the
 -- First Aid Kit, the Incense Candle and the Faction Banner (the Alliance
 -- banner, 1307239, and the Horde's, 1307240, share the name). Spell ids,
 -- build 1.60.1.71139.
-local CAMP_FEATURE = { [1230124] = 1307244, [1229513] = 1307251, [1229718] = 1307239 }
+local CAMP_FEATURE = { [1230124] = 1307244, [1229513] = 1307251, [1229718] = 1307239,
+	[1230164] = 1307254, [1230587] = 1307259, [1230653] = 1307234 }
 -- And three more auras Forever's data calls Arcane Intellect, outside the
 -- mage's rank chain (no SkillLineAbility row, no item; cast by something else):
 -- 364161 +7 for an hour, 13326 +10 and 16876 +31 for half an hour, each the
@@ -2684,6 +2693,12 @@ do
 					local blockers = { CAMP_BLOCKER[entry.key] }
 					for _, id in ipairs(entry.blockers) do blockers[#blockers + 1] = id end
 					for _, id in ipairs(ALIKE_BLOCKERS[entry.key] or {}) do blockers[#blockers + 1] = id end
+					entry.blockers = blockers
+				end
+				if CAMP_HELD[entry.key] then
+					local blockers = {}
+					for _, id in ipairs(entry.blockers or {}) do blockers[#blockers + 1] = id end
+					blockers[#blockers + 1] = CAMP_HELD[entry.key]
 					entry.blockers = blockers
 				end
 				copy[#copy + 1] = entry
@@ -2776,6 +2791,8 @@ local CAMELOT_SET = setmetatable({ buffs = CAMELOT, own = CAMELOT_OWN, groupIsRa
 CAMELOT_SET.statValue = CAMELOT_STAT
 CAMELOT_SET.statTiers = CAMELOT_TIERS
 CAMELOT_SET.campFeature = CAMP_FEATURE
+CAMELOT_SET.campHeld = {}
+for _, id in pairs(CAMP_HELD) do CAMELOT_SET.campHeld[id] = true end
 -- Classic Era's, with the shaman: Forever gives him no Earth Shield to learn
 -- (above), so he has nothing to put on anybody else.
 CAMELOT_SET.without = { HUNTER = true, ROGUE = true, SHAMAN = true }
@@ -4020,6 +4037,8 @@ ns.STAT_VALUE = chosen and chosen.statValue or {}
 ns.STAT_TIERS = chosen and chosen.statTiers or {}
 -- And, for those camping blockers, the feature Camp Benefits names for each.
 ns.CAMP_FEATURE = chosen and chosen.campFeature or {}
+-- And the camping blockers with no worth, held to the switch alone (CAMP_HELD).
+ns.CAMP_HELD = chosen and chosen.campHeld or {}
 
 -- How long each id lasts on this client (see "how long each lasts"): seconds,
 -- 0 for no timer, nothing for unknown. A client with no set has none.
