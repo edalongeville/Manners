@@ -351,6 +351,10 @@ local function Consider(unit, db, now, strangers, single)
 	-- Your target and focus stay offered, as with the other skip switches.
 	if ns.MuteListed(name, unit, now)
 		and not (plain(UnitIsUnit(unit, "target")) or plain(UnitIsUnit(unit, "focus"))) then return nil end
+	-- Skip these guilds (filters.skipGuilds), as the walk skips them: nothing
+	-- offered in the group or as passers-by, your target and focus apart.
+	if ns.GuildLeftOut(db, nil, unit, name, now)
+		and not (plain(UnitIsUnit(unit, "target")) or plain(UnitIsUnit(unit, "focus"))) then return nil end
 
 	-- Released: the spirit is what the client reads, and the body is elsewhere.
 	local ghost = Client("UnitIsGhost")

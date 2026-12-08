@@ -30,7 +30,7 @@ mutate("Queue.lua",
        expect="guilds: somebody who buffed you is still offered", script=S)
 
 mutate("Queue.lua",
-       "\t\t\tif guild and skipGuilds[guild:lower()] then\n",
+       "\t\t\tif guild and skipGuilds[ns.FoldGuild(guild)] then\n",
        "\t\t\tif guild and skipGuilds[guild] then\n",
        "guilds: the case has to match",
        expect="guilds: a passer-by of a listed guild is left out, in any case", script=S)
