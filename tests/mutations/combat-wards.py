@@ -40,3 +40,17 @@ mutate("Modules/Combat/Wards.lua",
        "return true\n",
        "combat-wards: a cooling ward is revealed",
        expect=N + "classic damage reveals only a known matching ward", script=S)
+
+KEYS = "combat-wards: each ward has a key binding that clicks its armed button"
+
+mutate("Modules/Combat/Bindings.xml",
+       "\t<Binding name=\"CLICK MannersFrostWard:LeftButton\" category=\"Manners: Combat\"/>\n",
+       "",
+       "combat-wards: no key binding for Frost Ward",
+       expect=KEYS, script=S)
+
+mutate("Modules/Combat/Wards.lua",
+       "\t\t_G[\"BINDING_NAME_CLICK \" .. button .. \":LeftButton\"] = L[\"%s in a fight\"]:format(name)\n",
+       "",
+       "combat-wards: the ward bindings have no name",
+       expect=KEYS, script=S)

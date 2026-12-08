@@ -6250,6 +6250,7 @@ L["Casts at the player under your mouse, else your target, else you."] = "Viene 
 L["Casts at your target when it is a friend, else at you."] = "Viene lanciata sul tuo bersaglio se è un amico, altrimenti su di te."
 L["Click to cure %s"] = "Clicca per curare %s"
 L["you used your fight key instead"] = "hai usato invece il tuo tasto di combattimento"
+L["%s in a fight"] = "%s in combattimento"
 L["you cast a ward instead"] = "hai lanciato una protezione"
 L["Manners: a left click here casts this ward."] = "Manners: un clic sinistro qui lancia questa protezione."
 L["your target is casting"] = "il tuo bersaglio sta lanciando"

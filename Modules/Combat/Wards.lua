@@ -28,6 +28,17 @@ local ROWS = {
 	},
 }
 local ORDER = { ROWS.fire, ROWS.frost }
+-- What Bindings.xml declares: the button CreateSlot names for each row, named
+-- in Key Bindings by the spell's own name in the client's language.
+do
+	local spellName = _G.C_Spell and _G.C_Spell.GetSpellName
+	for _, row in ipairs(ORDER) do
+		local name = type(spellName) == "function" and spellName(row.ranks[#row.ranks]) or nil
+		if type(name) ~= "string" or name == "" then name = row.key == "fire" and "Fire Ward" or "Frost Ward" end
+		local button = "Manners" .. row.key:gsub("^%l", string.upper) .. "Ward"
+		_G["BINDING_NAME_CLICK " .. button .. ":LeftButton"] = L["%s in a fight"]:format(name)
+	end
+end
 local RANK = {}
 for _, row in ipairs(ORDER) do
 	for _, id in ipairs(row.ranks) do RANK[id] = row end
