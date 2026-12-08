@@ -3,7 +3,7 @@
 -- the client's SpellMisc, SpellCastTimes, SpellCategories, SpellInterrupts
 -- (InterruptFlags, ChannelInterruptFlags), SpellEffect and SpellName tables;
 -- never edited by hand. Builds:
---   camelot  1.60.1.71139, 2604 spells, 1836 names
+--   camelot  1.60.1.71309, 2605 spells, 1837 names
 
 local ns = assert(MannersAPI and MannersAPI:ModuleContext("combat"), "Manners module API is missing")
 
@@ -24,6 +24,7 @@ ns.UNINTERRUPTIBLE_BY_CLIENT = {
 			["(DNT) Death Transform"] = true,
 			["(DNT) Proximity Check"] = true,
 			["(DNT) TMC Spawn Visuals"] = true,
+			["(Temp) Killin' time"] = true,
 			["Acid Splash"] = true,
 			["Activate"] = true,
 			["Activate Auxiliary Anti-Tamper Grapplers"] = true,
@@ -2070,7 +2071,8 @@ ns.UNINTERRUPTIBLE_BY_CLIENT = {
 			1317268, 1317605, 1318024, 1318217, 1318922, 1319456, 1319611, 1320096, 1320097, 1320379, 1320922, 1320971,
 			1321196, 1322305, 1323656, 1324187, 1324188, 1324189, 1324282, 1324415, 1324420, 1324422, 1324448, 1324451,
 			1324453, 1324462, 1324463, 1324468, 1324506, 1324507, 1324510, 1324543, 1324545, 1324546, 1324618, 1324635,
-			1324661, 1324685, 1325145, 1325893, 1326064, 1326475, 1327369, 1327991, 1327993, 1328348, 1328749, 1331725,
+			1324661, 1324685, 1325145, 1325893, 1326064, 1326475, 1327369, 1327991, 1327993, 1328348, 1328749, 1331365,
+			1331725,
 		}, names
 	end,
 }

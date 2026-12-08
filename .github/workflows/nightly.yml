@@ -47,6 +47,10 @@ jobs:
           python tools/make_consumables.py --check
           python tools/make_talents.py --check
           python tools/make_beastfoods.py --check
+          python tools/make_impairing.py --check
+          python tools/make_uninterruptible.py --check
+          python tools/make_combat_actions.py --check
+          python tools/make_pets.py --check
 
       # Three workers on the runner's four cores, as selftest.yml.
       - name: The whole release check
