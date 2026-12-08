@@ -682,7 +682,10 @@ do
 		end
 		local _, spell = fortitude(ns)
 		local filled = {}
-		for _, text in ipairs(pool) do filled["/w Anna Aim " .. lineFor(ns, text, "Anna Aim", spell)] = true end
+		-- Anna Aim on a client with surnames, Anna on the others.
+		for _, who in ipairs({ "Anna Aim", "Anna" }) do
+			for _, text in ipairs(pool) do filled["/w " .. who .. " " .. lineFor(ns, text, who, spell)] = true end
+		end
 		-- One line for this person, kept from repaint to repaint: what the
 		-- tooltip quotes is what the press says.
 		local lines, count = {}, 0

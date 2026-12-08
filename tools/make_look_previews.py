@@ -1068,6 +1068,10 @@ INK = 24
 # of Hairline's rule, 10 of Warchief's soot, 7 December). Text baked into one
 # would still show as "the picture is the drawing with its text".
 FOLLOWS_TEXT = {"warchief", "hairline"}
+# How far past those rows the art may sit on another machine, in pixels: the
+# face there stands taller (GitHub's runners: Hairline 82 pixels from y 33,
+# Warchief 10 from y 34, with the rows starting at 35 and 37).
+FOLLOWS_MARGIN = 8
 # What the lines may leave beyond their rectangles, in pixels of the picture: the
 # glyphs' overhang and the shadow.
 OVERHANG = 4
@@ -1135,7 +1139,11 @@ def check_bare(keys, earlier=False):
         # drawn elsewhere than in the Windows-made picture wherever the face
         # is another (GitHub's runners: 155 pixels of Warchief's soot).
         if key in FOLLOWS_TEXT:
-            left &= ~room.any(axis=1)[:, None]
+            rows = room.any(axis=1)
+            near = np.nonzero(rows)[0]
+            if near.size:
+                rows[max(0, near.min() - FOLLOWS_MARGIN):near.max() + FOLLOWS_MARGIN + 1] = True
+            left &= ~rows[:, None]
         # Not in the icon's tile: the renderer writes initials there in place of
         # game art, in whatever face this machine has (GitHub's runners drew them
         # 30 to 100 pixels off the Windows-made pictures), and the window lays the
