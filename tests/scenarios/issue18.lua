@@ -312,3 +312,20 @@ do
 		if mine(ns) then fail(none, "knowing no create spell, offered " .. key(mine(ns))) end
 	end)
 end
+
+-- GitHub issue 117, a warlock on WoW Forever: "i was expecting the spellstone
+-- button to come up when i don't have the buff up, but don't have one in bags".
+-- A dagger in the hand, and /manners debug said "there is no weapon in your main
+-- hand": the hands were read at login before the game listed them, and the empty
+-- read was kept until the equipment changed.
+do
+	local scenario = "issue18: forever: a weapon the game lists after the first read is seen, with no equipment change"
+	with(scenario, { known = { CREATE_SPELL }, bags = { [SHARD] = 2 }, hands = {} }, function(ns)
+		findOption(ns.optionsTable, "own_makestone").set(nil, "createspellstone")
+		if mine(ns) then fail(scenario, "no weapon listed yet, offered " .. key(mine(ns))) end
+		world.hands[16] = STAFF
+		if key(mine(ns)) ~= "createspellstone" then
+			fail(scenario, "the staff listed a moment later: offered " .. key(mine(ns)) .. "; /manners debug says " .. said(ns))
+		end
+	end)
+end

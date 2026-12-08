@@ -128,3 +128,10 @@ mutate("Modules/MyBuffs/Layout.lua",
        "",
        "issue18: the stone's switch not placed on the page",
        expect="issue18: forever: a stone is offered to be made only when the spell is known", script=S)
+
+# Issue 117: an empty read of the hands kept until the equipment changes.
+mutate("Core.lua",
+       "\t\t\tif type(id) == \"number\" then hands[slot] = held end\n",
+       "\t\t\thands[slot] = held\n",
+       "issue18: an empty hand read at login kept (issue 117)",
+       expect="issue18: forever: a weapon the game lists after the first read is seen", script=S)

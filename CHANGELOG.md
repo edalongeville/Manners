@@ -8,6 +8,10 @@
 - **The group version in a match:** with no reagent to spend, Gift of the Wild, Arcane Brilliance and the like are
   offered for a team the game hides, instead of one single buff at a time.
 
+### Warlock
+- **Make a Firestone or Spellstone:** no longer says "there is no weapon in your main hand" with a weapon held
+  after logging in, until you changed your gear.
+
 ## 1.15.25
 
 *7 December 2026*

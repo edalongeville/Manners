@@ -3181,7 +3181,10 @@ do
 				class, subclass = plain(class), plain(subclass)
 				if class == 2 and type(subclass) == "number" then held = subclass end
 			end
-			hands[slot] = held
+			-- An empty read is not kept: at login the game lists the hands a
+			-- moment after the first read, with no PLAYER_EQUIPMENT_CHANGED
+			-- (GitHub issue 117: a dagger held, "no weapon in your main hand").
+			if type(id) == "number" then hands[slot] = held end
 		end
 		return held
 	end
@@ -3202,7 +3205,7 @@ do
 				local _, _, _, _, _, class, subclass = instant(id)
 				held = plain(class) == 4 and plain(subclass) == 6
 			end
-			hands[-slot] = held
+			if type(id) == "number" then hands[-slot] = held end
 		end
 		return held
 	end
