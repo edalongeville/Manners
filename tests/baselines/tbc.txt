@@ -1129,3 +1129,5 @@ window: the class table (WARRIOR): a warrior with one buff is offered a choice
 window: each move of the colour picker is committed once: the colour came out 0.2 0.3 0.4 0.4
 ## window-style.lua
 window-style: a fold has a caret, its title in ink and a summary at the right: SKIPPED -- no fold on Buffs I give
+## groupbuffs11-fixes.lua
+groupbuffs11-fix: a Might bounced on a warrior covers the warriors alone: SKIPPED -- the team is not offered Might before the refusal

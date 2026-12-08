@@ -1722,3 +1722,8 @@ window: the class table (PRIEST): a priest has no switch for spirit
 window-style: a fold has a caret, its title in ink and a summary at the right: SKIPPED -- no fold on Buffs I give
 ## window.lua
 window: a spell learned mid-session adds its row without a reload: learning Frost Armor did not add Armor to My own buffs
+## groupbuffs11-fixes.lua
+groupbuffs11-fix: a Might bounced on a warrior covers the warriors alone: SKIPPED -- the team is not offered Might before the refusal
+## thank11-fixes.lua
+thank11-fix: an emote at a longer name is no thank to the shorter one: Anna not thanked after an emote at Annabelle; skipped why: nil
+thank11-fix: an outside thank inside Manners' watch still counts: SKIPPED -- Anna was not thanked

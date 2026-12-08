@@ -136,11 +136,13 @@ FOREVER_FIXTURES = {
     "ask-review.lua": OTHERS,
     "courtesy-review.lua": OTHERS,
     "day-fixes-review2.lua": ("mists", "mainline"),
+    "groupbuffs11-fixes.lua": OTHERS,
     "looks-new-review2.lua": OTHERS,
     "looks-redrawn-review2.lua": OTHERS,
     "menu-review2.lua": ("mainline",),
     "raidsplit-review.lua": OTHERS,
     "seams-review.lua": OTHERS,
+    "thank11-fixes.lua": ("mists", "mainline"),
 }
 
 
