@@ -250,6 +250,8 @@ local function Sync()
 end
 
 local function Changed()
+	-- The bag cache (Core.lua's ScrollCount) knows only the items listed when it was built.
+	if ns.ForgetScrolls then ns.ForgetScrolls() end
 	ns.Guard("ProbeCapabilities", ns.ProbeCapabilities)
 	if ns.Prompt then ns.Guard("own spell repaint", ns.Prompt.Refresh, ns.Prompt) end
 	if ns.RepaintOptions then ns.RepaintOptions() end
