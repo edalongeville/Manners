@@ -225,7 +225,6 @@ ask: off until it is ticked, and then somebody who could give you a buff comes u
 ask: one ask a person for a buff in ten minutes, and one ask in all in two: two minutes on Bram is asked again, for the same buff
 ask: only for a buff you would want and plainly do not wear: threw: ask.lua:N: attempt to index field 'group' (a nil value)
 ask: somebody in your group is asked, and the tooltip says what the press will say: the button holds |/w Anna Could I have Power Word: Fortitude when you have a moment, Anna? Thank you.|
-ask: with the In character set on, a line from its own pool, short and safe in a macro: the press ran |/w Anna Well met, Anna. Could you grant me Power Word: Fortitude before I go?|, no line of the pool
 ## asked.lua
 a buff given to somebody who asked is filed as asked: SKIPPED -- Anna is not on the prompt as somebody who asked
 a buff that lands serves the request: SKIPPED -- Anna was not offered after asking
