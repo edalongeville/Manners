@@ -20,6 +20,10 @@
 - **/thank people who buff me:** someone you thanked yourself in the last minute is not thanked again, and a
   second thank for one buff from something besides Manners is pointed out once.
 
+### Guilds
+- **Skip these guilds** takes a * for any letters: `*Gankers*` leaves out every guild with Gankers in its name,
+  `Olympus*` every guild whose name starts with Olympus.
+
 ## 1.15.25
 
 *7 December 2026*

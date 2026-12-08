@@ -1458,22 +1458,44 @@ do
 
 	-- The typed list as a set of lower-case names, parsed again only when the
 	-- text changes; nil for an empty list, so the walk asks nobody anything.
-	local parsedText, parsed = nil, {}
+	-- A name with a * in it is a pattern instead (asked for on Discord):
+	-- *Gankers* any guild with Gankers in its name, Olympus* any that starts
+	-- so, in any case; `wild` holds them as Lua patterns, every other
+	-- character taken as itself.
+	local parsedText, parsed, wild = nil, {}, {}
 	function SkippedGuilds(db)
 		local text = db.filters.skipGuilds
 		if type(text) ~= "string" or text == "" then return nil end
 		if text ~= parsedText then
 			parsedText = text
 			wipe(parsed)
+			wipe(wild)
 			for line in text:gmatch("[^\r\n,]+") do
 				local name = line:match("^%s*(.-)%s*$")
 				-- <Name> as the game writes a guild under a player
 				name = name:match("^<(.*)>$") or name
 				name = name:match("^%s*(.-)%s*$")
-				if name ~= "" then parsed[name:lower()] = true end
+				local lower = name:lower()
+				if lower:find("*", 1, true) then
+					local body = lower:gsub("[%^%$%(%)%%%.%[%]%+%-%?]", "%%%0")
+					wild[#wild + 1] = "^" .. body:gsub("%*+", ".-") .. "$"
+				elseif name ~= "" then
+					parsed[lower] = true
+				end
 			end
 		end
-		return next(parsed) and parsed or nil
+		return (next(parsed) or wild[1]) and parsed or nil
+	end
+
+	-- Whether a guild's name fits one of the list's * patterns.
+	-- Asked through ns: one more upvalue would put BuildQueue over the limit.
+	function ns.GuildFitsWild(guild)
+		if not wild[1] then return false end
+		local lower = guild:lower()
+		for _, pattern in ipairs(wild) do
+			if lower:find(pattern) then return true end
+		end
+		return false
 	end
 
 	-- The box's text as it is kept: one guild a line, < > taken off, blanks and
@@ -3721,6 +3743,10 @@ function ns.BuildQueue(watch)
 			-- must not leave out a pet that shares it.
 			local guild = not owner and not stray and GuildOf(unit, full, now)
 			if guild and skipGuilds[guild:lower()] then
+				rejected[full] = true
+				return
+			end
+			if guild and ns.GuildFitsWild(guild) then
 				rejected[full] = true
 				return
 			end
