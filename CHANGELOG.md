@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Battlegrounds
+- **Gift of the Wild over Mark of the Wild:** once the game says a stronger one is on a team-mate, Mark of the Wild
+  (and any single buff with a group version) is no longer offered to the rest of the team for ten minutes.
+- **The group version in a match:** with no reagent to spend, Gift of the Wild, Arcane Brilliance and the like are
+  offered for a team the game hides, instead of one single buff at a time.
+
 ## 1.15.25
 
 *7 December 2026*

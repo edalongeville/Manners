@@ -229,6 +229,10 @@ hand, so a press never ends a cast; a lure for the pole still comes up.
 *Hide the prompt while I'm crafting* (off) does the same while a profession window is
 open or something is being made, so a press never gets in the way of the next make;
 it never holds anything back in a fight.
+In a battleground on WoW Forever the game hides your team's buffs: a group version
+that costs no reagent (Gift of the Wild, Arcane Brilliance) is offered for the team
+all the same, and once the game says a stronger one is on a team-mate, the single
+buff is left off everybody that group version reaches for ten minutes.
 
 ### Words and emotes
 A quick choice that sets the rest, thanks, the line said when you buff, In

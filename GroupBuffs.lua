@@ -403,6 +403,16 @@ local function Missing(entry)
 	return entry.known == false
 end
 
+-- One the game would not answer for, looked at all the same (a battleground on
+-- WoW Forever hides the whole team's buffs, GitHub issue 115): counted as
+-- missing only where the group version costs no reagent, so nothing is wasted
+-- on people who may be covered, and the cast then covers them all
+-- (ns.CoveredByCast). Never for a class's blessing, which Build holds back on
+-- any reading it lacks.
+local function HiddenFree(entry, ready, byClass)
+	return entry.known == nil and entry.checked == true and ready.waived == true and not byClass
+end
+
 local function RunningLow(entry)
 	return entry.known == true and entry.remaining ~= nil
 end
@@ -614,7 +624,7 @@ function ns.GroupCasts(queue, db, candidates, inRaid)
 					order[#order + 1] = bucket
 				end
 				bucket.entries[#bucket.entries + 1] = entry
-				if Missing(entry) then
+				if Missing(entry) or HiddenFree(entry, r, byClass) then
 					bucket.missing = bucket.missing + 1
 				elseif RunningLow(entry) then
 					bucket.low = bucket.low + 1

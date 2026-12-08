@@ -21,7 +21,7 @@ local fail, load = H.fail, H.load
 local strangers, freshPrompt = H.strangers, H.freshPrompt
 
 local TOUCHED = { "IsInInstance", "UnitIsDeadOrGhost", "UnitIsFeignDeath", "IsSpellKnown", "IsPlayerSpell",
-	"GetItemCount", "GetItemInfo" }
+	"GetItemCount", "GetItemInfo", "IsUsableSpell" }
 local original = {}
 for _, name in ipairs(TOUCHED) do original[name] = rawget(_G, name) end
 
@@ -50,6 +50,11 @@ local function with(scenario, opts, body)
 	for _, id in ipairs(opts.known or { INTELLECT }) do known[id] = true end
 	rawset(_G, "IsSpellKnown", function(id) return known[id] == true end)
 	rawset(_G, "IsPlayerSpell", function(id) return known[id] == true end)
+	-- Forever's Reagent Economy: no powder, and the game says the group spell is usable all the same.
+	if opts.perk then
+		rawset(_G, "GetItemCount", function() return 0 end)
+		rawset(_G, "IsUsableSpell", function() return true end)
+	end
 	if opts.powder then
 		rawset(_G, "GetItemCount", function(id) return id == ARCANE_POWDER and 20 or 0 end)
 		rawset(_G, "GetItemInfo", function(id) return id == ARCANE_POWDER and "Arcane Powder" or nil end)
@@ -418,6 +423,135 @@ do
 		local me = mine(ns)
 		if me then
 			fail(scenario, "you are offered " .. tostring(me.buff.key) .. " though the game says you wear it")
+		end
+	end)
+end
+
+-- ------------------------------------------------------------ bg-hidden 10
+-- GitHub issue 116: in a match the druid's Mark of the Wild went down the team
+-- one refused press at a time, each team-mate wearing somebody's Gift of the
+-- Wild the game would not show. The game saying a stronger one is on one of
+-- them counts the group version as on everybody it reaches, for ten minutes.
+local STRONGER = "A more powerful spell is already active"
+local function bounced(body)
+	local had = rawget(_G, "SPELL_FAILED_AURA_BOUNCED")
+	rawset(_G, "SPELL_FAILED_AURA_BOUNCED", STRONGER)
+	local ok, err = pcall(body)
+	rawset(_G, "SPELL_FAILED_AURA_BOUNCED", had)
+	if not ok then error(err, 0) end
+end
+
+local TEAM = { "Bert Beside", "Cara Close", "Dora Deep" }
+local function teamOffered(ns)
+	local out = {}
+	for _, name in ipairs(TEAM) do
+		if entryFor(ns, name) then out[#out + 1] = name end
+	end
+	return out
+end
+
+do
+	local scenario = "bg-hidden: a stronger one on a hidden team-mate counts the group version as on the rest"
+	with(scenario, {}, function(ns)
+		hide({ INTELLECT })
+		if not entryFor(ns, ANNA) or #teamOffered(ns) < 3 then
+			fail(scenario, "SKIPPED -- the hidden team is not offered the buff: " .. names(ns))
+			return
+		end
+		bounced(function() ns.NoteRefusal(ANNA, STRONGER .. ".", nil, nil, "intellect") end)
+		Mock.advance(1)
+		local still = teamOffered(ns)
+		if #still > 0 then
+			fail(scenario, "team-mates are still offered after the game said a stronger one is on Anna: "
+				.. table.concat(still, ", "))
+		end
+		if entryFor(ns, ANNA) then fail(scenario, "Anna herself is still offered") end
+		-- Ten minutes on, they are offered again.
+		Mock.advance(601)
+		if #teamOffered(ns) < 3 then
+			fail(scenario, "ten minutes on the team is not offered again: " .. names(ns))
+		end
+	end)
+end
+
+-- The game's reason arriving after the refusal (Forever's order) does the same.
+do
+	local scenario = "bg-hidden: a stronger one said after the refusal counts the group version as on the rest"
+	with(scenario, {}, function(ns)
+		hide({ INTELLECT })
+		if #teamOffered(ns) < 3 then
+			fail(scenario, "SKIPPED -- the hidden team is not offered the buff: " .. names(ns))
+			return
+		end
+		bounced(function()
+			ns.NoteRefusal(ANNA, nil, nil, nil, "intellect")
+			ns.NoteGameError(STRONGER, "ERR_SPELL_FAILED_S")
+		end)
+		Mock.advance(1)
+		local still = teamOffered(ns)
+		if #still > 0 then
+			fail(scenario, "team-mates are still offered after the late reason: " .. table.concat(still, ", "))
+		end
+	end)
+end
+
+-- Any other refusal holds Anna alone.
+do
+	local scenario = "bg-hidden: another refusal of a hidden team-mate leaves the rest offered"
+	with(scenario, {}, function(ns)
+		hide({ INTELLECT })
+		if #teamOffered(ns) < 3 then
+			fail(scenario, "SKIPPED -- the hidden team is not offered the buff: " .. names(ns))
+			return
+		end
+		ns.NoteRefusal(ANNA, "Invalid target.", nil, nil, "intellect")
+		Mock.advance(1)
+		if #teamOffered(ns) < 3 then
+			fail(scenario, "a refusal for something else took team-mates off the prompt: " .. names(ns))
+		end
+	end)
+end
+
+-- ------------------------------------------------------------ bg-hidden 11
+-- GitHub issue 115: a team the game hides counts towards the group version
+-- when it costs no reagent, so the Gift is offered in a match.
+do
+	local scenario = "bg-hidden: a hidden team counts towards a group version with no reagent to spend"
+	local known = {}
+	for _, id in ipairs(MAGE_SINGLE) do known[#known + 1] = id end
+	known[#known + 1] = BRILLIANCE
+	with(scenario, { known = known, perk = true }, function(ns)
+		local ids = {}
+		for _, id in ipairs(MAGE_SINGLE) do ids[#ids + 1] = id end
+		ids[#ids + 1] = BRILLIANCE
+		hide(ids)
+		local group
+		for _, entry in ipairs(ns.BuildQueue()) do
+			if entry.groupCast then group = group or entry end
+		end
+		if not group then
+			fail(scenario, "no group cast is offered for a hidden team with the reagent waived: " .. names(ns))
+		end
+	end)
+end
+
+-- With the reagent to spend, the hidden team does not count (a reagent spent
+-- on people who may be covered is wasted).
+do
+	local scenario = "bg-hidden: a hidden team does not count towards a group version that spends a reagent"
+	local known = {}
+	for _, id in ipairs(MAGE_SINGLE) do known[#known + 1] = id end
+	known[#known + 1] = BRILLIANCE
+	with(scenario, { known = known, powder = true }, function(ns)
+		local ids = {}
+		for _, id in ipairs(MAGE_SINGLE) do ids[#ids + 1] = id end
+		ids[#ids + 1] = BRILLIANCE
+		hide(ids)
+		for _, entry in ipairs(ns.BuildQueue()) do
+			if entry.groupCast then
+				fail(scenario, "a group cast spending powder is offered for a team the game hides")
+				return
+			end
 		end
 	end)
 end

@@ -45,6 +45,10 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## State
 
+- **Unreleased (issues 115, 116):** in a match the game hides the team's buffs. A "more powerful spell" refusal of a
+  single buff with a group version covers everybody the group version reaches for ten minutes (`SpreadBounce`,
+  Queue.lua, through `ns.NoteCover`); a hidden member counts towards a group version whose reagent is waived
+  (`HiddenFree`, GroupBuffs.lua). `tests/scenarios/bg-hidden.lua` 10 and 11.
 - **Bug hunt, round 10 (7 December):** person line only for a shown button and with its modifier, the row below
   the buttons when attached under the prompt (above the prompt, the second slot's row still stands over it: open);
   both echo watches take a sender only by exact name, full name or name-realm; the thank echo keeps a list of open

@@ -549,6 +549,55 @@ do
 		held[buffKey] = lifts
 	end
 
+	-- The game said a stronger one of `buffKey` is on `name`, a member of your
+	-- group, and the buff has a group version (Gift of the Wild over Mark of
+	-- the Wild): most likely somebody's group version, which reached everybody
+	-- it reaches. Where the game hides their buffs (a battleground on WoW
+	-- Forever, GitHub issue 116) nothing else can say so, and the prompt went
+	-- down the team one refused press at a time. Each one the group version
+	-- reaches is covered as a cast of ours covers a hidden reading
+	-- (ns.CoveredByCast), for ten minutes (the stamp set back so the single
+	-- length ends then) or until they are seen dead. A reading the game gives
+	-- still decides: the cover answers only a hidden one.
+	local function SpreadBounce(name, buffKey, now)
+		local buff = ns.FindBuff(caps.class, buffKey)
+		if not (buff and buff.group) then return end
+		local single = ns.BuffSeconds(buff)
+		if type(single) ~= "number" or single <= 0 then return end
+		local n = plain(GetNumGroupMembers and GetNumGroupMembers())
+		if type(n) ~= "number" or n < 2 then return end
+		local inRaid = plain(IsInRaid and IsInRaid()) == true
+		local prefix, count = inRaid and "raid" or "party", math.min(inRaid and n or n - 1, 40)
+		local theirs
+		if ns.IsPlayerName(name) then theirs = "player" end
+		for i = 1, count do
+			if theirs then break end
+			if ns.UnitFullName(prefix .. i) == name then theirs = prefix .. i end
+		end
+		if not theirs then return end
+		-- Forever's group versions reach the whole raid, Classic Era's the
+		-- subgroup of the one they were cast on.
+		local subgroup = inRaid and not ns.GROUP_IS_RAID and ns.RaidSubgroup(theirs) or nil
+		if inRaid and not ns.GROUP_IS_RAID and not subgroup then return end
+		local at = now - single + math.min(single, THIS_BUFF_SECONDS)
+		local covered = 0
+		local function Cover(unit)
+			local who = ns.UnitFullName(unit)
+			-- A cast of ours that reached them later keeps its own, longer cover.
+			if who and who ~= name and (not subgroup or ns.RaidSubgroup(unit) == subgroup)
+				and not ns.CoveredByCast(who, buff, now) then
+				ns.NoteCover(who, buffKey, at)
+				covered = covered + 1
+			end
+		end
+		if not inRaid then Cover("player") end
+		for i = 1, count do Cover(prefix .. i) end
+		if covered > 0 then
+			ns.Trail("held", ("a stronger one is on them, likely a group version: %s taken as on %d more in reach for ten minutes")
+				:format(tostring(buffKey), covered), name)
+		end
+	end
+
 	-- Said once, when the hold is made, whether or not chat lines are on: it is
 	-- the only thing that says why they left the prompt, and how to try again.
 	local function TellAgain(name, buffKey)
@@ -619,6 +668,8 @@ do
 			if not late.members then HoldOff(name, late.key, now + THIS_BUFF_SECONDS) end
 			-- A stronger one on you ends the death's guess here too (NoteRefusal).
 			if not late.members and ns.IsPlayerName(name) and OneOf(message, BOUNCED) then ns.NoteCastSinceDeath(late.key) end
+			-- A group version on them is on everybody it reaches (SpreadBounce).
+			if OneOf(message, BOUNCED) then SpreadBounce(name, late.key, now) end
 			firstRefusal[name] = nil
 			return
 		end
@@ -795,6 +846,8 @@ do
 			if not members then HoldOff(name, buffKey, now + THIS_BUFF_SECONDS) end
 			-- The game says a stronger one is on you: a death no longer leaves it guessed gone (Core.lua, GoneWithDeath), a team druid's Gift you could not see.
 			if not members and ns.IsPlayerName(name) and OneOf(why, BOUNCED) then ns.NoteCastSinceDeath(buffKey) end
+			-- And a group version on them most likely reached the rest too (SpreadBounce).
+			if OneOf(why, BOUNCED) then SpreadBounce(name, buffKey, now) end
 			return
 		end
 		-- A run long over was swept (SweepRefusals), so this starts again at one.

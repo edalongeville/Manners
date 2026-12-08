@@ -76,3 +76,43 @@ mutate("Clicks.lua",
        "",
        "bg-hidden: a group cast covers only the one it was aimed at",
        expect="bg-hidden: a group cast covers everybody it reached", script=S)
+
+# --- a stronger one on a hidden team-mate (GitHub issue 116) ---
+
+mutate("Queue.lua",
+       "\t\t\tif OneOf(why, BOUNCED) then SpreadBounce(name, buffKey, now) end\n",
+       "",
+       "bg-hidden: a bounce is not spread to the team",
+       expect="bg-hidden: a stronger one on a hidden team-mate counts the group version as on the rest", script=S)
+
+mutate("Queue.lua",
+       "\t\t\tif OneOf(message, BOUNCED) then SpreadBounce(name, late.key, now) end\n",
+       "",
+       "bg-hidden: a late bounce is not spread to the team",
+       expect="bg-hidden: a stronger one said after the refusal counts the group version as on the rest", script=S)
+
+mutate("Queue.lua",
+       "\t\tlocal at = now - single + math.min(single, THIS_BUFF_SECONDS)\n",
+       "\t\tlocal at = now\n",
+       "bg-hidden: a spread bounce covers for the whole single length",
+       expect="bg-hidden: a stronger one on a hidden team-mate counts the group version as on the rest", script=S)
+
+mutate("Queue.lua",
+       "\t\t\t\tns.NoteCover(who, buffKey, at)\n\t\t\t\tcovered = covered + 1\n",
+       "\t\t\t\tcovered = covered + 1\n",
+       "bg-hidden: a spread bounce covers nobody",
+       expect="bg-hidden: a stronger one on a hidden team-mate counts the group version as on the rest", script=S)
+
+# --- a hidden team towards a group version (GitHub issue 115) ---
+
+mutate("GroupBuffs.lua",
+       "\t\t\t\tif Missing(entry) or HiddenFree(entry, r, byClass) then\n",
+       "\t\t\t\tif Missing(entry) then\n",
+       "bg-hidden: a hidden team never counts towards the group version",
+       expect="bg-hidden: a hidden team counts towards a group version with no reagent to spend", script=S)
+
+mutate("GroupBuffs.lua",
+       "entry.checked == true and ready.waived == true and not byClass",
+       "entry.checked == true and not byClass",
+       "bg-hidden: a hidden team counts towards a group version that spends a reagent",
+       expect="bg-hidden: a hidden team does not count towards a group version that spends a reagent", script=S)

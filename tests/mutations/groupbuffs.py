@@ -357,8 +357,8 @@ mutate("GroupBuffs.lua",
        "groupbuffs: the player's own raid group is never read",
        expect="the raid's group casts are not named by raid group", script=S)
 mutate("GroupBuffs.lua",
-       "\t\t\t\tif Missing(entry) then\n",
-       "\t\t\t\tif Missing(entry) or RunningLow(entry) then\n",
+       "\t\t\t\tif Missing(entry) or HiddenFree(entry, r, byClass) then\n",
+       "\t\t\t\tif Missing(entry) or HiddenFree(entry, r, byClass) or RunningLow(entry) then\n",
        "groupbuffs: running out is counted as missing",
        expect="four running out reads", script=S)
 mutate("Prompt/Paint.lua",
