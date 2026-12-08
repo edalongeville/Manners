@@ -292,9 +292,14 @@ local function ClassSafe(class, key, offered, inRaid)
 	-- blessing or nothing, so one such member keeps it back and the others
 	-- keep their single Kings. Asked only for Kings, and it answers no at
 	-- once with the switch off.
-	local bowl = false
+	-- And a campsite's buff it would replace, with "Leave a campsite's Boosted
+	-- buffs alone" on (Core.lua, CampHolds): the Lodestone's for Might.
+	local bowl, own = false, nil
 	for _, buff in ipairs(mine) do
-		if buff.key == key and buff.strongest then bowl = true end
+		if buff.key == key then
+			own = buff
+			if buff.strongest then bowl = true end
+		end
 	end
 	for i = 1, count do
 		local unit = tokens[i]
@@ -303,6 +308,7 @@ local function ClassSafe(class, key, offered, inRaid)
 			local name = ns.UnitFullName(unit)
 			if not (name and offered[name]) and CarriesAnother(unit, key, mine) then return false end
 			if bowl and not (name and offered[name]) and ByFishBowl(unit) then return false end
+			if own and ns.CampHolds(unit, own) then return false end
 		end
 	end
 	-- You, when it is your own class: the Greater Blessing lands on the
@@ -315,6 +321,7 @@ local function ClassSafe(class, key, offered, inRaid)
 		local name = ns.UnitFullName("player")
 		if not (name and offered[name]) and CarriesAnother("player", key, mine) then return false end
 		if bowl and not (name and offered[name]) and ByFishBowl("player") then return false end
+		if own and ns.CampHolds("player", own) then return false end
 	end
 	return true
 end

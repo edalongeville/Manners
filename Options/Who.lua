@@ -1154,15 +1154,15 @@ function Page.BuildWhoTab()
 			-- buff a campsite's buff holds off (Buffs.lua, blockers).
 			spareCamp = {
 				type = "toggle",
-				name = L["Leave a campsite's Boosted Stamina, Intellect or Spirit alone"],
-				desc = L["Resting at a campsite gives Boosted Stamina, Intellect or Spirit. Manners already leaves it alone when it gives as much as yours would. On: nobody wearing it, you included, is offered the buff it would replace, even a stronger one."],
+				name = L["Leave a campsite's Boosted buffs alone"],
+				desc = L["Resting at a campsite gives a Boosted buff: Stamina, Intellect, Spirit, Attack Power, Mana Regeneration or Stats. Manners already leaves Stamina, Intellect and Spirit alone when they give as much as yours would. On: nobody wearing one, you included, is offered the buff it would replace, even a stronger one."],
 				order = 4.872,
 				width = "full",
 				hidden = function()
-					if not next(ns.STAT_TIERS or {}) then return true end
+					if not next(ns.CAMP_FEATURE or {}) then return true end
 					for _, buff in ipairs(ns.GetClassBuffs(ns.caps.class) or {}) do
 						for _, id in ipairs(buff.blockerIds or {}) do
-							if ns.STAT_TIERS[id] then return false end
+							if ns.CAMP_FEATURE[id] then return false end
 						end
 					end
 					return true

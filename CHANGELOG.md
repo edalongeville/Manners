@@ -12,6 +12,10 @@
 - **Make a Firestone or Spellstone:** no longer says "there is no weapon in your main hand" with a weapon held
   after logging in, until you changed your gear.
 
+### Campsites
+- **Leave a campsite's Boosted buffs alone** (on) now also keeps Blessing of Might off someone by a Lodestone,
+  Blessing of Wisdom off someone by a Mana Well, and Mark of the Wild off someone by an Enchanted Lute.
+
 ## 1.15.25
 
 *7 December 2026*

@@ -20,7 +20,9 @@ local TOUCHED = { "IsSpellKnown", "IsPlayerSpell", "UnitClass", "UnitLevel", "Un
 
 local CAMP_BENEFITS = 1229741
 local INCENSE_CANDLE, FIRST_AID_KIT = 1307251, 1307244
-local NAMES = { [INCENSE_CANDLE] = "Incense Candle", [FIRST_AID_KIT] = "First Aid Kit" }
+local LODESTONE, MANA_WELL, LUTE = 1307254, 1307259, 1307234
+local NAMES = { [INCENSE_CANDLE] = "Incense Candle", [FIRST_AID_KIT] = "First Aid Kit", [LODESTONE] = "Lodestone",
+	[MANA_WELL] = "Mana Well", [LUTE] = "Enchanted Lute" }
 local ANNA = { "Anna", "Aim" }
 
 -- One session as `env.class` at level 60 on WoW Forever, with Anna (a priest
@@ -181,5 +183,28 @@ do
 		held(scenario, ns, buff, "player", "you")
 		local offer = offered(ns, "fortitude")
 		if offer.self then fail(scenario, "the queue still reminds you of Fortitude at a campsite") end
+	end)
+end
+
+-- The three with no worth to weigh (Buffs.lua, CAMP_HELD): a player whose
+-- Lodestone a Blessing of Might took off (CurseForge, 8 December 2026). Each
+-- holds its buff off with the switch on, you and others, and the Greater
+-- Blessing's check says so (Core.lua, CampHolds); with it off, it is cast over.
+for _, case in ipairs({
+	{ class = "PALADIN", key = "might", line = "Lodestone: Melee Attack Power increased by 90." },
+	{ class = "PALADIN", key = "wisdom", line = "Mana Well: Restores 24 Mana every 5 seconds." },
+	{ class = "DRUID", key = "motw", line = "Enchanted Lute: Armor increased by 260, all attributes increased by 8, and all resistances increased by 10." },
+}) do
+	local scenario = "campbenefits: the Lodestone, Mana Well and Lute hold their buff off with the switch on, and only then"
+	session(scenario, { class = case.class, key = case.key, spare = true, line = case.line }, function(ns, buff)
+		held(scenario, ns, buff, "player", case.key .. ", you")
+		held(scenario, ns, buff, "party1", case.key .. ", Anna")
+		if ns.CampHolds("party1", buff) ~= true then fail(scenario, case.key .. ": a Greater Blessing's check passes over Anna's campsite") end
+		ns.db.profile.buff.spareCamp = false
+		for _, unit in ipairs({ "player", "party1" }) do
+			local has = read(ns, buff, unit)
+			if has ~= false then fail(scenario, case.key .. ", switch off, " .. unit .. ": has=" .. tostring(has) .. ", not false") end
+		end
+		if ns.CampHolds("party1", buff) ~= false then fail(scenario, case.key .. ": switch off, the Greater Blessing still held back") end
 	end)
 end

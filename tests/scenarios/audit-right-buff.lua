@@ -1092,7 +1092,7 @@ do
 	end
 end
 
--- "Leave a campsite's Boosted Stamina, Intellect or Spirit alone"
+-- "Leave a campsite's Boosted buffs alone"
 -- (buff.spareCamp, on; asked for on CurseForge): worn at all, a camping buff
 -- holds yours off, even a stronger rank that would be cast over it.
 do
