@@ -1059,8 +1059,22 @@ def check_stats(rep, c, d, flavour):
             want = STAT_OF.get(key)
             where = "%s.%s.blockers" % (cls, key)
             if want is None:
-                if b.get("blockers"):
-                    rep.finding(where, "blockers on a buff with no stat named in the audit")
+                # A campsite's buff with no worth to weigh (Buffs.lua, CAMP_HELD): held to its
+                # feature's own text, "mutually exclusive with <this buff>", and named "Boosted ...".
+                held = {int(k): int(v) for k, v in as_map(d.get("campHeld")).items()}
+                own = c.names.get((b.get("ranks") or [0])[0])
+                for i in b.get("blockers") or []:
+                    feature = held.get(i)
+                    if feature is None:
+                        rep.finding(where, "blocker %d on a buff with no stat named in the audit, and no "
+                                    "campsite's" % i)
+                        continue
+                    if not (c.names.get(i) or "").startswith("Boosted "):
+                        rep.finding(where, "blocker %d is %r, expected a campsite's Boosted aura" % (i, c.names.get(i)))
+                    text = c.descriptions.get(feature) or ""
+                    if not own or ("mutually exclusive with " + own) not in text:
+                        rep.finding(where, "feature %d (%s) does not say it is mutually exclusive with %s" % (
+                            feature, c.names.get(feature), own))
                 continue
             misc, name = want
             ranks = b.get("ranks", [])

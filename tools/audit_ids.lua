@@ -156,5 +156,9 @@ for id, value in pairs(ns.STAT_VALUE or {}) do data.statValue[tostring(id)] = va
 -- WoW Forever's camping buffs), as { "id": [ [below level, worth], ... ] }.
 data.statTiers = {}
 for id, tiers in pairs(ns.STAT_TIERS or {}) do data.statTiers[tostring(id)] = tiers end
+-- The camping blockers with no worth (Buffs.lua, CAMP_HELD), each with the feature
+-- Camp Benefits names for it: { "id": feature spell }.
+data.campHeld = {}
+for id in pairs(ns.CAMP_HELD or {}) do data.campHeld[tostring(id)] = (ns.CAMP_FEATURE or {})[id] or 0 end
 
 return encode(data)
