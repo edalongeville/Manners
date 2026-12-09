@@ -6,7 +6,7 @@
 --   vanilla  1.15.9.71313, 564 spells
 --   tbc      2.5.6.71321, 751 spells
 --   mists    5.5.4.71317, 1911 spells
---   mainline 12.1.7.71319, 7934 spells
+--   mainline 12.1.7.71368, 7934 spells
 
 local ns = assert(MannersAPI and MannersAPI:ModuleContext("combat"), "Manners module API is missing")
 
