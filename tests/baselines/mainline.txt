@@ -351,10 +351,14 @@ battleground: your group buff running low waits behind an armor that is gone: SK
 ## bg-hidden.lua
 bg-hidden: a class's own family a death took is offered again: SKIPPED -- no armor family for a mage
 bg-hidden: a group cast covers everybody it reached: SKIPPED -- no group cast is offered for four people missing the buff
+bg-hidden: a hidden team counts towards a group version with no reagent to spend: no group cast is offered for a hidden team with the reagent waived: Anna, Bert, Cara, Dora
 bg-hidden: a late refusal takes the cover back: SKIPPED -- Anna was not offered and buffed
 bg-hidden: a reading the client gives still decides: SKIPPED -- Anna was not offered and buffed
+bg-hidden: a stronger one on a hidden team-mate counts the group version as on the rest: SKIPPED -- the hidden team is not offered the buff: Anna, Bert, Cara, Dora
+bg-hidden: a stronger one said after the refusal counts the group version as on the rest: SKIPPED -- the hidden team is not offered the buff: Anna, Bert, Cara, Dora
 bg-hidden: a team-mate seen dead since your cast is offered again: SKIPPED -- Anna was not offered and buffed
 bg-hidden: a team-mate you just buffed is not offered again while the game hides their buffs: SKIPPED -- Anna is not offered at all: Anna, Bert, Cara, Dora
+bg-hidden: another refusal of a hidden team-mate leaves the rest offered: SKIPPED -- the hidden team is not offered the buff: Anna, Bert, Cara, Dora
 ## bg-selfname.lua
 bg-selfname: a cast on yourself named with your surname lets the hidden reading stand: SKIPPED -- Thorns is not offered once Mark of the Wild is: Anna/group/motw, Bert/group/motw, Cara/group/motw, Dora/group/motw
 ## buffheld.lua
@@ -561,6 +565,8 @@ groupbuffs: the settings: the toggle does not name the mage's own group spell: C
 groupbuffs: the spoken line follows the spell between group and single: SKIPPED -- the group cast is not armed with its line: /target Bram / /cast Arcane Intellect / /say Here is Arcane Intellect, Bram. / /targetlasttarget
 groupbuffs: the tooltip counts the reagent: SKIPPED -- the tooltip is not about the group cast: Manners / Bram	Arcane Intellect / In your group and missing it. /   / Targets |cffffffffBram|r, casts |cffffffffArcane Intellect|r. / Hands your own target back afterwards. /   / Click to cast. |cffffd100/manners|r for options. / Right-click to skip this one. / Shift-right-click to put them on your never-offer list.
 groupbuffs: under the threshold they are buffed one by one: SKIPPED -- the two missing it are not both offered: 4
+## groupbuffs11-fixes.lua
+groupbuffs11-fix: a Might bounced on a warrior covers the warriors alone: SKIPPED -- the team is not offered Might before the refusal
 ## grouppets.lua
 grouppets: a pet is not counted for a group cast, nor aimed at by one: SKIPPED -- two members missing it made no group cast at two
 ## hunt13-fix1.lua
@@ -1597,6 +1603,7 @@ thank: PerformEmote is the call made (beside DoEmote): SKIPPED -- the favour fro
 thank: PerformEmote is the call made (without DoEmote): SKIPPED -- the favour from nameplate1 was not noticed:
 thank: a favour is thanked at the token it came from: SKIPPED -- the favour from nameplate2 was not noticed:
 thank: a favour nothing you cast is any use for is thanked all the same: SKIPPED -- the favour was not the useless kind:
+thank: a second thank right after Manners' own is said once a session: SKIPPED -- the favour was not thanked
 thank: a secret answer is read safely: SKIPPED -- the favour from nameplate1 was not noticed:
 thank: a shout's favour is thanked from anybody (a party member): SKIPPED -- the favour from party1 was not noticed:
 thank: a shout's favour is thanked from anybody (a stranger): SKIPPED -- the favour from nameplate1 was not noticed:
@@ -1634,8 +1641,12 @@ thank: only at a token that still holds them (handed to somebody else): SKIPPED 
 thank: only at a token that still holds them (name a secret): SKIPPED -- the deferred favour was not filed:
 thank: only at a token that still holds them (somebody else by the same name): SKIPPED -- the deferred favour was not filed:
 thank: only at a token that still holds them (still theirs): SKIPPED -- the deferred favour was not filed:
+thank: somebody you thanked yourself a moment ago is not thanked again: SKIPPED -- the favour from nameplate1 was not noticed:
 thank: the emote is the one the player chose: SKIPPED -- the favour from nameplate2 was not noticed:
 thank: the game's echoes of the thank are counted into the trail: SKIPPED -- the favour from nameplate2 was not noticed:
+## thank11-fixes.lua
+thank11-fix: an emote at a longer name is no thank to the shorter one: Anna not thanked after an emote at Annabelle; skipped why: nil
+thank11-fix: an outside thank inside Manners' watch still counts: SKIPPED -- Anna was not thanked
 ## thanks-hunt.lua
 thanks-hunt: a warrior whispers a stranger who buffs him: SKIPPED -- the favour was not noticed:
 thanks-hunt: debug shows a whisper-only setup watching, and the whisper that went: SKIPPED -- 0 whispers went
@@ -1722,8 +1733,3 @@ window: the class table (PRIEST): a priest has no switch for spirit
 window-style: a fold has a caret, its title in ink and a summary at the right: SKIPPED -- no fold on Buffs I give
 ## window.lua
 window: a spell learned mid-session adds its row without a reload: learning Frost Armor did not add Armor to My own buffs
-## groupbuffs11-fixes.lua
-groupbuffs11-fix: a Might bounced on a warrior covers the warriors alone: SKIPPED -- the team is not offered Might before the refusal
-## thank11-fixes.lua
-thank11-fix: an emote at a longer name is no thank to the shorter one: Anna not thanked after an emote at Annabelle; skipped why: nil
-thank11-fix: an outside thank inside Manners' watch still counts: SKIPPED -- Anna was not thanked
