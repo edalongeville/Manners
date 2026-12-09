@@ -8,4 +8,6 @@
 	     button casts the ward whether or not its card shows (asked for on CurseForge). -->
 	<Binding name="CLICK MannersFireWard:LeftButton" category="Manners: Combat"/>
 	<Binding name="CLICK MannersFrostWard:LeftButton" category="Manners: Combat"/>
+	<!-- The class actions card (Moments.lua): presses the card on screen. -->
+	<Binding name="CLICK MannersCardKey:LeftButton" category="Manners: Combat"/>
 </Bindings>

@@ -130,7 +130,8 @@ slot shows its icon, cooldown and range.
 held at the pull and casts nothing new. The fight's own buttons (cures, Will
 of the Forsaken, Mend Pet, the combat prompt) come with **Manners: Combat**.
 Break free, Mend Pet, both cures and the mage's Fire Ward and Frost Ward each take a key
-or a controller button in **Options > Keybindings > Manners: Combat**.
+or a controller button in **Options > Keybindings > Manners: Combat**, and so does *Press the
+card on screen*, which presses the combat prompt's card that is showing (the first, if two are).
 With the cure button on, each person in your party who needs your cure gets a
 small button of their own with their name above the cure button (below the
 second cure's), and a click on it cures that person; *A button for each person
