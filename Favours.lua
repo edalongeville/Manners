@@ -144,7 +144,8 @@ local ThankFavour, ThankUnseen
 do
 	-- Once per person in five minutes, and once for anybody in ten seconds: a
 	-- raid buffing you on the pull is not twenty emotes. Only an emote that
-	-- went counts; a favour skipped for either is never thanked later.
+	-- went counts; a favour skipped for the five minutes is never thanked later,
+	-- one held by the ten seconds is asked once more when they are over.
 	local PER_PERSON = 300
 	-- A group member's buffs land again at every lapse (a shout's three
 	-- minutes): one /thank in half an hour for them.
@@ -491,7 +492,23 @@ do
 		end
 		waiting = nil
 		local why, unit = Blocked(seen, now)
-		if why then return Skip(name, now, why) end
+		if why then
+			-- Held back only by the gap after somebody else's thank (a second
+			-- Paladin right behind the first): asked again once the gap is
+			-- over, and every rule is read again then (issue 124).
+			local retry = _G.C_Timer
+			if why == L["thanked somebody a moment ago"] and not seen.gapRetry and lastAt
+				and type(retry) == "table" and type(retry.After) == "function" then
+				seen.gapRetry = true
+				retry.After(lastAt + GAP - now + 0.5, function()
+					-- The switches as they are now, not as they were.
+					local live = ns.db and ns.db.profile and ns.db.profile.prompt
+					local again, say = emote and live and live.thankEmote == true, whisper and live and live.thankWhisper == true
+					if again or say then ns.Guard("thank after the gap", ThankFavour, seen, again == true, say == true) end
+				end)
+			end
+			return Skip(name, now, why)
+		end
 		local prompt = ns.db and ns.db.profile and ns.db.profile.prompt
 		local timer = _G.C_Timer
 		if not (prompt and prompt.thankDelay == true and type(timer) == "table" and type(timer.After) == "function") then

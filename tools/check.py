@@ -143,6 +143,7 @@ FOREVER_FIXTURES = {
     "raidsplit-review.lua": OTHERS,
     "seams-review.lua": OTHERS,
     "thank11-fixes.lua": ("mists", "mainline"),
+    "thankgap-fixes.lua": ("mists", "mainline"),
 }
 
 

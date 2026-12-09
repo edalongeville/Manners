@@ -1511,6 +1511,9 @@ thank: the game's echoes of the thank are counted into the trail: SKIPPED -- the
 ## thank11-fixes.lua
 thank11-fix: an emote at a longer name is no thank to the shorter one: Anna not thanked after an emote at Annabelle; skipped why: nil
 thank11-fix: an outside thank inside Manners' watch still counts: SKIPPED -- Anna was not thanked
+## thankgap-fixes.lua
+thankgap-fix: a second buffer inside the gap is thanked once the gap is over: SKIPPED -- Anna was not thanked
+thankgap-fix: a thank held by the gap is asked again once, not over and over: SKIPPED -- Cy was not thanked at T s
 ## thanks-hunt.lua
 thanks-hunt: a warrior whispers a stranger who buffs him: SKIPPED -- the favour was not noticed:
 thanks-hunt: debug shows a whisper-only setup watching, and the whisper that went: SKIPPED -- 0 whispers went

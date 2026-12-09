@@ -19,6 +19,8 @@
 ### Thanks
 - **/thank people who buff me:** someone you thanked yourself in the last minute is not thanked again, and a
   second thank for one buff from something besides Manners is pointed out once.
+- **Two buffers in a row:** a second person who buffs you within ten seconds of the first is thanked
+  once those ten seconds are over, not skipped.
 
 ### Guilds
 - **Skip these guilds** takes a * for any letters: `*Gankers*` leaves out every guild with Gankers in its name,
