@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.15.26
 
 ### Battlegrounds
 - **Gift of the Wild over Mark of the Wild:** once the game says a stronger one is on a team-mate, Mark of the Wild
