@@ -21,6 +21,7 @@ THANKS_ONLY.thankUnseen = true
 THANKS_ONLY.thankAsk = true
 -- And Don't thank anybody while I'm in a party or a raid.
 THANKS_ONLY.thankNotInGroup = true
+THANKS_ONLY.thankNotInRaid = true
 -- And First name only, which the whispered thank-you says too.
 THANKS_ONLY.firstNameOnly = true
 
@@ -183,6 +184,21 @@ function Page.BuildSpeechTab()
 				set = function(_, v)
 					P().thankNotInGroup = v == true
 					ns.Guard("thank group repaint", ns.Prompt.Refresh, ns.Prompt)
+				end,
+			},
+			-- Asked for on Discord: thanks in a party, none in a raid, where
+			-- buffs are expected (Favours.lua, Held).
+			thankNotInRaid = {
+				type = "toggle",
+				name = L["Don't thank anybody while I'm in a raid"],
+				desc = L["While you are in a raid group, no /thank and no whispered thank-you go out. In a party they go as usual. In a battleground or an arena, Thank people there decides instead."],
+				order = 11.665,
+				width = "full",
+				disabled = function() return P().thankEmote ~= true and P().thankWhisper ~= true end,
+				get = function() return P().thankNotInRaid end,
+				set = function(_, v)
+					P().thankNotInRaid = v == true
+					ns.Guard("thank raid repaint", ns.Prompt.Refresh, ns.Prompt)
 				end,
 			},
 			-- Asked for on CurseForge by a warrior: a word of thanks to whoever

@@ -1474,6 +1474,8 @@ strangerpets: with Passers-by off no pet is offered: SKIPPED -- the paladin does
 ## subpages.lua
 subpages: a sub-division chosen draws only its sections, from the top, its folds open: SKIPPED -- no Food chip on a paladin's My own buffs on this client
 subpages: the window remembers each page's sub-division for the session: SKIPPED -- no Food chip on a paladin's My own buffs on this client
+## switches-fixes.lua
+switches-fix: the raid switch leaves a party's thanks alone: not thanked in a party: nil
 ## thank-everyone.lua
 2 changes to your auras this session, read in 2 walks
 Battle Shout: lasts 1h -- topped up at 5m left, 10m in a raid or dungeon, T s outside your group.

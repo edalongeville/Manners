@@ -1366,6 +1366,8 @@ speech-range: the tooltip quotes no line while the cursor holds an empty queue: 
 speech-range: the tooltip quotes no line while the cursor holds an empty queue: SKIPPED -- the press did not go to Weirbeard: /target Weirbeard / /cast [help] Arcane Intellect / /targetlasttarget
 ## strangerpets.lua
 strangerpets: with Passers-by off no pet is offered: SKIPPED -- the paladin does not hold a buff that reaches the group alone
+## switches-fixes.lua
+switches-fix: the raid switch leaves a party's thanks alone: not thanked in a party: nil
 ## thank-everyone.lua
 2 changes to your auras this session, read in 2 walks
 Aspect: Aspect of the Hawk is up.

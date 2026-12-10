@@ -264,7 +264,7 @@ Page.RESET.quiet = {
 	"filters.quietInTowns", "filters.quietInInstances", "filters.quietTargets", "filters.quietInTownsWhere",
 	"filters.quietShortInTowns", "filters.quietShortMinutes", "filters.hideMounted", "filters.hideFishing", "filters.hideCrafting", "filters.manaFloor", "filters.manaFloorKeeps",
 	"battle.team", "battle.speak", "battle.thank", "battle.items",
-	"speech.quietInParty", "speech.quietInRaid", "prompt.thankNotInGroup",
+	"speech.quietInParty", "speech.quietInRaid", "prompt.thankNotInGroup", "prompt.thankNotInRaid",
 	-- What Places also holds from other pages: passers-by only while resting,
 	-- asking in a city, and the reminders and consumables of My own buffs.
 	"filters.restingOnly", "ask.inTowns",

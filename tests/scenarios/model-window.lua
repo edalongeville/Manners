@@ -443,7 +443,7 @@ local EXPECTED = {
 		"filters.hideMounted", "filters.hideFishing", "filters.hideCrafting", "filters.manaFloor", "filters.manaFloorKeeps",
 		-- In battlegrounds and arenas.
 		"battle.team", "battle.speak", "battle.thank", "battle.items",
-		"speech.quietInParty", "speech.quietInRaid", "prompt.thankNotInGroup",
+		"speech.quietInParty", "speech.quietInRaid", "prompt.thankNotInGroup", "prompt.thankNotInRaid",
 		-- Places also holds passers-by only while resting, asking in a city and the
 		-- own-buff reminders' places (their switches moved here from other pages).
 		"filters.restingOnly", "ask.inTowns", "ownBuffs.inCities", "ownBuffs.itemsInDungeons", "ownBuffs.foodOutside",

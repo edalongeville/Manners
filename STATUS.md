@@ -8,9 +8,13 @@ stands now. Keep it short: what ships goes to the history file or away.
 
 ## Where I left off
 
-*6 December 2026. Last release: 1.15.22 (the options window's polish: smaller type, panels, sliding switches), installed in the owner's WoW Forever.*
+*10 December 2026. Releasing 1.15.26: battleground group versions, campsite buffs, guild wildcards, the thank
+fixes, ward key bindings, the raid-thank and login-line switches, the ghost box left by the move mode.*
 
 - **In flight:** nothing. Worktrees: `Manners` (master) and the owner's `Manners-wt-handdrawn` (never touch).
+- **Waiting on players:** 126 (cards the game decides are clickable while unseen; *Let my clicks through the
+  combat prompt* answers it), 125 (a chicken emote, not reproduced), 114, 113, 103, 94.
+- **Open ask:** a key for the class action cards (122): secure code cannot tell which card is lit.
 - **The menu, as shipped in 1.15.19:** Phases 1 to 12 of `Manners-menu-spec/HANDOFF.md`. Adapted from the mockup:
   tooltips not on keyboard focus and the look map click-only; sub-menus only on Pets; no "changed" dots on Look's
   tabs; the Diagnostics lamp square; the move editor's Undo/Redo/Hide as words; a spell not learned reads only

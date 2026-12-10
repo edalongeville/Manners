@@ -205,6 +205,11 @@ do
 				or plain(_G.IsInGroup and _G.IsInGroup()) == true) then
 			return L["in a party or a raid"]
 		end
+		-- Don't thank anybody while I'm in a raid (prompt.thankNotInRaid).
+		if p and p.thankNotInRaid == true and not ns.InBattleground()
+			and plain(_G.IsInRaid and _G.IsInRaid()) == true then
+			return L["in a raid"]
+		end
 		local encounter = _G.C_InstanceEncounter
 		if Answer(encounter and encounter.IsEncounterInProgress) == true
 			or Answer(_G.IsEncounterInProgress) == true then

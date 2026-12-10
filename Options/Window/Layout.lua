@@ -391,6 +391,7 @@ ns.WindowLayout = {
 					summary = function() return L["Messages and minimap button"] end, items = {
 					"general.minimap",
 					"general.verbose",
+					"general.loginLine",
 					"general.silentChat",
 					-- And which chat window they go to (chat.frame).
 					"general.chatFrame",
@@ -663,6 +664,7 @@ ns.WindowLayout = {
 					"click.quietInParty",
 					"click.quietInRaid",
 					"click.thankNotInGroup",
+					"click.thankNotInRaid",
 				} },
 				{ key = "quiet.mounted", title = L["Travel and mana"], items = {
 					"when.hideMounted",
@@ -1279,6 +1281,10 @@ ns.WindowLayout = {
 		["click.thankNotInGroup"] = function()
 			return L["Needs %s or %s ticked, on %s."]:format(NameOf("click.thankEmote"), NameOf("click.thankWhisper"), TabOf("click.thankEmote"))
 		end,
+		["click.thankNotInRaid"] = function()
+			return L["Needs %s or %s ticked, on %s."]:format(NameOf("click.thankEmote"), NameOf("click.thankWhisper"), TabOf("click.thankEmote"))
+		end,
+		["general.loginLine"] = function() return L["Off while %s is on."]:format(NameOf("general.silentChat")) end,
 		["click.thankAsk"] = function() return L["Needs %s or %s ticked."]:format(NameOf("click.thankEmote"), NameOf("click.thankWhisper")) end,
 		["click.thankUnseen"] = function() return L["Needs %s or %s ticked."]:format(NameOf("click.thankEmote"), NameOf("click.thankWhisper")) end,
 		-- The pause before a thank, greyed while the thanks wait for a press,
@@ -1353,6 +1359,7 @@ ns.WindowLayout = {
 		["click.thankAsk"] = L["press click manual personal"],
 		-- Asked for as no thanks "in a group or raid".
 		["click.thankNotInGroup"] = L["group party raid quiet thank silent"],
+		["click.thankNotInRaid"] = L["group party raid quiet thank silent"],
 		["appearance.cureFight"] = L["cure dispel decurse cleanse fight combat button key"],
 		["appearance.cureFightPromptKey"] = L["cure prompt same key fight dispel decurse"],
 		["appearance.fightKeySpell"] = L["fight combat key spell shield heal barrier cast shift ctrl modifier self"],

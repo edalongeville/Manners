@@ -21,6 +21,11 @@
   second thank for one buff from something besides Manners is pointed out once.
 - **Two buffers in a row:** a second person who buffs you within ten seconds of the first is thanked
   once those ten seconds are over, not skipped.
+- **Don't thank anybody while I'm in a raid** (off): thanks still go in a party. Quiet times > In a party
+  or a raid.
+
+### Chat
+- **Say a line in chat when I log in:** untick it to lose the line at login and keep Manners' other messages.
 
 ### Guilds
 - **Skip these guilds** takes a * for any letters: `*Gankers*` leaves out every guild with Gankers in its name,

@@ -1775,6 +1775,16 @@ function Page.BuildStartTab()
 				-- say while that one is on.
 				disabled = function() return ns.db.profile.silentChat == true end,
 			},
+			loginLine = {
+				type = "toggle",
+				name = L["Say a line in chat when I log in"],
+				desc = L["One line at login saying what Manners is ready to cast. Unticked, you are only told when Manners is switched off."],
+				order = 71.5,
+				width = "full",
+				disabled = function() return ns.db.profile.silentChat == true end,
+				get = function() return ns.db.profile.loginLine ~= false end,
+				set = function(_, v) ns.db.profile.loginLine = v == true end,
+			},
 			-- Stronger: the few lines the switch above leaves are said too.
 			silentChat = {
 				type = "toggle",

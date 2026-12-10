@@ -396,6 +396,9 @@ local defaults = {
 		verbose = false,
 		-- Stronger than verbose: not one line of its own in chat (addon:Print).
 		silentChat = false,
+		-- The one line at login saying what Manners will cast (asked for on
+		-- CurseForge). The "switched off" line is said whatever this says.
+		loginLine = true,
 		-- A small box always on screen with the count of buffs given
 		-- (LedgerBox.lua, GitHub issue 87). Off: nothing new shows unasked.
 		givenBox = false,
@@ -990,6 +993,9 @@ local defaults = {
 			-- raid outside a battleground (Favours.lua, Held; asked for on
 			-- CurseForge). Off: thanks go as before.
 			thankNotInGroup = false,
+			-- The same for a raid alone: thanks still go in a party (asked for
+			-- on Discord). Off: thanks go as before.
+			thankNotInRaid = false,
 			-- full | calm: calm is the prompt without the animations.
 			effects = "full",
 			-- The global cooldown swept over the spell icon.
@@ -7242,7 +7248,9 @@ function addon:OnEnable()
 		local ownLive = not buff and ns.OwnBuffsLive()
 		-- ...or with nothing at all of its own, and asking switched on (Ask.lua).
 		local asking = not buff and nothingToGive and not ownLive and ns.AskLive ~= nil and ns.AskLive()
-		if asking and not off then
+		if not off and self.db.profile.loginLine == false then
+			-- Say a line at login, unticked: nothing.
+		elseif asking and not off then
 			self:Print(L["build |cffffd100%s|r -- this class has no buffs for other players, so Manners asks them for theirs."]
 				:format(tostring(ns.BUILD)))
 		elseif not buff and nothingToGive and not ownLive and not asking then

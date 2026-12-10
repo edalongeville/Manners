@@ -142,6 +142,7 @@ FOREVER_FIXTURES = {
     "menu-review2.lua": ("mainline",),
     "raidsplit-review.lua": OTHERS,
     "seams-review.lua": OTHERS,
+    "switches-fixes.lua": ("mists", "mainline"),
     "thank11-fixes.lua": ("mists", "mainline"),
     "thankgap-fixes.lua": ("mists", "mainline"),
 }

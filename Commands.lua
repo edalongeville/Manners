@@ -1017,6 +1017,7 @@ do
 		-- Don't thank anybody while I'm in a party or a raid (Favours.lua, Held):
 		-- a paste may switch it on, never off.
 		["prompt.thankNotInGroup"] = true,
+		["prompt.thankNotInRaid"] = true,
 	}
 
 	-- How an ask is said and where (Ask.lua), kept as the player has it while

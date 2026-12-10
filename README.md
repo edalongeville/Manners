@@ -242,6 +242,8 @@ character, whispers, and asking for a buff (with the order of the blessings
 to ask a paladin for). *Look puzzled at a buff that does nothing for me* (off) answers Blessing of
 Might on a caster, or Arcane Intellect on a warrior or rogue, with a puzzled emote instead of thanks.
 *How often I say a line* (with every buff by default) can say a line with only one buff in two, three or five; the others are cast without a word, and a thank-you whisper or an ask is never held back.
+*Don't thank anybody while I'm in a raid* (off) keeps the thanks for parties and passers-by, and
+*Say a line in chat when I log in* can be unticked.
 
 ### In a fight
 What the prompt does when a fight starts. *Hide the prompt in a fight* (off)
