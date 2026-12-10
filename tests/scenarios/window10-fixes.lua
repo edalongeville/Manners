@@ -79,7 +79,7 @@ end
 -- panel's last row like any other: no hairline over the panel's edge.
 do
 	local scenario = "window10-fix: a last switch once greyed keeps no hairline when its note is gone"
-	local path = "click.thankNotInGroup"
+	local path = "click.thankNotInRaid"
 	session(scenario, path, function(ns, UI)
 		local P = ns.db.profile.prompt
 		local row = UI.RowFor(path)
