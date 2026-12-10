@@ -114,7 +114,7 @@ for _, name in ipairs(TARGET_CAST) do ALL_EVENTS[#ALL_EVENTS + 1] = name end
 
 -- Made slots by number, the ones armed now, and what the last Refresh settled.
 local slots, byId = {}, {}
-local header, router, ev, fader, anchor
+local header, ev, fader, anchor
 local Priority, SELECTED_LEVEL = nil, 500
 -- The layer the preview is drawn on: over the options window it is opened from
 -- (the drag frame is on TOOLTIP, over this).
@@ -896,23 +896,6 @@ local SNIPPET = [=[
 	end
 ]=]
 
--- Key Bindings > Manners: Combat > "Press the card on screen" (asked for on
--- CurseForge by a controller player): one key or button that presses the first
--- card that is shown and armed, in the restricted environment, so it works in a
--- fight. A dark card holds no macro, so it is passed over; a key press goes
--- through the cover, as a bound key does.
-local ROUTER_SNIPPET = [=[
-	for i = 1, 64 do
-		local b = self:GetFrameRef("m" .. i)
-		if b and b:IsShown() and b:GetAttribute("macrotext1") then
-			b:Click("LeftButton", true)
-			return
-		end
-	end
-]=]
-
-_G["BINDING_NAME_CLICK MannersCardKey:LeftButton"] = L["Press the card on screen"]
-
 local function Create(n)
 	if slots[n] or InCombatLockdown() then return slots[n] end
 	local slot = { n = n, state = "dark", tally = NewTally(), needs = {} }
@@ -993,15 +976,6 @@ local function Create(n)
 			made:SetAttribute("_onstate-" .. STATE, SNIPPET)
 			_G.RegisterStateDriver(made, STATE, DRIVER)
 			header = made
-		end
-	end
-	if not router then
-		local ok, made = pcall(CreateFrame, "Button", "MannersCardKey", UIParent, "SecureHandlerClickTemplate")
-		if ok and type(made) == "table" and type(made.SetFrameRef) == "function" then
-			made:RegisterForClicks("AnyDown")
-			made:SetSize(1, 1)
-			made:SetAttribute("_onclick", ROUTER_SNIPPET)
-			router = made
 		end
 	end
 	if not ev then
@@ -1919,7 +1893,6 @@ function Moments:Refresh(keepLit)
 					header:SetAttribute("manners-keep-" .. n, entry.row.peace == true)
 					header:SetAttribute("manners-calm-" .. n, entry.row.calm == true)
 				end
-				if router then router:SetFrameRef("m" .. n, slot.button) end
 			else
 				slot.armed = false
 				Disarm(slot)

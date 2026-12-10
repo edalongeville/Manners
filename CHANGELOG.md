@@ -38,9 +38,6 @@
 ### Controllers and keys
 - **Fire Ward and Frost Ward** in a fight take a key or a controller button of their own, in
   Options > Keybindings > Manners: Combat, beside break free, Mend Pet and the cures.
-- **Press the card on screen**, in the same list, is one key or controller button for the combat
-  prompt's class action card: it presses the card that is showing, in a fight, and does nothing
-  when none is.
 
 ## 1.15.25
 

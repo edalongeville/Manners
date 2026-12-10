@@ -562,15 +562,6 @@ function CreateFrame(frameType, name, parent, template)
 	if type(template) == "string" and template:find("SecureHandlerStateTemplate", 1, true) then
 		makeHeader(f)
 	end
-	-- A click handler (SecureHandlerClickTemplate): a header whose click runs
-	-- its "_onclick" snippet with self, button and down.
-	if type(template) == "string" and template:find("SecureHandlerClickTemplate", 1, true) then
-		makeHeader(f)
-		f.Click = function(self, which, down)
-			local body = self:GetAttribute("_onclick")
-			if type(body) == "string" then Mock.runSnippet(self, body, "self, button, down", which or "LeftButton", down or false) end
-		end
-	end
 	if type(name) == "string" and Mock.namedFrames then Mock.namedFrames[name] = f end
 	return f
 end
@@ -684,11 +675,6 @@ function HANDLE:SetAttribute(name, value)
 	end
 	local f = handleFrame(self)
 	secure(f.SetAttribute, f, name, value)
-end
--- Click(button, down) of a protected frame's handle: the button's own click.
-function HANDLE:Click(which, down)
-	local f = handleFrame(self)
-	secure(f.Click, f, which, down)
 end
 function HANDLE:Show(skipAttr)
 	local f = handleFrame(self)

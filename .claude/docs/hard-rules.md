@@ -132,7 +132,7 @@ out of `CLAUDE.md`, word for word; `CLAUDE.md` is the index, read first.
   fight by `UnitAffectingCombat`. Inside the lockdown the walk is as it was, and
   a plain nil read is a real missing. Scenarios `fight-edge.lua`.
   Reactive ward buttons (`Modules/Combat/Wards.lua`, Manners: Combat) pre-arm
-  a known Fire Ward and Frost Ward out of combat. `MannersCardKey` (Moments.lua `ROUTER_SNIPPET`, a SecureHandlerClickTemplate bound in Key Bindings) clicks the first shown card that holds a macro, in the restricted environment. They reveal one macro only
+  a known Fire Ward and Frost Ward out of combat. They reveal one macro only
   after `UNIT_COMBAT` supplies a plain player `DAMAGE` amount and an
   unambiguous numeric fire or frost school mask, and the ward is still known,
   usable with enough mana and ready off cooldown. They never infer a school
