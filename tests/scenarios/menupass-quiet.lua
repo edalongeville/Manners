@@ -93,7 +93,7 @@ do
 	with(scenario, nil, function(ns, UI)
 		local sec = section(ns, "quiet.group")
 		if not sec then fail(scenario, "no section quiet.group") return end
-		local want = { "click.quietInParty", "click.quietInRaid", "click.thankNotInGroup" }
+		local want = { "click.quietInParty", "click.quietInRaid", "click.thankNotInGroup", "click.thankNotInRaid" }
 		if #sec.items ~= #want then fail(scenario, "In a party or a raid holds " .. #sec.items .. " items") end
 		for i, path in ipairs(want) do
 			local item = sec.items[i]

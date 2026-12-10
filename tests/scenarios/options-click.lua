@@ -146,6 +146,8 @@ do
 					or key == "thankOdd"
 					-- Don't thank anybody while I'm in a party or a raid.
 					or key == "thankNotInGroup"
+				-- The same for a raid alone.
+				or key == "thankNotInRaid"
 					-- First name only, which the whispered thank-you says too.
 					or key == "firstNameOnly"
 				if keep and not shown(control) then
