@@ -488,6 +488,7 @@ PromptMove.RegisterProvider({
 	end,
 	-- With a card armed the preview is the move; with none, the fight buttons alone are.
 	active = function() return joined and (Moments.Moving() or not Moments.AnyArmed()) end,
+	joined = function() return joined end,
 	start = function()
 		joined = true
 		Moments.Preview(true, true)

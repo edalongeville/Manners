@@ -27,6 +27,8 @@
   `Olympus*` every guild whose name starts with Olympus.
 
 ### Fixes
+- **Moving the fight buttons:** after Done, an invisible box could stay over Break free or the cure
+  button and swallow your clicks until you reloaded. It now goes with the move.
 - **Battlegrounds:** a Blessing the game turns down on one team-mate no longer takes the other classes off the prompt.
 - **Leave a campsite's Boosted buffs alone** also holds back Gift of the Wild, Arcane Brilliance and the Prayers
   while someone they would reach sits by a campsite feature.

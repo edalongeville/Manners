@@ -1217,7 +1217,10 @@ local joining = false
 -- Everything's part of the move ended, the prompt first locked where it stands.
 local function StopAll()
 	for _, p in ipairs(providers) do
-		if p.active() then ns.Guard("prompt move provider", p.stop) end
+		-- `joined`: a part that put something up and no longer says it is active
+		-- (its preview ended under it) is stopped all the same, or what it put up
+		-- stays on the screen taking clicks.
+		if p.active() or (p.joined and p.joined()) then ns.Guard("prompt move provider", p.stop) end
 	end
 end
 
