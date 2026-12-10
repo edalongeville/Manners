@@ -5,7 +5,13 @@
 local _, ns = ...
 
 ns.WhatsNew = {
-	{ version = "1.15.26", date = nil, sections = {
+	{ version = "1.15.26", date = "10 December 2026", sections = {
+		{ title = "Highlights", accent = "ffd100", entries = {
+			"|cffffd100Moving the fight buttons|r no longer leaves an invisible box behind that swallows your clicks.",
+			"|cffffd100Two buffers in a row|r are both thanked, and |cffffffffDon't thank anybody while I'm in a raid|r is a new switch (off).",
+			"|cffffd100Battlegrounds:|r group buffs like Gift of the Wild are offered for a team the game hides.",
+			"|cffffd100Campsite buffs|r from a Lodestone, Mana Well or Enchanted Lute are left alone.",
+		} },
 		{ title = "Battlegrounds", accent = "7cc4ff", entries = {
 			"|cff7cc4ffGift of the Wild over Mark of the Wild:|r once the game says a stronger one is on a team-mate, Mark of the Wild (and any single buff with a group version) is no longer offered to the rest of the team for ten minutes.",
 			"|cff7cc4ffThe group version in a match:|r with no reagent to spend, Gift of the Wild, Arcane Brilliance and the like are offered for a team the game hides, instead of one single buff at a time.",

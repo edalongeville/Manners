@@ -2,6 +2,14 @@
 
 ## 1.15.26
 
+*10 December 2026*
+
+### Highlights
+- **Moving the fight buttons** no longer leaves an invisible box behind that swallows your clicks.
+- **Two buffers in a row** are both thanked, and *Don't thank anybody while I'm in a raid* is a new switch (off).
+- **Battlegrounds:** group buffs like Gift of the Wild are offered for a team the game hides.
+- **Campsite buffs** from a Lodestone, Mana Well or Enchanted Lute are left alone.
+
 ### Battlegrounds
 - **Gift of the Wild over Mark of the Wild:** once the game says a stronger one is on a team-mate, Mark of the Wild
   (and any single buff with a group version) is no longer offered to the rest of the team for ten minutes.
